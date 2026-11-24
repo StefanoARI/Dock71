@@ -1,3 +1,4 @@
+import 'dotenv/config';
 import express from 'express';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -8,12 +9,17 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const PORT = Number(process.env.PORT) || 3000;
-const SMTP_HOST = process.env.SMTP_HOST || 'mailserver15.vhosting-it.com';
-const SMTP_USER = process.env.SMTP_USER || 'info@dock71birreria.it';
-const SMTP_PASS = process.env.SMTP_PASS || 'RdP7KakV6EXZ9C584J2B@.';
+const SMTP_HOST = process.env.SMTP_HOST || '';
+const SMTP_USER = process.env.SMTP_USER || '';
+const SMTP_PASS = process.env.SMTP_PASS || '';
 const SMTP_FROM_EMAIL = process.env.SMTP_FROM_EMAIL || 'info@dock71birreria.it';
 const SMTP_FROM_NAME = process.env.SMTP_FROM_NAME || 'Dock 71 Cantù';
 const COMPANY_NOTIFICATION_EMAIL = process.env.COMPANY_NOTIFICATION_EMAIL || 'info@dock71birreria.it';
+
+// In-memory store for AI Studio ephemeral runtime fallback
+const memoryBookings: Array<Record<string, unknown>> = [];
+const memoryContacts: Array<Record<string, unknown>> = [];
+const memoryConsents: Array<Record<string, unknown>> = [];
 
 const PHP_ENDPOINTS = [
   'https://www.dock71birreria.it/backend/process-form.php',
@@ -88,6 +94,9 @@ async function sendDirectNodemailer(
 ): Promise<{ sent: boolean; error?: string; transport?: string }> {
   if (!toEmail || !toEmail.includes('@')) {
     return { sent: false, error: 'Email destinatario non valida' };
+  }
+  if (!SMTP_HOST || !SMTP_USER || !SMTP_PASS) {
+    return { sent: false, error: 'SMTP non configurato (imposta SMTP_HOST, SMTP_USER, SMTP_PASS)' };
   }
 
   const attempts = [
@@ -187,7 +196,12 @@ async function handleCrmGet(req: express.Request, res: express.Response) {
     res.json(relayed);
     return;
   }
-  res.json({ success: true, bookings: [], contacts: [], consents: [] });
+  res.json({
+    success: true,
+    bookings: memoryBookings,
+    contacts: memoryContacts,
+    consents: memoryConsents,
+  });
 }
 
 async function handleCrmPost(req: express.Request, res: express.Response) {
@@ -208,7 +222,7 @@ async function handleCrmPost(req: express.Request, res: express.Response) {
     }
   }
 
-  // 2. Se il relay PHP non ha ancora completato l'invio SMTP (o non è raggiungibile), tenta invio diretto via Nodemailer SMTP
+  // 2. Se il relay PHP non ha ancora completato l'invio SMTP (o non è raggiungibile), salva in memoria e tenta invio diretto via Nodemailer SMTP
   if (action === 'booking') {
     const name = String(body.name || 'Cliente').trim();
     const email = String(body.email || '').trim();
@@ -218,6 +232,23 @@ async function handleCrmPost(req: express.Request, res: express.Response) {
     const guests = Number(body.guests || 2);
     const notes = String(body.notes || '');
     const bookingCode = String(body.booking_code || `DK71-${Math.floor(1000 + Math.random() * 9000)}`);
+
+    if (!phpResult) {
+      memoryBookings.unshift({
+        id: Date.now(),
+        booking_code: bookingCode,
+        booking_date: date,
+        time_slot: timeSlot,
+        name,
+        email,
+        phone,
+        guests,
+        room_area: String(body.room_area || 'Tavolo Standard'),
+        notes,
+        status: 'In Attesa',
+        created_at: new Date().toISOString(),
+      });
+    }
 
     const clientRes = email
       ? await sendDirectNodemailer(
@@ -290,6 +321,19 @@ async function handleCrmPost(req: express.Request, res: express.Response) {
     const phone = String(body.phone || '').trim();
     const subject = String(body.subject || 'Richiesta Contatto Dock 71').trim();
     const message = String(body.message || '').trim();
+
+    if (!phpResult) {
+      memoryContacts.unshift({
+        id: Date.now(),
+        name,
+        email,
+        phone,
+        subject,
+        message,
+        status: 'Nuovo',
+        created_at: new Date().toISOString(),
+      });
+    }
 
     const clientRes = email
       ? await sendDirectNodemailer(
@@ -500,6 +544,14 @@ async function startServer() {
   // Endpoint unificato per AI Studio & Fallback
   app.get('/api/crm', handleCrmGet);
   app.post('/api/crm', handleCrmPost);
+  app.post('/api/save-consent', (req, res) => {
+    const payload = (req.body || {}) as Record<string, unknown>;
+    memoryConsents.unshift({
+      ...payload,
+      received_at: new Date().toISOString(),
+    });
+    res.json({ success: true });
+  });
 
   // Intercetta anche le chiamate dirette ai percorsi .php durante l'esecuzione Node / AI Studio
   app.get('/backend/process-form.php', handleCrmGet);
