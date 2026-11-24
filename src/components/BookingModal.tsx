@@ -58,7 +58,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
         date,
         timeSlot: time,
         name,
-        email: email || 'cliente@dock71.it',
+        email: email.trim(),
         phone,
         guests: parseInt(guests, 10) || 4,
         area: roomNames[room] || room,

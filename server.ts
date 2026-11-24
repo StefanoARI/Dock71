@@ -22,9 +22,17 @@ const memoryContacts: Array<Record<string, unknown>> = [];
 const memoryConsents: Array<Record<string, unknown>> = [];
 
 const PHP_ENDPOINTS = [
-  'https://www.dock71birreria.it/backend/process-form.php',
   'https://www.dock71birreria.it/produzione_cpanel/backend/process-form.php',
+  'https://www.dock71birreria.it/backend/process-form.php',
 ];
+
+function sanitizeRecipientEmail(raw: unknown): string {
+  const email = String(raw || '').trim();
+  if (!email || ['cliente@dock71.it', 'eventi@dock71.it'].includes(email.toLowerCase())) {
+    return '';
+  }
+  return email;
+}
 
 function escapeHtml(str: string): string {
   return String(str)
@@ -150,7 +158,7 @@ async function relayToLivePhp(
   for (const baseUrl of PHP_ENDPOINTS) {
     try {
       const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 18000);
+      const timer = setTimeout(() => controller.abort(), 55000);
       let res: Response;
 
       if (method === 'GET') {
@@ -208,15 +216,23 @@ async function handleCrmPost(req: express.Request, res: express.Response) {
   const body = (req.body || {}) as Record<string, unknown>;
   const action = String(body.action || 'booking');
 
-  // 1. Inoltra sempre al backend PHP di produzione (salva su MySQL + invia con PHPMailer SMTP vHosting)
-  const phpResult = await relayToLivePhp('POST', body);
-  if (phpResult) {
-    const phpSentAny =
-      Boolean(phpResult.client_mail_sent) ||
-      Boolean(phpResult.admin_mail_sent) ||
-      Boolean(phpResult.email_sent);
+  // Sanitizza eventuali email segnaposto prima di inoltrare al backend PHP
+  const cleanEmail = sanitizeRecipientEmail(body.email);
+  const sanitizedBody = 'email' in body ? { ...body, email: cleanEmail } : body;
 
-    if (phpSentAny || action === 'delete_records') {
+  // 1. Inoltra sempre al backend PHP di produzione (salva su MySQL + invia con PHPMailer SMTP vHosting)
+  const phpResult = await relayToLivePhp('POST', sanitizedBody);
+  if (phpResult) {
+    const phpAdminSent = Boolean(phpResult.admin_mail_sent);
+    const phpClientSent = Boolean(phpResult.client_mail_sent);
+    const phpEmailSent = Boolean(phpResult.email_sent);
+
+    if (
+      action === 'delete_records' ||
+      (action === 'booking' && phpAdminSent && (!cleanEmail || phpClientSent)) ||
+      (action === 'contact' && phpAdminSent && (!cleanEmail || phpClientSent)) ||
+      ((action === 'update_booking_status' || action === 'reply_contact' || action === 'test_smtp') && phpEmailSent)
+    ) {
       res.json({ ...phpResult, via: 'php_relay' });
       return;
     }
@@ -225,7 +241,7 @@ async function handleCrmPost(req: express.Request, res: express.Response) {
   // 2. Se il relay PHP non ha ancora completato l'invio SMTP (o non è raggiungibile), salva in memoria e tenta invio diretto via Nodemailer SMTP
   if (action === 'booking') {
     const name = String(body.name || 'Cliente').trim();
-    const email = String(body.email || '').trim();
+    const email = sanitizeRecipientEmail(body.email);
     const phone = String(body.phone || '').trim();
     const date = String(body.booking_date || body.date || '');
     const timeSlot = String(body.time_slot || '20:30');
@@ -250,51 +266,54 @@ async function handleCrmPost(req: express.Request, res: express.Response) {
       });
     }
 
-    const clientRes = email
-      ? await sendDirectNodemailer(
-          email,
-          name,
-          `Dock 71 Cantù - Riepilogo Richiesta Prenotazione #${bookingCode}`,
-          buildDock71EmailHtml(
-            'RICHIESTA PRENOTAZIONE RICEVUTA',
-            '#E0A93B',
-            `Riepilogo Richiesta Tavolo #${bookingCode}`,
+    const clientRes =
+      email && !phpResult?.client_mail_sent
+        ? await sendDirectNodemailer(
+            email,
             name,
-            `<p>Grazie per aver scelto <strong>Dock 71 Cantù</strong>! Abbiamo ricevuto la tua richiesta di prenotazione tavolo.</p>
-             <p>La tua prenotazione è attualmente <strong>IN ATTESA DI CONFERMA</strong> da parte del nostro staff: riceverai a breve una seconda email di conferma definitiva.</p>`,
+            `Dock 71 Cantù - Riepilogo Richiesta Prenotazione #${bookingCode}`,
+            buildDock71EmailHtml(
+              'RICHIESTA PRENOTAZIONE RICEVUTA',
+              '#E0A93B',
+              `Riepilogo Richiesta Tavolo #${bookingCode}`,
+              name,
+              `<p>Grazie per aver scelto <strong>Dock 71 Cantù</strong>! Abbiamo ricevuto la tua richiesta di prenotazione tavolo.</p>
+               <p>La tua prenotazione è attualmente <strong>IN ATTESA DI CONFERMA</strong> da parte del nostro staff: riceverai a breve una seconda email di conferma definitiva.</p>`,
+              {
+                'Codice Prenotazione': `#${bookingCode}`,
+                'Data e Orario': `${date} • Ore ${timeSlot}`,
+                'Numero Ospiti': `${guests} ${guests === 1 ? 'Persona' : 'Persone'}`,
+                'Recapito Telefonico': phone,
+                'Note / Richieste': notes || 'Nessuna nota particolare',
+              }
+            )
+          )
+        : { sent: Boolean(phpResult?.client_mail_sent), error: undefined };
+
+    const adminRes = !phpResult?.admin_mail_sent
+      ? await sendDirectNodemailer(
+          COMPANY_NOTIFICATION_EMAIL,
+          'Dock 71 Prenotazioni',
+          `Nuova Prenotazione [#${bookingCode}] - ${name} (${guests} pax - ${date} ${timeSlot})`,
+          buildDock71EmailHtml(
+            'NUOVA PRENOTAZIONE TAVOLO',
+            '#7B2039',
+            `Nuova Richiesta Tavolo #${bookingCode} (${guests} pax)`,
+            'Staff Dock 71',
+            `<p>È arrivata una nuova richiesta di prenotazione tavolo dal sito web. Accedi al Gestionale CRM per <strong>Confermare</strong> o <strong>Rifiutare</strong> la richiesta con un clic.</p>`,
             {
               'Codice Prenotazione': `#${bookingCode}`,
+              Cliente: name,
+              'Telefono / WhatsApp': phone,
+              'Email Cliente': email || 'Non indicata',
               'Data e Orario': `${date} • Ore ${timeSlot}`,
-              'Numero Ospiti': `${guests} ${guests === 1 ? 'Persona' : 'Persone'}`,
-              'Recapito Telefonico': phone,
-              'Note / Richieste': notes || 'Nessuna nota particolare',
+              Coperti: `${guests} pax`,
+              'Note Cliente': notes || '-',
             }
-          )
+          ),
+          email || COMPANY_NOTIFICATION_EMAIL
         )
-      : { sent: false, error: 'Email cliente non inserita' };
-
-    const adminRes = await sendDirectNodemailer(
-      COMPANY_NOTIFICATION_EMAIL,
-      'Dock 71 Prenotazioni',
-      `Nuova Prenotazione [#${bookingCode}] - ${name} (${guests} pax - ${date} ${timeSlot})`,
-      buildDock71EmailHtml(
-        'NUOVA PRENOTAZIONE TAVOLO',
-        '#7B2039',
-        `Nuova Richiesta Tavolo #${bookingCode} (${guests} pax)`,
-        'Staff Dock 71',
-        `<p>È arrivata una nuova richiesta di prenotazione tavolo dal sito web. Accedi al Gestionale CRM per <strong>Confermare</strong> o <strong>Rifiutare</strong> la richiesta con un clic.</p>`,
-        {
-          'Codice Prenotazione': `#${bookingCode}`,
-          Cliente: name,
-          'Telefono / WhatsApp': phone,
-          'Email Cliente': email || 'Non indicata',
-          'Data e Orario': `${date} • Ore ${timeSlot}`,
-          Coperti: `${guests} pax`,
-          'Note Cliente': notes || '-',
-        }
-      ),
-      email || COMPANY_NOTIFICATION_EMAIL
-    );
+      : { sent: true, error: undefined };
 
     const combinedErr = [
       phpResult?.smtp_error ? `PHP: ${String(phpResult.smtp_error)}` : '',
@@ -317,7 +336,7 @@ async function handleCrmPost(req: express.Request, res: express.Response) {
 
   if (action === 'contact') {
     const name = String(body.name || 'Cliente').trim();
-    const email = String(body.email || '').trim();
+    const email = sanitizeRecipientEmail(body.email);
     const phone = String(body.phone || '').trim();
     const subject = String(body.subject || 'Richiesta Contatto Dock 71').trim();
     const message = String(body.message || '').trim();
@@ -335,47 +354,50 @@ async function handleCrmPost(req: express.Request, res: express.Response) {
       });
     }
 
-    const clientRes = email
-      ? await sendDirectNodemailer(
-          email,
-          name,
-          'Dock 71 Cantù - Riepilogo del tuo messaggio',
-          buildDock71EmailHtml(
-            'MESSAGGIO RICEVUTO',
-            '#336859',
-            'Abbiamo ricevuto la tua richiesta!',
+    const clientRes =
+      email && !phpResult?.client_mail_sent
+        ? await sendDirectNodemailer(
+            email,
             name,
-            `<p>Grazie per aver contattato <strong>Dock 71 Cantù</strong>. Il nostro staff ha preso in carico il tuo messaggio e ti risponderà al più presto.</p>
-             <div style="padding:14px;background:#FFFFFF;border:1px solid #E8E2D4;border-radius:8px;margin-top:12px;font-style:italic;">"${escapeHtml(message).replace(/\n/g, '<br>')}"</div>`,
-            {
-              Oggetto: subject,
-              Telefono: phone || '-',
-              Email: email,
-            }
+            'Dock 71 Cantù - Riepilogo del tuo messaggio',
+            buildDock71EmailHtml(
+              'MESSAGGIO RICEVUTO',
+              '#336859',
+              'Abbiamo ricevuto la tua richiesta!',
+              name,
+              `<p>Grazie per aver contattato <strong>Dock 71 Cantù</strong>. Il nostro staff ha preso in carico il tuo messaggio e ti risponderà al più presto.</p>
+               <div style="padding:14px;background:#FFFFFF;border:1px solid #E8E2D4;border-radius:8px;margin-top:12px;font-style:italic;">"${escapeHtml(message).replace(/\n/g, '<br>')}"</div>`,
+              {
+                Oggetto: subject,
+                Telefono: phone || '-',
+                Email: email,
+              }
+            )
           )
-        )
-      : { sent: false, error: 'Email cliente non inserita' };
+        : { sent: Boolean(phpResult?.client_mail_sent), error: undefined };
 
-    const adminRes = await sendDirectNodemailer(
-      COMPANY_NOTIFICATION_EMAIL,
-      'Dock 71 Admin',
-      `Nuovo Messaggio da ${name} - Dock 71 Cantù`,
-      buildDock71EmailHtml(
-        'NUOVO MESSAGGIO DAL SITO',
-        '#7B2039',
-        `Nuova richiesta contatto da ${name}`,
-        'Staff Dock 71',
-        `<p>È stato appena inviato un nuovo messaggio dal modulo contatti del sito web:</p>
-         <div style="padding:14px;background:#FFFFFF;border:1px solid #E8E2D4;border-radius:8px;margin-top:12px;">${escapeHtml(message).replace(/\n/g, '<br>')}</div>`,
-        {
-          'Nome Cliente': name,
-          Email: email || '-',
-          Telefono: phone || '-',
-          Oggetto: subject,
-        }
-      ),
-      email || COMPANY_NOTIFICATION_EMAIL
-    );
+    const adminRes = !phpResult?.admin_mail_sent
+      ? await sendDirectNodemailer(
+          COMPANY_NOTIFICATION_EMAIL,
+          'Dock 71 Admin',
+          `Nuovo Messaggio da ${name} - Dock 71 Cantù`,
+          buildDock71EmailHtml(
+            'NUOVO MESSAGGIO DAL SITO',
+            '#7B2039',
+            `Nuova richiesta contatto da ${name}`,
+            'Staff Dock 71',
+            `<p>È stato appena inviato un nuovo messaggio dal modulo contatti del sito web:</p>
+             <div style="padding:14px;background:#FFFFFF;border:1px solid #E8E2D4;border-radius:8px;margin-top:12px;">${escapeHtml(message).replace(/\n/g, '<br>')}</div>`,
+            {
+              'Nome Cliente': name,
+              Email: email || '-',
+              Telefono: phone || '-',
+              Oggetto: subject,
+            }
+          ),
+          email || COMPANY_NOTIFICATION_EMAIL
+        )
+      : { sent: true, error: undefined };
 
     const combinedErr = [
       phpResult?.smtp_error ? `PHP: ${String(phpResult.smtp_error)}` : '',
@@ -399,7 +421,7 @@ async function handleCrmPost(req: express.Request, res: express.Response) {
     const newStatus = String(body.new_status || 'Confermato');
     const bookingCode = String(body.booking_code || '');
     const customerName = String(body.name || 'Cliente');
-    const customerEmail = String(body.email || '').trim();
+    const customerEmail = sanitizeRecipientEmail(body.email);
     const bookingDate = String(body.date || body.booking_date || '');
     const timeSlot = String(body.time_slot || '');
     const guests = Number(body.guests || 2);
@@ -469,7 +491,7 @@ async function handleCrmPost(req: express.Request, res: express.Response) {
 
   if (action === 'reply_contact') {
     const customerName = String(body.name || 'Cliente');
-    const customerEmail = String(body.email || '').trim();
+    const customerEmail = sanitizeRecipientEmail(body.email);
     const replyMessage = String(body.reply_message || '').trim();
     const origMessage = String(body.original_message || '').trim();
 

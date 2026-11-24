@@ -42,7 +42,7 @@ export const BookingPage: React.FC<BookingPageProps> = ({ onSuccessToast }) => {
       date,
       timeSlot: slot,
       name,
-      email: email || 'cliente@dock71.it',
+      email: email.trim(),
       phone,
       guests: typeof guests === 'number' ? guests : 20,
       area: areaLabels[area] || area,

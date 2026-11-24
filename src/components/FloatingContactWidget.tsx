@@ -162,8 +162,8 @@ export const FloatingContactWidget: React.FC<{
     setTimeout(() => {
       addContact({
         name: contactName,
-        email: contactPhoneEmail.includes('@') ? contactPhoneEmail : 'cliente@dock71.it',
-        phone: contactPhoneEmail,
+        email: contactPhoneEmail.includes('@') ? contactPhoneEmail.trim() : '',
+        phone: contactPhoneEmail.trim(),
         subject: 'Messaggio dal Widget Rapido',
         message: contactMessage,
         source: 'Widget Rapido',
@@ -199,8 +199,8 @@ export const FloatingContactWidget: React.FC<{
         date: bookingDate,
         timeSlot: bookingTimeSlot,
         name: bookingName,
-        email: bookingContact.includes('@') ? bookingContact : 'cliente@dock71.it',
-        phone: bookingContact,
+        email: bookingContact.includes('@') ? bookingContact.trim() : '',
+        phone: bookingContact.trim(),
         guests: parseInt(bookingGuests, 10) || 4,
         area: 'Sala Gru',
         notes: bookingNotes,

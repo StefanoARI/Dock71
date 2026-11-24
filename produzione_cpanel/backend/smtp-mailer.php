@@ -79,22 +79,30 @@ if (!function_exists('sendSmtpEmail')) {
 
         $altBody = trim(strip_tags(str_replace(['<br>', '<br/>', '<br />', '</p>', '</tr>'], "\n", $htmlBody)));
 
-        // Percorsi SMTP ordinati per affidabilità su server vHosting / cPanel
+        static $preferredKey = null;
+
+        // Percorsi SMTP ordinati per affidabilità e velocità su server vHosting / cPanel
         $attempts = [
-            ['mode' => 'smtp', 'host' => SMTP_HOST,                 'port' => (int)SMTP_PORT, 'secure' => PHPMailer::ENCRYPTION_SMTPS,    'auth' => true,  'autoTls' => true,  'timeout' => 8],
-            ['mode' => 'smtp', 'host' => SMTP_HOST,                 'port' => 587,            'secure' => PHPMailer::ENCRYPTION_STARTTLS, 'auth' => true,  'autoTls' => true,  'timeout' => 8],
-            ['mode' => 'smtp', 'host' => 'localhost',               'port' => 465,            'secure' => PHPMailer::ENCRYPTION_SMTPS,    'auth' => true,  'autoTls' => true,  'timeout' => 6],
-            ['mode' => 'smtp', 'host' => '127.0.0.1',               'port' => 465,            'secure' => PHPMailer::ENCRYPTION_SMTPS,    'auth' => true,  'autoTls' => true,  'timeout' => 6],
-            ['mode' => 'smtp', 'host' => 'localhost',               'port' => 587,            'secure' => PHPMailer::ENCRYPTION_STARTTLS, 'auth' => true,  'autoTls' => true,  'timeout' => 6],
-            ['mode' => 'smtp', 'host' => '127.0.0.1',               'port' => 587,            'secure' => PHPMailer::ENCRYPTION_STARTTLS, 'auth' => true,  'autoTls' => true,  'timeout' => 6],
-            ['mode' => 'smtp', 'host' => 'mail.dock71birreria.it',  'port' => 465,            'secure' => PHPMailer::ENCRYPTION_SMTPS,    'auth' => true,  'autoTls' => true,  'timeout' => 6],
-            ['mode' => 'smtp', 'host' => 'localhost',               'port' => 25,             'secure' => '',                             'auth' => false, 'autoTls' => false, 'timeout' => 6],
-            ['mode' => 'sendmail', 'host' => 'local-sendmail',      'port' => 0,              'secure' => '',                             'auth' => false, 'autoTls' => false, 'timeout' => 8],
+            'primary_465'   => ['mode' => 'smtp', 'host' => SMTP_HOST,                 'port' => (int)SMTP_PORT, 'secure' => PHPMailer::ENCRYPTION_SMTPS,    'auth' => true,  'autoTls' => true,  'timeout' => 4],
+            'local_25'      => ['mode' => 'smtp', 'host' => 'localhost',               'port' => 25,             'secure' => '',                             'auth' => false, 'autoTls' => false, 'timeout' => 4],
+            'primary_587'   => ['mode' => 'smtp', 'host' => SMTP_HOST,                 'port' => 587,            'secure' => PHPMailer::ENCRYPTION_STARTTLS, 'auth' => true,  'autoTls' => true,  'timeout' => 4],
+            'local_465'     => ['mode' => 'smtp', 'host' => 'localhost',               'port' => 465,            'secure' => PHPMailer::ENCRYPTION_SMTPS,    'auth' => true,  'autoTls' => true,  'timeout' => 3],
+            'loopback_465'  => ['mode' => 'smtp', 'host' => '127.0.0.1',               'port' => 465,            'secure' => PHPMailer::ENCRYPTION_SMTPS,    'auth' => true,  'autoTls' => true,  'timeout' => 3],
+            'local_587'     => ['mode' => 'smtp', 'host' => 'localhost',               'port' => 587,            'secure' => PHPMailer::ENCRYPTION_STARTTLS, 'auth' => true,  'autoTls' => true,  'timeout' => 3],
+            'loopback_587'  => ['mode' => 'smtp', 'host' => '127.0.0.1',               'port' => 587,            'secure' => PHPMailer::ENCRYPTION_STARTTLS, 'auth' => true,  'autoTls' => true,  'timeout' => 3],
+            'domain_465'    => ['mode' => 'smtp', 'host' => 'mail.dock71birreria.it',  'port' => 465,            'secure' => PHPMailer::ENCRYPTION_SMTPS,    'auth' => true,  'autoTls' => true,  'timeout' => 3],
+            'local_sendmail'=> ['mode' => 'sendmail', 'host' => 'local-sendmail',      'port' => 0,              'secure' => '',                             'auth' => false, 'autoTls' => false, 'timeout' => 5],
         ];
+
+        if ($preferredKey !== null && isset($attempts[$preferredKey])) {
+            $first = [$preferredKey => $attempts[$preferredKey]];
+            unset($attempts[$preferredKey]);
+            $attempts = $first + $attempts;
+        }
 
         $attemptErrors = [];
 
-        foreach ($attempts as $cfg) {
+        foreach ($attempts as $key => $cfg) {
             $mail = new PHPMailer(true);
             $debugTranscript = [];
 
@@ -146,6 +154,7 @@ if (!function_exists('sendSmtpEmail')) {
                 $mail->AltBody  = $altBody;
 
                 if ($mail->send()) {
+                    $preferredKey = $key;
                     $transportUsed = "{$cfg['host']}:{$cfg['port']}";
                     $errorOut = null;
                     return true;

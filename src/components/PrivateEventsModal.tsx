@@ -36,7 +36,7 @@ export const PrivateEventsModal: React.FC<PrivateEventsModalProps> = ({
       date: preferredDate || new Date().toISOString().split('T')[0],
       timeSlot: '20:30',
       name,
-      email: 'eventi@dock71.it',
+      email: '',
       phone,
       guests: parseInt(guests, 10) || 25,
       area: 'Sala Gru',

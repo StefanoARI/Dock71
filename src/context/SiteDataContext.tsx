@@ -783,8 +783,8 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   // Helper per chiamare il backend PHP / MySQL / SMTP su vHosting (o relay Express /api/crm in AI Studio)
   const callBackendCrmApi = async (payload: Record<string, unknown>) => {
     const endpoints = [
-      '/backend/process-form.php',
       '/produzione_cpanel/backend/process-form.php',
+      '/backend/process-form.php',
       '/api/crm',
     ];
     for (const url of endpoints) {
@@ -800,7 +800,12 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         const ct = res.headers.get('content-type') || '';
         if (res.ok && ct.includes('application/json')) {
           const data = await res.json().catch(() => null);
-          if (data) return data;
+          if (data) {
+            if (data.smtp_error) {
+              console.warn('[Dock71 SMTP]', data.smtp_error);
+            }
+            return data;
+          }
         }
       } catch {
         // Prova endpoint successivo o continua in modalità locale
@@ -813,13 +818,15 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   useEffect(() => {
     const syncFromMySql = async () => {
       const endpoints = [
-        '/backend/process-form.php?action=list_crm_data&ajax=1',
         '/produzione_cpanel/backend/process-form.php?action=list_crm_data&ajax=1',
+        '/backend/process-form.php?action=list_crm_data&ajax=1',
+        '/api/crm?action=list_crm_data',
       ];
       for (const url of endpoints) {
         try {
           const res = await fetch(url, { headers: { Accept: 'application/json' } });
-          if (!res.ok) continue;
+          const ct = res.headers.get('content-type') || '';
+          if (!res.ok || !ct.includes('application/json')) continue;
           const data = await res.json().catch(() => null);
           if (data && data.success) {
             if (Array.isArray(data.bookings) && data.bookings.length > 0) {

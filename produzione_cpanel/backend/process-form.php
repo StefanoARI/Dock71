@@ -20,7 +20,7 @@ require_once __DIR__ . '/PHPMailer/src/SMTP.php';
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/smtp-mailer.php';
 
-@set_time_limit(45);
+@set_time_limit(60);
 
 /**
  * Funzione diretta PHPMailer SMTP usata da process-form.php
@@ -142,11 +142,42 @@ if ($action === 'contact') {
         }
     }
 
+    if (in_array(strtolower($email), ['cliente@dock71.it', 'eventi@dock71.it'], true)) {
+        $email = '';
+    }
+
     $clientSmtpError = null;
     $adminSmtpError  = null;
     $transportUsed   = null;
 
-    // A) Email di Riepilogo al Cliente via PHPMailer SMTP
+    // A) Email di Notifica all'Azienda (info@dock71birreria.it) via PHPMailer SMTP (inviata per prima)
+    $safeMsgAdmin = nl2br(htmlspecialchars($message, ENT_QUOTES, 'UTF-8'));
+    $adminHtml = buildDock71EmailHtml(
+        'NUOVO MESSAGGIO DAL SITO',
+        '#7B2039',
+        "Nuova richiesta contatto da {$name}",
+        'Staff Dock 71',
+        "<p>È stato appena inviato un nuovo messaggio dal modulo contatti del sito web:</p>
+         <div style='padding:14px;background:#FFFFFF;border:1px solid #E8E2D4;border-radius:8px;margin-top:12px;'>{$safeMsgAdmin}</div>",
+        [
+            'Nome Cliente' => $name,
+            'Email'        => $email ?: '-',
+            'Telefono'     => $phone ?: '-',
+            'Oggetto'      => $subject,
+            'Data/Ora'     => date('d/m/Y H:i'),
+        ]
+    );
+    $adminSent = processFormSendSmtp(
+        COMPANY_NOTIFICATION_EMAIL,
+        'Dock 71 Admin',
+        "Nuovo Messaggio da {$name} - Dock 71 Cantù",
+        $adminHtml,
+        $email ?: COMPANY_NOTIFICATION_EMAIL,
+        $adminSmtpError,
+        $transportUsed
+    );
+
+    // B) Email di Riepilogo al Cliente via PHPMailer SMTP
     $clientSent = false;
     if (!empty($email) && filter_var($email, FILTER_VALIDATE_EMAIL)) {
         $safeMsg = nl2br(htmlspecialchars($message, ENT_QUOTES, 'UTF-8'));
@@ -174,34 +205,7 @@ if ($action === 'contact') {
         );
     }
 
-    // B) Email di Notifica all'Azienda (info@dock71birreria.it) via PHPMailer SMTP
-    $safeMsgAdmin = nl2br(htmlspecialchars($message, ENT_QUOTES, 'UTF-8'));
-    $adminHtml = buildDock71EmailHtml(
-        'NUOVO MESSAGGIO DAL SITO',
-        '#7B2039',
-        "Nuova richiesta contatto da {$name}",
-        'Staff Dock 71',
-        "<p>È stato appena inviato un nuovo messaggio dal modulo contatti del sito web:</p>
-         <div style='padding:14px;background:#FFFFFF;border:1px solid #E8E2D4;border-radius:8px;margin-top:12px;'>{$safeMsgAdmin}</div>",
-        [
-            'Nome Cliente' => $name,
-            'Email'        => $email ?: '-',
-            'Telefono'     => $phone ?: '-',
-            'Oggetto'      => $subject,
-            'Data/Ora'     => date('d/m/Y H:i'),
-        ]
-    );
-    $adminSent = processFormSendSmtp(
-        COMPANY_NOTIFICATION_EMAIL,
-        'Dock 71 Admin',
-        "Nuovo Messaggio da {$name} - Dock 71 Cantù",
-        $adminHtml,
-        $email ?: COMPANY_NOTIFICATION_EMAIL,
-        $adminSmtpError,
-        $transportUsed
-    );
-
-    $smtpError = implode(' | ', array_filter([$clientSmtpError, $adminSmtpError])) ?: null;
+    $smtpError = implode(' | ', array_filter([$adminSmtpError, $clientSmtpError])) ?: null;
 
     if ($isAjax) {
         header('Content-Type: application/json; charset=UTF-8');
@@ -271,11 +275,42 @@ if ($action === 'booking') {
         }
     }
 
+    if (in_array(strtolower($email), ['cliente@dock71.it', 'eventi@dock71.it'], true)) {
+        $email = '';
+    }
+
     $clientSmtpError = null;
     $adminSmtpError  = null;
     $transportUsed   = null;
 
-    // A) Email di Riepilogo Richiesta Prenotazione al Cliente via PHPMailer SMTP
+    // A) Email di Notifica Nuova Prenotazione al Ristoratore (info@dock71birreria.it) (inviata per prima)
+    $adminBookingHtml = buildDock71EmailHtml(
+        'NUOVA PRENOTAZIONE TAVOLO',
+        '#7B2039',
+        "Nuova Richiesta Tavolo #{$bookingCode} ({$guests} pax)",
+        'Staff Dock 71',
+        "<p>È arrivata una nuova richiesta di prenotazione tavolo dal sito web. Accedi al Gestionale CRM per <strong>Confermare</strong> o <strong>Rifiutare</strong> la richiesta con un clic.</p>",
+        [
+            'Codice Prenotazione' => '#' . $bookingCode,
+            'Cliente'             => $name,
+            'Telefono / WhatsApp' => $phone,
+            'Email Cliente'       => $email ?: 'Non indicata',
+            'Data e Orario'       => $date . ' • Ore ' . $timeSlot,
+            'Coperti'             => $guests . ' pax',
+            'Note Cliente'        => $notes ?: '-',
+        ]
+    );
+    $adminSent = processFormSendSmtp(
+        COMPANY_NOTIFICATION_EMAIL,
+        'Dock 71 Prenotazioni',
+        "Nuova Prenotazione [#{$bookingCode}] - {$name} ({$guests} pax - {$date} {$timeSlot})",
+        $adminBookingHtml,
+        $email ?: COMPANY_NOTIFICATION_EMAIL,
+        $adminSmtpError,
+        $transportUsed
+    );
+
+    // B) Email di Riepilogo Richiesta Prenotazione al Cliente via PHPMailer SMTP
     $clientSent = false;
     if (!empty($email) && filter_var($email, FILTER_VALIDATE_EMAIL)) {
         $clientBookingHtml = buildDock71EmailHtml(
@@ -304,34 +339,7 @@ if ($action === 'booking') {
         );
     }
 
-    // B) Email di Notifica Nuova Prenotazione al Ristoratore (info@dock71birreria.it)
-    $adminBookingHtml = buildDock71EmailHtml(
-        'NUOVA PRENOTAZIONE TAVOLO',
-        '#7B2039',
-        "Nuova Richiesta Tavolo #{$bookingCode} ({$guests} pax)",
-        'Staff Dock 71',
-        "<p>È arrivata una nuova richiesta di prenotazione tavolo dal sito web. Accedi al Gestionale CRM per <strong>Confermare</strong> o <strong>Rifiutare</strong> la richiesta con un clic.</p>",
-        [
-            'Codice Prenotazione' => '#' . $bookingCode,
-            'Cliente'             => $name,
-            'Telefono / WhatsApp' => $phone,
-            'Email Cliente'       => $email ?: 'Non indicata',
-            'Data e Orario'       => $date . ' • Ore ' . $timeSlot,
-            'Coperti'             => $guests . ' pax',
-            'Note Cliente'        => $notes ?: '-',
-        ]
-    );
-    $adminSent = processFormSendSmtp(
-        COMPANY_NOTIFICATION_EMAIL,
-        'Dock 71 Prenotazioni',
-        "Nuova Prenotazione [#{$bookingCode}] - {$name} ({$guests} pax - {$date} {$timeSlot})",
-        $adminBookingHtml,
-        $email ?: COMPANY_NOTIFICATION_EMAIL,
-        $adminSmtpError,
-        $transportUsed
-    );
-
-    $smtpError = implode(' | ', array_filter([$clientSmtpError, $adminSmtpError])) ?: null;
+    $smtpError = implode(' | ', array_filter([$adminSmtpError, $clientSmtpError])) ?: null;
 
     if ($isAjax) {
         header('Content-Type: application/json; charset=UTF-8');
