@@ -1,5 +1,11 @@
 import React, { useState } from 'react';
 import { useSiteData } from '../context/SiteDataContext';
+import {
+  getBookingTimeSlotsForDate,
+  getDefaultOpenDate,
+  getValidTimeSlotForDate,
+  isDateClosed,
+} from '../utils/openingHours';
 
 interface PrivateEventsModalProps {
   isOpen: boolean;
@@ -15,7 +21,10 @@ export const PrivateEventsModal: React.FC<PrivateEventsModalProps> = ({
   const { addBooking } = useSiteData();
   const [eventType, setEventType] = useState('compleanno');
   const [guests, setGuests] = useState('25');
-  const [preferredDate, setPreferredDate] = useState('');
+  const [preferredDate, setPreferredDate] = useState(() => getDefaultOpenDate());
+  const [preferredTime, setPreferredTime] = useState(() =>
+    getValidTimeSlotForDate(getDefaultOpenDate())
+  );
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [menuFormula, setMenuFormula] = useState('pizza_birra');
@@ -24,17 +33,25 @@ export const PrivateEventsModal: React.FC<PrivateEventsModalProps> = ({
 
   if (!isOpen) return null;
 
+  const availableTimes = getBookingTimeSlotsForDate(preferredDate);
+  const closedOnSelectedDate = isDateClosed(preferredDate);
+
+  const handleDateChange = (newDate: string) => {
+    setPreferredDate(newDate);
+    setPreferredTime((prev) => getValidTimeSlotForDate(newDate, prev));
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name || !phone || !gdprAccepted) {
+    if (closedOnSelectedDate || !preferredTime || !name || !phone || !gdprAccepted) {
       return;
     }
 
     const code = `DOCK-${Math.floor(1000 + Math.random() * 9000)}`;
     addBooking({
       bookingCode: code,
-      date: preferredDate || new Date().toISOString().split('T')[0],
-      timeSlot: '20:30',
+      date: preferredDate || getDefaultOpenDate(),
+      timeSlot: preferredTime,
       name,
       email: '',
       phone,
@@ -50,6 +67,7 @@ export const PrivateEventsModal: React.FC<PrivateEventsModalProps> = ({
       `• Tipo Evento: ${eventType.toUpperCase()}\n` +
       `• Ospiti stimati: ${guests} persone\n` +
       `• Data indicativa: ${preferredDate || 'Da concordare'}\n` +
+      `• Orario: ${preferredTime}\n` +
       `• Formula desiderata: ${menuFormula}\n` +
       `• Nome: ${name}\n` +
       `• Telefono: ${phone}\n` +
@@ -122,10 +140,10 @@ export const PrivateEventsModal: React.FC<PrivateEventsModalProps> = ({
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
               <label className="font-marker text-[11px] text-dock-burgundy uppercase block mb-1.5 font-bold">
-                NUMERO OSPITI STIMATO
+                OSPITI STIMATI
               </label>
               <input
                 type="number"
@@ -143,11 +161,39 @@ export const PrivateEventsModal: React.FC<PrivateEventsModalProps> = ({
               <input
                 type="date"
                 value={preferredDate}
-                onChange={(e) => setPreferredDate(e.target.value)}
+                onChange={(e) => handleDateChange(e.target.value)}
+                required
                 className="w-full bg-white border-2 border-[#E8E2D4] focus:border-dock-green rounded-xl p-2.5 text-xs text-[#1D1C13] outline-none shadow-sm"
               />
             </div>
+            <div>
+              <label className="font-marker text-[11px] text-dock-burgundy uppercase block mb-1.5 font-bold">
+                ORARIO
+              </label>
+              <select
+                value={preferredTime}
+                onChange={(e) => setPreferredTime(e.target.value)}
+                disabled={closedOnSelectedDate}
+                required
+                className="w-full bg-white border-2 border-[#E8E2D4] focus:border-dock-green rounded-xl p-2.5 text-xs text-[#1D1C13] outline-none shadow-sm disabled:opacity-60 disabled:cursor-not-allowed"
+              >
+                {closedOnSelectedDate ? (
+                  <option value="">Chiuso il lunedì</option>
+                ) : (
+                  availableTimes.map((t) => (
+                    <option key={t} value={t}>
+                      {t}
+                    </option>
+                  ))
+                )}
+              </select>
+            </div>
           </div>
+          {closedOnSelectedDate && (
+            <p className="text-xs font-work font-semibold text-dock-burgundy bg-dock-burgundy/10 border border-dock-burgundy/30 rounded-xl px-3 py-2">
+              Il lunedì il locale è chiuso. Seleziona un giorno dal martedì alla domenica.
+            </p>
+          )}
 
           <div>
             <label className="font-marker text-[11px] text-dock-burgundy uppercase block mb-1.5 font-bold">
@@ -232,7 +278,8 @@ export const PrivateEventsModal: React.FC<PrivateEventsModalProps> = ({
 
           <button
             type="submit"
-            className="w-full py-3.5 px-6 rounded-xl bg-dock-green hover:bg-dock-green-light text-white font-chunky text-xs uppercase tracking-wider border border-emerald-400 shadow-md flex items-center justify-center gap-2 active:scale-95 transition-all"
+            disabled={closedOnSelectedDate}
+            className="w-full py-3.5 px-6 rounded-xl bg-dock-green hover:bg-dock-green-light text-white font-chunky text-xs uppercase tracking-wider border border-emerald-400 shadow-md flex items-center justify-center gap-2 active:scale-95 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <span className="material-symbols-outlined notranslate text-[18px]">send</span>
             RICHIEDI PREVENTIVO EVENTO

@@ -25,8 +25,19 @@ if (file_exists($phpMailerBase . '/Exception.php')) {
     require_once __DIR__ . '/vendor/autoload.php';
 }
 
+foreach ([
+    __DIR__ . '/config.php',
+    dirname(__DIR__) . '/config.php',
+    dirname(__DIR__, 2) . '/config.php',
+] as $customConfigPath) {
+    if (file_exists($customConfigPath)) {
+        require_once $customConfigPath;
+        break;
+    }
+}
+
 if (!defined('SMTP_HOST')) {
-    define('SMTP_HOST', 'mailserver15.vhosting-it.com');
+    define('SMTP_HOST', getenv('SMTP_HOST') ?: 'mailserver15.vhosting-it.com');
 }
 if (!defined('SMTP_PORT')) {
     define('SMTP_PORT', 465);
@@ -81,16 +92,15 @@ if (!function_exists('sendSmtpEmail')) {
 
         static $preferredKey = null;
 
-        // Percorsi SMTP ordinati per affidabilità e velocità su server vHosting / cPanel
+        // Percorsi SMTP ordinati per affidabilità: prima TUTTI i canali autenticati, poi eventuali relay locali
         $attempts = [
             'primary_465'   => ['mode' => 'smtp', 'host' => SMTP_HOST,                 'port' => (int)SMTP_PORT, 'secure' => PHPMailer::ENCRYPTION_SMTPS,    'auth' => true,  'autoTls' => true,  'timeout' => 4],
-            'local_25'      => ['mode' => 'smtp', 'host' => 'localhost',               'port' => 25,             'secure' => '',                             'auth' => false, 'autoTls' => false, 'timeout' => 4],
             'primary_587'   => ['mode' => 'smtp', 'host' => SMTP_HOST,                 'port' => 587,            'secure' => PHPMailer::ENCRYPTION_STARTTLS, 'auth' => true,  'autoTls' => true,  'timeout' => 4],
             'local_465'     => ['mode' => 'smtp', 'host' => 'localhost',               'port' => 465,            'secure' => PHPMailer::ENCRYPTION_SMTPS,    'auth' => true,  'autoTls' => true,  'timeout' => 3],
             'loopback_465'  => ['mode' => 'smtp', 'host' => '127.0.0.1',               'port' => 465,            'secure' => PHPMailer::ENCRYPTION_SMTPS,    'auth' => true,  'autoTls' => true,  'timeout' => 3],
             'local_587'     => ['mode' => 'smtp', 'host' => 'localhost',               'port' => 587,            'secure' => PHPMailer::ENCRYPTION_STARTTLS, 'auth' => true,  'autoTls' => true,  'timeout' => 3],
             'loopback_587'  => ['mode' => 'smtp', 'host' => '127.0.0.1',               'port' => 587,            'secure' => PHPMailer::ENCRYPTION_STARTTLS, 'auth' => true,  'autoTls' => true,  'timeout' => 3],
-            'domain_465'    => ['mode' => 'smtp', 'host' => 'mail.dock71birreria.it',  'port' => 465,            'secure' => PHPMailer::ENCRYPTION_SMTPS,    'auth' => true,  'autoTls' => true,  'timeout' => 3],
+            'local_25'      => ['mode' => 'smtp', 'host' => 'localhost',               'port' => 25,             'secure' => '',                             'auth' => false, 'autoTls' => false, 'timeout' => 4],
             'local_sendmail'=> ['mode' => 'sendmail', 'host' => 'local-sendmail',      'port' => 0,              'secure' => '',                             'auth' => false, 'autoTls' => false, 'timeout' => 5],
         ];
 
@@ -165,6 +175,13 @@ if (!function_exists('sendSmtpEmail')) {
                 $errLine = "{$cfg['host']}:{$cfg['port']} => {$msg}{$tail}";
                 $attemptErrors[] = $errLine;
                 error_log("Errore invio PHPMailer ({$errLine})");
+
+                // Se il server SMTP rifiuta le credenziali (535), non mascherare l'errore con relay locali non autenticati
+                $fullDiag = $msg . ' ' . $tail;
+                if ($cfg['auth'] && (stripos($fullDiag, '535') !== false || stripos($fullDiag, 'Incorrect authentication') !== false || stripos($fullDiag, 'Could not authenticate') !== false)) {
+                    $errorOut = "Autenticazione SMTP fallita (535) su {$cfg['host']}:{$cfg['port']} per " . SMTP_USER . ". Verifica SMTP_PASS in backend/config.php o backend/db.php. Dettaglio: {$errLine}";
+                    return false;
+                }
             } catch (\Throwable $t) {
                 $errLine = "{$cfg['host']}:{$cfg['port']} => " . $t->getMessage();
                 $attemptErrors[] = $errLine;

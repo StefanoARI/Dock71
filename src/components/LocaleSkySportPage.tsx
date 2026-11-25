@@ -322,7 +322,7 @@ export const LocaleSkySportPage: React.FC<LocaleSkySportPageProps> = ({ onOpenBo
             <div className="flex flex-wrap items-center gap-6 pt-2">
               <div className="flex items-center gap-2">
                 <span className="material-symbols-outlined notranslate text-dock-burgundy text-[22px]">restaurant</span>
-                <span className="font-epilogue text-xs text-[#1D1C13] font-bold">Cucina Calda fino alle 00:30</span>
+                <span className="font-epilogue text-xs text-[#1D1C13] font-bold">Aperti fino alle 00:00 (Sab 01:00)</span>
               </div>
               <div className="flex items-center gap-2">
                 <span className="material-symbols-outlined notranslate text-[#336859] text-[22px]">local_cafe</span>

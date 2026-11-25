@@ -131,7 +131,7 @@ export const MenuPage: React.FC<MenuPageProps> = ({ onOpenBooking, initialCatego
                   Menù Lunch Cantù
                 </h2>
                 <p className="font-work text-xs sm:text-sm text-[#554245] mb-3">
-                  Lun – Ven 12:00-14:30. Primo, secondo con contorno, pane artigianale, acqua microfiltrata e caffè del marinaio.
+                  Mar – Ven 12:00-14:30. Primo, secondo con contorno, pane artigianale, acqua microfiltrata e caffè del marinaio.
                 </p>
                 <div className="flex items-center justify-between pt-2 border-t border-[#F0EBE2]">
                   <span className="font-work text-xs text-[#706764]">Menù aggiornato al mattino</span>
@@ -871,13 +871,13 @@ export const MenuPage: React.FC<MenuPageProps> = ({ onOpenBooking, initialCatego
               <div className="lg:col-span-7 flex flex-col gap-4">
                 <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-dock-burgundy text-white font-mono-tech text-xs uppercase tracking-widest font-bold w-fit">
                   <span className="material-symbols-outlined notranslate text-[16px]">work</span>
-                  Menù Lunch • Cantù (Lun – Ven 12:00 - 14:30)
+                  Menù Lunch • Cantù (Mar – Ven 12:00 - 14:30)
                 </div>
                 <h2 className="font-chunky text-2xl sm:text-3xl text-[#1D1C13]">
                   Menù Lunch: Pausa Pranzo Veloce &amp; Genuina al Molo 71
                 </h2>
                 <p className="font-work text-sm sm:text-base text-[#554245] leading-relaxed">
-                  Dal Lunedì al Venerdì (12:00 – 14:30), proponiamo il nostro Menù Lunch pensato per professionisti, aziende e chi cerca velocità, porzioni generose e materie prime genuine. Gestito e aggiornato direttamente dal nostro backend.
+                  Dal Martedì al Venerdì (12:00 – 14:30), proponiamo il nostro Menù Lunch pensato per professionisti, aziende e chi cerca velocità, porzioni generose e materie prime genuine. Gestito e aggiornato direttamente dal nostro backend.
                 </p>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-2">

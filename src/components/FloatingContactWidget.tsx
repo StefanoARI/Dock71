@@ -1,5 +1,11 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useSiteData } from '../context/SiteDataContext';
+import {
+  getBookingTimeSlotsForDate,
+  getDefaultOpenDate,
+  getValidTimeSlotForDate,
+  isDateClosed,
+} from '../utils/openingHours';
 
 // ============================================================================
 // DOCK 71 CANTÙ - CONFIGURAZIONE CONTATTI RAPIDI
@@ -81,14 +87,21 @@ export const FloatingContactWidget: React.FC<{
   // Form states per la prenotazione
   const [bookingName, setBookingName] = useState('');
   const [bookingContact, setBookingContact] = useState('');
-  const [bookingDate, setBookingDate] = useState(() => {
-    const today = new Date();
-    return today.toISOString().split('T')[0];
-  });
-  const [bookingTimeSlot, setBookingTimeSlot] = useState('20:30');
+  const [bookingDate, setBookingDate] = useState(() => getDefaultOpenDate());
+  const [bookingTimeSlot, setBookingTimeSlot] = useState(() =>
+    getValidTimeSlotForDate(getDefaultOpenDate())
+  );
   const [bookingGuests, setBookingGuests] = useState('4');
   const [bookingNotes, setBookingNotes] = useState('');
   const [bookingPrivacy, setBookingPrivacy] = useState(false);
+
+  const availableBookingSlots = getBookingTimeSlotsForDate(bookingDate);
+  const closedOnBookingDate = isDateClosed(bookingDate);
+
+  const handleBookingDateChange = (newDate: string) => {
+    setBookingDate(newDate);
+    setBookingTimeSlot((prev) => getValidTimeSlotForDate(newDate, prev));
+  };
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [feedbackSuccess, setFeedbackSuccess] = useState<string | null>(null);
@@ -188,7 +201,15 @@ export const FloatingContactWidget: React.FC<{
   // Invio Form Prenotazione
   const handleSubmitBooking = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!bookingName.trim() || !bookingContact.trim() || !bookingPrivacy) return;
+    if (
+      closedOnBookingDate ||
+      !bookingTimeSlot ||
+      !bookingName.trim() ||
+      !bookingContact.trim() ||
+      !bookingPrivacy
+    ) {
+      return;
+    }
 
     setIsSubmitting(true);
     setTimeout(() => {
@@ -295,7 +316,7 @@ export const FloatingContactWidget: React.FC<{
                   </span>
                 </div>
                 <span className="font-work text-[11px] text-[#554245] truncate">
-                  Orario serale &amp; pranzo
+                  Mar – Dom (Lun Chiuso)
                 </span>
               </div>
             </button>
@@ -594,25 +615,30 @@ export const FloatingContactWidget: React.FC<{
                         type="date"
                         required
                         value={bookingDate}
-                        onChange={(e) => setBookingDate(e.target.value)}
+                        onChange={(e) => handleBookingDateChange(e.target.value)}
                         className="w-full px-2.5 py-2 rounded-lg bg-white border border-[#E8E2D4] text-xs font-work focus:outline-none focus:border-dock-burgundy"
                       />
                     </div>
                     <div>
                       <label className="block font-epilogue text-[11px] font-bold uppercase text-[#1D1C13] mb-1">
-                        Fascia Oraria *
+                        Orario *
                       </label>
                       <select
                         value={bookingTimeSlot}
                         onChange={(e) => setBookingTimeSlot(e.target.value)}
-                        className="w-full px-2.5 py-2 rounded-lg bg-white border border-[#E8E2D4] text-xs font-work focus:outline-none focus:border-dock-burgundy cursor-pointer"
+                        disabled={closedOnBookingDate}
+                        required
+                        className="w-full px-2.5 py-2 rounded-lg bg-white border border-[#E8E2D4] text-xs font-work focus:outline-none focus:border-dock-burgundy cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
                       >
-                        <option value="12:30">Pranzo (12:30)</option>
-                        <option value="13:15">Pranzo (13:15)</option>
-                        <option value="19:30">Cena 1° Turno (19:30)</option>
-                        <option value="20:30">Cena Match (20:30)</option>
-                        <option value="21:15">Cena Pizzata (21:15)</option>
-                        <option value="22:00">Dopocena &amp; Birre (22:00)</option>
+                        {closedOnBookingDate ? (
+                          <option value="">Chiuso il lunedì</option>
+                        ) : (
+                          availableBookingSlots.map((slot) => (
+                            <option key={slot} value={slot}>
+                              {slot}
+                            </option>
+                          ))
+                        )}
                       </select>
                     </div>
                     <div>
@@ -632,6 +658,11 @@ export const FloatingContactWidget: React.FC<{
                       </select>
                     </div>
                   </div>
+                  {closedOnBookingDate && (
+                    <p className="text-[11px] font-work font-semibold text-dock-burgundy bg-dock-burgundy/10 border border-dock-burgundy/30 rounded-lg px-3 py-2">
+                      Il lunedì il locale è chiuso. Seleziona un giorno dal martedì alla domenica.
+                    </p>
+                  )}
 
                   <div>
                     <label className="block font-epilogue text-xs font-bold uppercase text-[#1D1C13] mb-1">
@@ -671,8 +702,8 @@ export const FloatingContactWidget: React.FC<{
                   </button>
                   <button
                     type="submit"
-                    disabled={isSubmitting}
-                    className="px-5 py-2 rounded-lg bg-dock-burgundy hover:bg-dock-burgundy-dark text-white font-chunky text-xs uppercase shadow-md disabled:opacity-50 cursor-pointer flex items-center gap-1.5"
+                    disabled={isSubmitting || closedOnBookingDate}
+                    className="px-5 py-2 rounded-lg bg-dock-burgundy hover:bg-dock-burgundy-dark text-white font-chunky text-xs uppercase shadow-md disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer flex items-center gap-1.5"
                   >
                     {isSubmitting ? (
                       <span>Registrazione...</span>

@@ -1017,7 +1017,7 @@ export default function App() {
                 <div className="relative h-56 overflow-hidden border-b-2 border-dock-carbon bg-[#2A302D] flex items-center justify-center p-4">
                   <div className="w-full h-full rounded-xl bg-dock-green p-4 flex flex-col justify-center items-center text-center text-dock-cream border-2 border-dashed border-dock-mustard">
                     <span className="material-symbols-outlined notranslate text-dock-mustard text-4xl mb-1">lunch_dining</span>
-                    <span className="font-marker text-xs text-dock-mustard tracking-wider uppercase">LUN - VEN • 12:00 - 14:30</span>
+                    <span className="font-marker text-xs text-dock-mustard tracking-wider uppercase">MAR - VEN • 12:00 - 14:30</span>
                     <span className="font-chunky text-lg text-white mt-1">PRANZO DI LAVORO</span>
                     <span className="font-marker text-xs text-emerald-200 mt-1">Acqua, Caffè &amp; Coperto Inclusi</span>
                   </div>
@@ -1106,7 +1106,7 @@ export default function App() {
                     IL PECCATO È NON VENIRE!
                   </span>
                   <p className="font-work text-xs text-dock-cream/80 mb-5">
-                    Vieni a vivere l'esperienza del porto a Cantù. Ti aspettiamo tutti i giorni a pranzo e a cena!
+                    Vieni a vivere l'esperienza del porto a Cantù. Ti aspettiamo dal martedì alla domenica!
                   </p>
                   <button
                     onClick={openBookingGeneral}
@@ -1540,13 +1540,16 @@ export default function App() {
                       <span className="material-symbols-outlined notranslate text-[#336859] text-[26px]">schedule</span>
                       <div>
                         <span className="font-chunky text-xs text-[#1D1C13] uppercase block mb-1">
-                          Orari di Apertura (7 Giorni su 7)
+                          Orari di Apertura
                         </span>
                         <span className="font-work text-xs text-[#554245] block">
-                          Pranzo: 12:00 – 14:30 (Lun - Dom)
+                          Mar – Ven &amp; Dom: 12:00 – 14:30 • 18:00 – 00:00
                         </span>
                         <span className="font-work text-xs text-[#554245] block">
-                          Cena &amp; Birreria: 18:30 – 01:00 (Ven e Sab fino alle 02:00)
+                          Sabato: 18:00 – 01:00
+                        </span>
+                        <span className="font-work text-xs text-dock-burgundy font-bold block">
+                          Lunedì: Chiuso
                         </span>
                       </div>
                     </div>
@@ -1756,7 +1759,7 @@ export default function App() {
                 Pub autentico d'ispirazione portuale a Cantù. Lievitazioni controllate a 48 ore, tagliate su pietra lavica, 14 birre artigianali a rotazione continua e maxischermi HD dedicati allo sport.
               </p>
               <div className="inline-flex items-center gap-2 px-3 py-1 bg-white border border-[#E8E2D4] rounded-lg font-marker text-[11px] text-dock-burgundy shadow-sm w-fit">
-                ★ CANTIERE ATTIVO 7 GIORNI SU 7 ★
+                ★ APERTI MAR – DOM • LUN CHIUSO ★
               </div>
             </div>
 
@@ -1866,13 +1869,13 @@ export default function App() {
               </span>
               <div className="p-3.5 rounded-xl bg-white border border-[#E8E2D4] flex flex-col gap-2 shadow-sm">
                 <div className="flex items-center justify-between font-marker text-[11px]">
-                  <span className="text-[#1D1C13] uppercase">LUNEDÌ – DOMENICA</span>
-                  <span className="px-2 py-0.5 rounded bg-dock-green text-white font-bold">7 / 7 APERTI</span>
+                  <span className="text-[#1D1C13] uppercase">MAR – DOM</span>
+                  <span className="px-2 py-0.5 rounded bg-dock-burgundy text-white font-bold">LUN CHIUSO</span>
                 </div>
                 <div className="font-work text-xs text-[#554245] flex flex-col gap-1">
-                  <span>Pranzo: 12:00 – 14:30</span>
-                  <span>Cena: 18:30 – 01:00</span>
-                  <span className="text-dock-burgundy font-marker text-[11px] font-bold">Ven &amp; Sab: fino alle 02:00</span>
+                  <span>Mar – Ven &amp; Dom: 12:00 – 14:30 | 18:00 – 00:00</span>
+                  <span>Sabato: 18:00 – 01:00</span>
+                  <span className="text-dock-burgundy font-marker text-[11px] font-bold">Lunedì: Chiuso</span>
                 </div>
               </div>
               <div className="flex items-center gap-2 pt-2">

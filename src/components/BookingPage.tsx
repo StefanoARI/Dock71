@@ -1,5 +1,11 @@
 import React, { useState } from 'react';
 import { useSiteData } from '../context/SiteDataContext';
+import {
+  getBookingTimeSlotsForDate,
+  getDefaultOpenDate,
+  getValidTimeSlotForDate,
+  isDateClosed,
+} from '../utils/openingHours';
 
 interface BookingPageProps {
   onSuccessToast?: (msg: string) => void;
@@ -9,11 +15,8 @@ export const BookingPage: React.FC<BookingPageProps> = ({ onSuccessToast }) => {
   const { addBooking } = useSiteData();
   const [bookingType, setBookingType] = useState<'standard' | 'event'>('standard');
   const [guests, setGuests] = useState<number | string>(4);
-  const [date, setDate] = useState(() => {
-    const today = new Date();
-    return today.toISOString().split('T')[0];
-  });
-  const [slot, setSlot] = useState<string>('20:30');
+  const [date, setDate] = useState(() => getDefaultOpenDate());
+  const [slot, setSlot] = useState<string>(() => getValidTimeSlotForDate(getDefaultOpenDate()));
   const [area, setArea] = useState<string>('sala-gru');
   const [occasion, setOccasion] = useState<string>('Festa di Compleanno');
   const [extraService, setExtraService] = useState<string>('Menu Pizza & Birra concordato');
@@ -32,9 +35,17 @@ export const BookingPage: React.FC<BookingPageProps> = ({ onSuccessToast }) => {
     nessuna: 'Qualsiasi Tavolo'
   };
 
+  const availableSlots = getBookingTimeSlotsForDate(date);
+  const closedOnSelectedDate = isDateClosed(date);
+
+  const handleDateChange = (newDate: string) => {
+    setDate(newDate);
+    setSlot((prev) => getValidTimeSlotForDate(newDate, prev));
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!gdprAccepted) return;
+    if (!gdprAccepted || closedOnSelectedDate || !slot) return;
     const code = 'DOCK-' + Math.floor(1000 + Math.random() * 9000);
     setConfirmationCode(code);
     addBooking({
@@ -64,7 +75,7 @@ export const BookingPage: React.FC<BookingPageProps> = ({ onSuccessToast }) => {
       `• Nome: ${name}\n` +
       `• Telefono: ${phone}\n` +
       `• Data: ${date}\n` +
-      `• Turno: ${slot}\n` +
+      `• Orario: ${slot}\n` +
       `• Persone: ${guests}\n` +
       `• Area: ${area}\n` +
       (bookingType === 'event' ? `• Servizi: ${extraService}\n` : '') +
@@ -194,33 +205,43 @@ export const BookingPage: React.FC<BookingPageProps> = ({ onSuccessToast }) => {
                       id="booking-date"
                       type="date"
                       value={date}
-                      onChange={(e) => setDate(e.target.value)}
+                      onChange={(e) => handleDateChange(e.target.value)}
                       required
                     />
                   </div>
 
                   <div className="flex flex-col gap-2">
-                    <label className="font-epilogue text-xs uppercase tracking-wider text-[#1C1917] font-bold flex items-center gap-1.5">
+                    <label
+                      className="font-epilogue text-xs uppercase tracking-wider text-[#1C1917] font-bold flex items-center gap-1.5"
+                      htmlFor="booking-time"
+                    >
                       <span className="material-symbols-outlined notranslate text-[18px] text-dock-burgundy">schedule</span>
-                      Turno Orario
+                      Orario
                     </label>
-                    <div className="flex flex-wrap gap-2">
-                      {['19:30', '20:30', '21:30', '22:30', 'Pranzo 12:45'].map((time) => (
-                        <button
-                          key={time}
-                          type="button"
-                          onClick={() => setSlot(time)}
-                          className={`px-3 py-2 rounded-xl font-mono-tech text-xs transition-all ${
-                            slot === time
-                              ? 'bg-dock-burgundy border border-dock-burgundy text-white shadow-sm font-bold'
-                              : 'bg-[#FAF7F2] border border-[#DFD5C6] text-[#1C1917] hover:border-dock-burgundy hover:bg-white'
-                          }`}
-                        >
-                          {time}
-                        </button>
-                      ))}
-                    </div>
+                    <select
+                      id="booking-time"
+                      value={slot}
+                      onChange={(e) => setSlot(e.target.value)}
+                      disabled={closedOnSelectedDate}
+                      required
+                      className="w-full h-11 px-4 rounded-xl bg-[#FAF7F2] border border-[#DFD5C6] text-[#1C1917] font-work text-sm focus:bg-white focus:border-dock-burgundy focus:outline-none transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+                    >
+                      {closedOnSelectedDate ? (
+                        <option value="">Chiuso il lunedì</option>
+                      ) : (
+                        availableSlots.map((time) => (
+                          <option key={time} value={time}>
+                            {time}
+                          </option>
+                        ))
+                      )}
+                    </select>
                   </div>
+                  {closedOnSelectedDate && (
+                    <p className="md:col-span-2 text-xs font-work font-semibold text-dock-burgundy bg-dock-burgundy/10 border border-dock-burgundy/30 rounded-xl px-3.5 py-2.5">
+                      Il lunedì il locale è chiuso. Seleziona un giorno dal martedì alla domenica.
+                    </p>
+                  )}
                 </div>
 
                 {/* Area Preference */}
@@ -380,8 +401,9 @@ export const BookingPage: React.FC<BookingPageProps> = ({ onSuccessToast }) => {
 
                 <div className="flex flex-col gap-3 pt-2">
                   <button
-                    className="w-full py-4 rounded-2xl bg-dock-burgundy text-white hover:bg-dock-burgundy-dark font-chunky text-xs uppercase tracking-widest shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-3 active:scale-95"
+                    className="w-full py-4 rounded-2xl bg-dock-burgundy text-white hover:bg-dock-burgundy-dark font-chunky text-xs uppercase tracking-widest shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-3 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
                     type="submit"
+                    disabled={closedOnSelectedDate}
                   >
                     <span className="material-symbols-outlined notranslate text-[20px]">assignment_turned_in</span>
                     Invia Richiesta di Prenotazione

@@ -235,7 +235,7 @@ export function buildDock71EmailTemplate(options: {
         DOCK 71 CANTÙ • MALTO, GRIGLIA &amp; ROCK'N'ROLL
       </div>
       <div>Via Milano 71, 22063 Cantù (CO) • Tel / WhatsApp: 031 4487120</div>
-      <div style="margin-top:4px; font-size:10px;">Parcheggio Riservato Gratuito (50+ posti) • Aperti 7 giorni su 7</div>
+      <div style="margin-top:4px; font-size:10px;">Parcheggio Riservato Gratuito (50+ posti) • Mar–Ven &amp; Dom 12–14:30 / 18–00 • Sab 18–01 • Lun Chiuso</div>
     </div>
   </div>
 </div>`.trim();
@@ -321,7 +321,7 @@ const DEFAULT_CATEGORIES: CustomCategory[] = [
   { id: 'cat-pizze', name: 'Pizze Lievitate 48h', slug: 'pizze', orderIndex: 2, icon: 'local_pizza' },
   { id: 'cat-burger', name: 'Burger & Griglia', slug: 'burger', orderIndex: 3, icon: 'lunch_dining' },
   { id: 'cat-sfizi', name: 'Sfizi Portuali & Fritti', slug: 'sfizi', orderIndex: 4, icon: 'tapas' },
-  { id: 'cat-lunch', name: 'Lunch', slug: 'lunch', orderIndex: 5, icon: 'restaurant', description: 'Menù Lunch dal Lunedì al Venerdì (12:00 - 14:30) con acqua, pane artigianale, caffè e coperto inclusi.' },
+  { id: 'cat-lunch', name: 'Lunch', slug: 'lunch', orderIndex: 5, icon: 'restaurant', description: 'Menù Lunch dal Martedì al Venerdì (12:00 - 14:30) con acqua, pane artigianale, caffè e coperto inclusi.' },
   { id: 'cat-dolci', name: 'Dolci Artigianali', slug: 'dolci', orderIndex: 6, icon: 'cake' }
 ];
 
@@ -333,7 +333,7 @@ const DEFAULT_SEASONAL_MENUS: SeasonalMenuConfig[] = [
     startDate: '2026-01-01',
     endDate: '2027-12-31',
     isActive: true,
-    bannerNotice: '★ MENÙ LUNCH ATTIVO LUN-VEN (12:00 - 14:30): Acqua Microfiltrata, Pane Artigianale, Caffè Espresso e Coperto Sempre Inclusi ★',
+    bannerNotice: '★ MENÙ LUNCH ATTIVO MAR-VEN (12:00 - 14:30): Acqua Microfiltrata, Pane Artigianale, Caffè Espresso e Coperto Sempre Inclusi ★',
     specialBadge: 'FORMULA LUNCH',
     dishes: [
       {
@@ -342,7 +342,7 @@ const DEFAULT_SEASONAL_MENUS: SeasonalMenuConfig[] = [
         category: 'lunch',
         price: '€ 12.00',
         description: 'Qualsiasi pizza classica o speciale del giorno a scelta + bevanda (o birra piccola alla spina) + acqua microfiltrata + caffè espresso + coperto incluso.',
-        specs: 'LUN-VEN 12:00-14:30',
+        specs: 'MAR-VEN 12:00-14:30',
         tags: ['Tutto Incluso', 'Servizio Rapido'],
         isActive: true,
         isSeasonal: true,
@@ -354,7 +354,7 @@ const DEFAULT_SEASONAL_MENUS: SeasonalMenuConfig[] = [
         category: 'lunch',
         price: '€ 14.00',
         description: 'Burger artigianale con patate rustiche o tagliata di pollo/manzo alla brace con contorno del giorno + bibita/birra piccola + acqua + caffè + coperto.',
-        specs: 'LUN-VEN 12:00-14:30',
+        specs: 'MAR-VEN 12:00-14:30',
         tags: ['Piatto Unico', 'Completo'],
         isActive: true,
         isSeasonal: true,
@@ -366,7 +366,7 @@ const DEFAULT_SEASONAL_MENUS: SeasonalMenuConfig[] = [
         category: 'lunch',
         price: '€ 13.00',
         description: 'Primo piatto espresso della cucina + secondo del giorno con contorno fresco di stagione + pane artigianale, acqua microfiltrata e caffè.',
-        specs: 'LUN-VEN 12:00-14:30',
+        specs: 'MAR-VEN 12:00-14:30',
         tags: ['Cucina Espressa', 'Equilibrato'],
         isActive: true,
         isSeasonal: true,
@@ -378,7 +378,7 @@ const DEFAULT_SEASONAL_MENUS: SeasonalMenuConfig[] = [
         category: 'lunch',
         price: '€ 11.00',
         description: 'Maxi insalata con straccetti di pollo grigliato o tonno, scaglie di Grana, crostini al rosmarino, pomodorini confit + acqua + caffè + focaccia.',
-        specs: 'LUN-VEN 12:00-14:30',
+        specs: 'MAR-VEN 12:00-14:30',
         tags: ['Light', 'Sano'],
         isActive: true,
         isSeasonal: true,

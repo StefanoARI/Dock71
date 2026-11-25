@@ -1,5 +1,11 @@
 import React, { useState } from 'react';
 import { useSiteData } from '../context/SiteDataContext';
+import {
+  getBookingTimeSlotsForDate,
+  getDefaultOpenDate,
+  getValidTimeSlotForDate,
+  isDateClosed,
+} from '../utils/openingHours';
 
 interface BookingModalProps {
   isOpen: boolean;
@@ -15,12 +21,8 @@ export const BookingModal: React.FC<BookingModalProps> = ({
   onSuccessToast
 }) => {
   const { addBooking } = useSiteData();
-  const [meal, setMeal] = useState<'cena' | 'pranzo'>('cena');
-  const [date, setDate] = useState(() => {
-    const today = new Date();
-    return today.toISOString().split('T')[0];
-  });
-  const [time, setTime] = useState('20:30');
+  const [date, setDate] = useState(() => getDefaultOpenDate());
+  const [time, setTime] = useState(() => getValidTimeSlotForDate(getDefaultOpenDate()));
   const [guests, setGuests] = useState('4');
   const [room, setRoom] = useState('gru');
   const [name, setName] = useState('');
@@ -33,8 +35,13 @@ export const BookingModal: React.FC<BookingModalProps> = ({
 
   if (!isOpen) return null;
 
-  const lunchTimes = ['12:00', '12:30', '13:00', '13:30', '14:00'];
-  const dinnerTimes = ['19:00', '19:30', '20:00', '20:30', '21:00', '21:30', '22:00', '22:30'];
+  const availableTimes = getBookingTimeSlotsForDate(date);
+  const closedOnSelectedDate = isDateClosed(date);
+
+  const handleDateChange = (newDate: string) => {
+    setDate(newDate);
+    setTime((prev) => getValidTimeSlotForDate(newDate, prev));
+  };
 
   const roomNames: Record<string, string> = {
     gru: 'Sala Gru',
@@ -45,7 +52,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
 
   const handleBooking = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim() || !phone.trim() || !gdprAccepted) {
+    if (closedOnSelectedDate || !time || !name.trim() || !phone.trim() || !gdprAccepted) {
       return;
     }
 
@@ -78,7 +85,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
       `• Nome: ${name || 'Cliente'}\n` +
       `• Telefono: ${phone}\n` +
       `• Data: ${date}\n` +
-      `• Orario: ${time} (${meal === 'cena' ? 'Cena' : 'Pranzo'})\n` +
+      `• Orario: ${time}\n` +
       `• Numero Persone: ${guests}\n` +
       `• Sala preferita: ${selectedRoom}\n` +
       (notes ? `• Note: ${notes}` : '')
@@ -158,40 +165,6 @@ export const BookingModal: React.FC<BookingModalProps> = ({
           </div>
         ) : (
           <form onSubmit={handleBooking} className="p-6 space-y-5 bg-[#FFF9EB]">
-            {/* Meal Choice */}
-            <div className="grid grid-cols-2 gap-3">
-              <button
-                type="button"
-                onClick={() => {
-                  setMeal('cena');
-                  setTime('20:30');
-                }}
-                className={`py-3 px-4 rounded-xl border-2 font-chunky text-xs uppercase flex items-center justify-center gap-2 transition-all ${
-                  meal === 'cena'
-                    ? 'bg-dock-burgundy border-dock-burgundy text-white shadow-md'
-                    : 'bg-white border-[#E8E2D4] text-[#554245] hover:text-[#1D1C13]'
-                }`}
-              >
-                <span className="material-symbols-outlined notranslate text-[18px]">nightlife</span>
-                Cena (18:30 – 01:00)
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setMeal('pranzo');
-                  setTime('12:30');
-                }}
-                className={`py-3 px-4 rounded-xl border-2 font-chunky text-xs uppercase flex items-center justify-center gap-2 transition-all ${
-                  meal === 'pranzo'
-                    ? 'bg-dock-burgundy border-dock-burgundy text-white shadow-md'
-                    : 'bg-white border-[#E8E2D4] text-[#554245] hover:text-[#1D1C13]'
-                }`}
-              >
-                <span className="material-symbols-outlined notranslate text-[18px]">wb_sunny</span>
-                Pranzo (12:00 – 14:30)
-              </button>
-            </div>
-
             {/* Date, Time, Guests */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
@@ -201,7 +174,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                 <input
                   type="date"
                   value={date}
-                  onChange={(e) => setDate(e.target.value)}
+                  onChange={(e) => handleDateChange(e.target.value)}
                   className="w-full bg-white border-2 border-[#E8E2D4] focus:border-dock-burgundy rounded-xl p-2.5 text-xs text-[#1D1C13] outline-none shadow-sm"
                   required
                 />
@@ -213,13 +186,19 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                 <select
                   value={time}
                   onChange={(e) => setTime(e.target.value)}
-                  className="w-full bg-white border-2 border-[#E8E2D4] focus:border-dock-burgundy rounded-xl p-2.5 text-xs text-[#1D1C13] outline-none shadow-sm"
+                  disabled={closedOnSelectedDate}
+                  required
+                  className="w-full bg-white border-2 border-[#E8E2D4] focus:border-dock-burgundy rounded-xl p-2.5 text-xs text-[#1D1C13] outline-none shadow-sm disabled:opacity-60 disabled:cursor-not-allowed"
                 >
-                  {(meal === 'cena' ? dinnerTimes : lunchTimes).map((t) => (
-                    <option key={t} value={t} className="bg-white text-[#1D1C13]">
-                      {t}
-                    </option>
-                  ))}
+                  {closedOnSelectedDate ? (
+                    <option value="">Chiuso il lunedì</option>
+                  ) : (
+                    availableTimes.map((t) => (
+                      <option key={t} value={t} className="bg-white text-[#1D1C13]">
+                        {t}
+                      </option>
+                    ))
+                  )}
                 </select>
               </div>
               <div>
@@ -242,6 +221,11 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                 </select>
               </div>
             </div>
+            {closedOnSelectedDate && (
+              <p className="text-xs font-work font-semibold text-dock-burgundy bg-dock-burgundy/10 border border-dock-burgundy/30 rounded-xl px-3 py-2">
+                Il lunedì il locale è chiuso. Seleziona un giorno dal martedì alla domenica.
+              </p>
+            )}
 
             {/* Name, Email & Phone */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -319,8 +303,8 @@ export const BookingModal: React.FC<BookingModalProps> = ({
             <div className="pt-2 flex flex-col sm:flex-row items-center gap-3">
               <button
                 type="submit"
-                disabled={isSubmitting}
-                className="w-full sm:flex-1 py-3.5 px-6 rounded-xl bg-dock-burgundy hover:bg-dock-burgundy-dark text-white font-chunky text-xs uppercase tracking-wider border-2 border-dock-burgundy-light shadow-md transition-all active:scale-95 flex items-center justify-center gap-2"
+                disabled={isSubmitting || closedOnSelectedDate}
+                className="w-full sm:flex-1 py-3.5 px-6 rounded-xl bg-dock-burgundy hover:bg-dock-burgundy-dark text-white font-chunky text-xs uppercase tracking-wider border-2 border-dock-burgundy-light shadow-md transition-all active:scale-95 flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {isSubmitting ? (
                   <span className="font-work">Conferma in corso...</span>

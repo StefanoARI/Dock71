@@ -1,6 +1,13 @@
 import React, { useState } from 'react';
 import { PUB_IMAGES } from '../data/pubData';
 import { useSiteData } from '../context/SiteDataContext';
+import {
+  WEEKLY_OPENING_HOURS,
+  getBookingTimeSlotsForDate,
+  getDefaultOpenDate,
+  getValidTimeSlotForDate,
+  isDateClosed,
+} from '../utils/openingHours';
 
 interface ComingSoonPageProps {
   onOpenBookingModal: () => void;
@@ -270,8 +277,10 @@ export const ComingSoonPage: React.FC<ComingSoonPageProps> = ({
   const [beverageViewMode, setBeverageViewMode] = useState<'interactive' | 'pdf'>('pdf');
 
   // Booking Form State
-  const [date, setDate] = useState<string>(() => new Date().toISOString().split('T')[0]);
-  const [timeSlot, setTimeSlot] = useState<string>('20:30');
+  const [date, setDate] = useState<string>(() => getDefaultOpenDate());
+  const [timeSlot, setTimeSlot] = useState<string>(() =>
+    getValidTimeSlotForDate(getDefaultOpenDate())
+  );
   const [guests, setGuests] = useState<number>(4);
   const [name, setName] = useState<string>('');
   const [phone, setPhone] = useState<string>('');
@@ -280,6 +289,14 @@ export const ComingSoonPage: React.FC<ComingSoonPageProps> = ({
   const [gdprAccepted, setGdprAccepted] = useState<boolean>(false);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [confirmedCode, setConfirmedCode] = useState<string | null>(null);
+
+  const availableTimeSlots = getBookingTimeSlotsForDate(date);
+  const closedOnSelectedDate = isDateClosed(date);
+
+  const handleDateChange = (newDate: string) => {
+    setDate(newDate);
+    setTimeSlot((prev) => getValidTimeSlotForDate(newDate, prev));
+  };
 
   const scrollToSection = (id: string) => {
     const el = document.getElementById(id);
@@ -300,6 +317,10 @@ export const ComingSoonPage: React.FC<ComingSoonPageProps> = ({
 
   const handleBookingSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (closedOnSelectedDate || !timeSlot) {
+      onShowToast('Il lunedì siamo chiusi. Seleziona un giorno dal martedì alla domenica.');
+      return;
+    }
     if (!name.trim() || !phone.trim() || !email.trim() || !gdprAccepted) {
       onShowToast('Compila tutti i campi obbligatori e accetta la Privacy GDPR.');
       return;
@@ -474,7 +495,7 @@ export const ComingSoonPage: React.FC<ComingSoonPageProps> = ({
                 <span className="material-symbols-outlined notranslate text-[18px] text-[#336859]">
                   schedule
                 </span>
-                <span>Aperto Tutti i Giorni • Pranzo &amp; Cena</span>
+                <span>Mar–Ven &amp; Dom: 12–14:30 / 18–00 • Sab: 18–01 • Lun: Chiuso</span>
               </div>
               <a
                 href="tel:+39031712063"
@@ -1243,6 +1264,35 @@ export const ComingSoonPage: React.FC<ComingSoonPageProps> = ({
                 </p>
               </div>
 
+              {/* Orari di Apertura Settimanali */}
+              <div className="rounded-2xl bg-white border border-[#E8E2D4] p-4 sm:p-5">
+                <div className="flex items-center gap-2 mb-3">
+                  <span className="material-symbols-outlined notranslate text-[18px] text-[#7B2039]">
+                    schedule
+                  </span>
+                  <span className="font-epilogue text-xs font-bold uppercase tracking-wider text-[#1D1C13]">
+                    Orari di Apertura
+                  </span>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 text-xs font-work">
+                  {WEEKLY_OPENING_HOURS.map((day) => (
+                    <div
+                      key={day.dayName}
+                      className={`flex items-center justify-between sm:flex-col sm:items-start gap-0.5 px-3 py-2 rounded-xl border ${
+                        day.isClosed
+                          ? 'bg-[#7B2039]/5 border-[#7B2039]/25 text-[#7B2039]'
+                          : 'bg-[#FAF7F2] border-[#E8E2D4] text-[#1D1C13]'
+                      }`}
+                    >
+                      <span className="font-bold">{day.dayName}</span>
+                      <span className={day.isClosed ? 'font-bold uppercase text-[11px]' : 'text-[#554245] text-[11px]'}>
+                        {day.displayHours}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
               {confirmedCode ? (
                 <div className="p-6 sm:p-8 rounded-2xl bg-emerald-50 border-2 border-[#336859] text-center space-y-4">
                   <div className="w-14 h-14 rounded-full bg-[#336859] text-white flex items-center justify-center mx-auto shadow-md">
@@ -1286,7 +1336,7 @@ export const ComingSoonPage: React.FC<ComingSoonPageProps> = ({
                         type="date"
                         required
                         value={date}
-                        onChange={(e) => setDate(e.target.value)}
+                        onChange={(e) => handleDateChange(e.target.value)}
                         className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#E8E2D4] text-xs font-work focus:border-dock-burgundy focus:outline-none"
                       />
                     </div>
@@ -1298,16 +1348,19 @@ export const ComingSoonPage: React.FC<ComingSoonPageProps> = ({
                       <select
                         value={timeSlot}
                         onChange={(e) => setTimeSlot(e.target.value)}
-                        className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#E8E2D4] text-xs font-work focus:border-dock-burgundy focus:outline-none"
+                        disabled={closedOnSelectedDate}
+                        required
+                        className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#E8E2D4] text-xs font-work focus:border-dock-burgundy focus:outline-none disabled:opacity-60 disabled:cursor-not-allowed"
                       >
-                        <option value="12:30">12:30 (Pranzo)</option>
-                        <option value="13:15">13:15 (Pranzo)</option>
-                        <option value="19:30">19:30 (Cena / Aperitivo)</option>
-                        <option value="20:00">20:00 (Cena)</option>
-                        <option value="20:30">20:30 (Cena)</option>
-                        <option value="21:00">21:00 (Cena / Match)</option>
-                        <option value="21:30">21:30 (Cena)</option>
-                        <option value="22:00">22:00 (Dopocena / Birreria)</option>
+                        {closedOnSelectedDate ? (
+                          <option value="">Chiuso il lunedì</option>
+                        ) : (
+                          availableTimeSlots.map((slot) => (
+                            <option key={slot} value={slot}>
+                              {slot}
+                            </option>
+                          ))
+                        )}
                       </select>
                     </div>
 
@@ -1328,6 +1381,11 @@ export const ComingSoonPage: React.FC<ComingSoonPageProps> = ({
                       </select>
                     </div>
                   </div>
+                  {closedOnSelectedDate && (
+                    <p className="text-xs font-work font-semibold text-[#7B2039] bg-[#7B2039]/10 border border-[#7B2039]/30 rounded-xl px-3.5 py-2.5">
+                      Il lunedì il locale è chiuso. Seleziona un giorno dal martedì alla domenica.
+                    </p>
+                  )}
 
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div>
@@ -1413,8 +1471,8 @@ export const ComingSoonPage: React.FC<ComingSoonPageProps> = ({
 
                     <button
                       type="submit"
-                      disabled={isSubmitting}
-                      className="w-full sm:w-auto px-8 py-4 rounded-xl bg-dock-burgundy hover:bg-dock-burgundy-dark text-white font-chunky text-sm uppercase tracking-wider shadow-lg border border-dock-burgundy-light transition-all cursor-pointer"
+                      disabled={isSubmitting || closedOnSelectedDate}
+                      className="w-full sm:w-auto px-8 py-4 rounded-xl bg-dock-burgundy hover:bg-dock-burgundy-dark text-white font-chunky text-sm uppercase tracking-wider shadow-lg border border-dock-burgundy-light transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                       {isSubmitting ? 'Invio in corso...' : 'CONFERMA PRENOTAZIONE TAVOLO'}
                     </button>

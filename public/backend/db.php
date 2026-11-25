@@ -8,21 +8,33 @@ if (!defined('DOCK71_APP')) {
     define('DOCK71_APP', true);
 }
 
-// Credenziali Database MySQL vHosting
-define('DB_HOST', getenv('DB_HOST') ?: 'localhost');
-define('DB_NAME', getenv('DB_NAME') ?: 'dock71b1_birreria');
-define('DB_USER', getenv('DB_USER') ?: 'dock71b1_birra');
-define('DB_PASS', getenv('DB_PASSWORD') ?: 'X)b_1%#so)z#Bx9u');
-define('DB_CHARSET', 'utf8mb4');
+// Carica eventuale file config.php personalizzato (escluso dai deploy git in .cpanel.yml)
+foreach ([
+    __DIR__ . '/config.php',
+    dirname(__DIR__) . '/config.php',
+    dirname(__DIR__, 2) . '/config.php',
+] as $customConfigPath) {
+    if (file_exists($customConfigPath)) {
+        require_once $customConfigPath;
+        break;
+    }
+}
 
-// Configurazione SMTP vHosting (SSL/TLS Porta 465)
-define('SMTP_HOST', 'mailserver15.vhosting-it.com');
-define('SMTP_PORT', 465);
-define('SMTP_USER', 'info@dock71birreria.it');
-define('SMTP_PASS', 'RdP7KakV6EXZ9C584J2B@.');
-define('SMTP_FROM_EMAIL', 'info@dock71birreria.it');
-define('SMTP_FROM_NAME', 'Dock 71 Cantù');
-define('COMPANY_NOTIFICATION_EMAIL', 'info@dock71birreria.it');
+// Credenziali Database MySQL vHosting
+if (!defined('DB_HOST')) define('DB_HOST', getenv('DB_HOST') ?: 'localhost');
+if (!defined('DB_NAME')) define('DB_NAME', getenv('DB_NAME') ?: 'dock71b1_birreria');
+if (!defined('DB_USER')) define('DB_USER', getenv('DB_USER') ?: 'dock71b1_birra');
+if (!defined('DB_PASS')) define('DB_PASS', getenv('DB_PASSWORD') ?: getenv('DB_PASS') ?: 'X)b_1%#so)z#Bx9u');
+if (!defined('DB_CHARSET')) define('DB_CHARSET', 'utf8mb4');
+
+// Configurazione SMTP vHosting (SSL/TLS Porta 465 / STARTTLS Porta 587)
+if (!defined('SMTP_HOST')) define('SMTP_HOST', getenv('SMTP_HOST') ?: 'mailserver15.vhosting-it.com');
+if (!defined('SMTP_PORT')) define('SMTP_PORT', (int)(getenv('SMTP_PORT') ?: 465));
+if (!defined('SMTP_USER')) define('SMTP_USER', getenv('SMTP_USER') ?: 'info@dock71birreria.it');
+if (!defined('SMTP_PASS')) define('SMTP_PASS', getenv('SMTP_PASS') ?: 'RdP7KakV6EXZ9C584J2B@.');
+if (!defined('SMTP_FROM_EMAIL')) define('SMTP_FROM_EMAIL', getenv('SMTP_FROM_EMAIL') ?: 'info@dock71birreria.it');
+if (!defined('SMTP_FROM_NAME')) define('SMTP_FROM_NAME', getenv('SMTP_FROM_NAME') ?: 'Dock 71 Cantù');
+if (!defined('COMPANY_NOTIFICATION_EMAIL')) define('COMPANY_NOTIFICATION_EMAIL', getenv('COMPANY_NOTIFICATION_EMAIL') ?: 'info@dock71birreria.it');
 
 /**
  * Connessione PDO MySQL con migrazione automatica colonne status

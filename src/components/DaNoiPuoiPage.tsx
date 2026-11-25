@@ -496,7 +496,7 @@ export const DaNoiPuoiPage: React.FC<DaNoiPuoiPageProps> = ({
               />
               <div className="absolute bottom-4 right-4 bg-[#7B2039] text-white px-3.5 py-2 rounded-xl shadow-md text-xs uppercase font-black flex items-center gap-2 border border-white">
                 <span className="w-2.5 h-2.5 rounded-full bg-[#E0A93B] animate-ping"></span>
-                SCHERMI ATTIVI TUTTI I GIORNI
+                SCHERMI ATTIVI MAR – DOM
               </div>
             </div>
           </div>
@@ -645,7 +645,7 @@ export const DaNoiPuoiPage: React.FC<DaNoiPuoiPageProps> = ({
                     06
                   </span>
                   <span className="text-xs bg-[#FFDEAA] text-[#271900] px-2.5 py-0.5 rounded-full uppercase font-black">
-                    LUNEDÌ - VENERDÌ 12:00 - 14:30
+                    MARTEDÌ - VENERDÌ 12:00 - 14:30
                   </span>
                 </div>
                 <span className="text-xs bg-[#336859] text-white px-2.5 py-0.5 rounded-full uppercase font-black">
@@ -712,7 +712,7 @@ export const DaNoiPuoiPage: React.FC<DaNoiPuoiPageProps> = ({
                     07
                   </span>
                   <span className="text-xs bg-[#5A3E00] text-[#E0A93B] px-2.5 py-0.5 rounded-full uppercase font-black border border-[#E0A93B]/40">
-                    FINO ALLE 02:00
+                    FINO ALLE 00:00 (SAB 01:00)
                   </span>
                 </div>
                 <span className="text-xs text-[#E0A93B] font-black uppercase">IL BANCONE</span>
@@ -817,7 +817,7 @@ export const DaNoiPuoiPage: React.FC<DaNoiPuoiPageProps> = ({
               </p>
               <span className="mt-auto pt-2 text-xs text-[#336859] uppercase font-bold flex items-center gap-1">
                 <span className="material-symbols-outlined notranslate text-[16px]">check</span>
-                Spazio tranquillo nelle fasce 12:00 - 15:00
+                Spazio tranquillo nelle fasce 12:00 - 14:30
               </span>
             </div>
           </div>

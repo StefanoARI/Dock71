@@ -94,7 +94,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onOpenBooking }) => {
             <span className="hidden sm:inline text-[#C4BCB2]">•</span>
             <div className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white text-[#1D1C13] shadow-sm font-epilogue text-xs uppercase font-semibold border border-[#E8E2D4]">
               <span className="material-symbols-outlined notranslate text-dock-burgundy text-[18px]">sports_bar</span>
-              Cucina &amp; Spine Aperte 7/7
+              Aperti Mar – Dom (Lun Chiuso)
             </div>
           </div>
         </div>
@@ -218,19 +218,19 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onOpenBooking }) => {
 
             {/* Hours List Cards */}
             <div className="flex flex-col gap-3">
-              {/* Mon - Fri */}
+              {/* Mar - Ven */}
               <div className="flex flex-col sm:flex-row sm:items-center justify-between p-4 rounded-2xl bg-[#FAF7F2] hover:bg-[#F3EDDF] transition-colors gap-3 border border-[#E8E2D4]">
                 <div className="flex items-center gap-3">
                   <span className="w-2.5 h-2.5 rounded-full bg-dock-burgundy"></span>
                   <div className="flex flex-col">
-                    <span className="font-chunky text-lg text-[#1D1C13]">Lunedì – Venerdì</span>
-                    <span className="font-work text-xs text-[#7A7265]">Pranzo di lavoro &amp; Serate Pub</span>
+                    <span className="font-chunky text-lg text-[#1D1C13]">Martedì – Venerdì</span>
+                    <span className="font-work text-xs text-[#7A7265]">Pranzo &amp; Serate Pub</span>
                   </div>
                 </div>
                 <div className="flex items-center gap-4 text-right">
                   <div className="flex flex-col">
                     <span className="font-epilogue text-xs text-dock-burgundy font-bold">12:00 – 14:30</span>
-                    <span className="font-epilogue text-xs text-[#1D1C13] font-bold">18:30 – 01:00</span>
+                    <span className="font-epilogue text-xs text-[#1D1C13] font-bold">18:00 – 00:00</span>
                   </div>
                   <span className="px-2.5 py-1 rounded-lg bg-[#E0A93B]/20 border border-[#E0A93B]/40 text-[#8F6615] font-marker text-[10px] uppercase tracking-wider font-bold">
                     Cucina Attiva
@@ -238,19 +238,19 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onOpenBooking }) => {
                 </div>
               </div>
 
-              {/* Sat - Sun */}
+              {/* Sabato */}
               <div className="flex flex-col sm:flex-row sm:items-center justify-between p-4 rounded-2xl bg-[#FAF7F2] hover:bg-[#F3EDDF] transition-colors gap-3 border border-[#E8E2D4]">
                 <div className="flex items-center gap-3">
                   <span className="w-2.5 h-2.5 rounded-full bg-dock-burgundy"></span>
                   <div className="flex flex-col">
-                    <span className="font-chunky text-lg text-[#1D1C13]">Sabato &amp; Domenica</span>
-                    <span className="font-work text-xs text-[#7A7265]">Live Sport, Cene tra amici, Dopocena</span>
+                    <span className="font-chunky text-lg text-[#1D1C13]">Sabato</span>
+                    <span className="font-work text-xs text-[#7A7265]">Live Sport, Cene tra amici &amp; Dopocena</span>
                   </div>
                 </div>
                 <div className="flex items-center gap-4 text-right">
                   <div className="flex flex-col">
-                    <span className="font-epilogue text-xs text-dock-burgundy font-bold">18:30 – 02:00</span>
-                    <span className="font-work text-xs text-[#7A7265]">Match &amp; Pinte</span>
+                    <span className="font-epilogue text-xs text-dock-burgundy font-bold">18:00 – 01:00</span>
+                    <span className="font-work text-xs text-[#7A7265]">Solo serale</span>
                   </div>
                   <span className="px-2.5 py-1 rounded-lg bg-dock-burgundy/10 border border-dock-burgundy/20 text-dock-burgundy font-marker text-[10px] uppercase tracking-wider font-bold">
                     Late Night
@@ -258,17 +258,39 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onOpenBooking }) => {
                 </div>
               </div>
 
-              {/* Festivi */}
+              {/* Domenica */}
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between p-4 rounded-2xl bg-[#FAF7F2] hover:bg-[#F3EDDF] transition-colors gap-3 border border-[#E8E2D4]">
+                <div className="flex items-center gap-3">
+                  <span className="w-2.5 h-2.5 rounded-full bg-[#336859]"></span>
+                  <div className="flex flex-col">
+                    <span className="font-chunky text-lg text-[#1D1C13]">Domenica</span>
+                    <span className="font-work text-xs text-[#7A7265]">Pranzo della Domenica, Match &amp; Cena</span>
+                  </div>
+                </div>
+                <div className="flex items-center gap-4 text-right">
+                  <div className="flex flex-col">
+                    <span className="font-epilogue text-xs text-dock-burgundy font-bold">12:00 – 14:30</span>
+                    <span className="font-epilogue text-xs text-[#1D1C13] font-bold">18:00 – 00:00</span>
+                  </div>
+                  <span className="px-2.5 py-1 rounded-lg bg-[#336859]/10 border border-[#336859]/25 text-[#336859] font-marker text-[10px] uppercase tracking-wider font-bold">
+                    Pranzo &amp; Cena
+                  </span>
+                </div>
+              </div>
+
+              {/* Lunedì */}
               <div className="flex flex-col sm:flex-row sm:items-center justify-between p-4 rounded-2xl bg-[#FAF7F2] gap-3 border border-[#E8E2D4]">
                 <div className="flex items-center gap-3">
-                  <span className="material-symbols-outlined notranslate text-[#336859] text-[22px]">event_available</span>
+                  <span className="material-symbols-outlined notranslate text-dock-burgundy text-[22px]">event_busy</span>
                   <div className="flex flex-col">
-                    <span className="font-chunky text-lg text-[#1D1C13]">Giorni Festivi &amp; Turni Campionato</span>
-                    <span className="font-work text-xs text-[#7A7265]">Champions League, Serie A, Formula 1</span>
+                    <span className="font-chunky text-lg text-[#1D1C13]">Lunedì</span>
+                    <span className="font-work text-xs text-[#7A7265]">Giorno di chiusura settimanale</span>
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="font-epilogue text-xs text-[#1D1C13] font-bold">Sempre Aperti su Prenotazione</span>
+                  <span className="px-3 py-1 rounded-lg bg-dock-burgundy/10 border border-dock-burgundy/30 font-epilogue text-xs text-dock-burgundy font-bold uppercase">
+                    Chiuso
+                  </span>
                 </div>
               </div>
             </div>

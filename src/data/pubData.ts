@@ -409,14 +409,14 @@ export const FOOD_MENU: MenuItem[] = [
     tags: ['Fatto in Casa']
   },
 
-  // MENÙ LUNCH (PRANZO DI LAVORO LUN-VEN)
+  // MENÙ LUNCH (PRANZO DI LAVORO MAR-VEN)
   {
     id: 'pr-01',
     name: 'Formula Lunch Pizza & Spina',
     category: 'lunch',
     price: '€ 12.00',
     description: 'Qualsiasi pizza classica o speciale del giorno a scelta + bevanda (o birra piccola alla spina) + acqua microfiltrata + caffè espresso + coperto incluso.',
-    specs: 'MENÙ LUNCH • LUN-VEN 12:00-14:30',
+    specs: 'MENÙ LUNCH • MAR-VEN 12:00-14:30',
     tags: ['Tutto Incluso', 'Servizio Rapido']
   },
   {
@@ -425,7 +425,7 @@ export const FOOD_MENU: MenuItem[] = [
     category: 'lunch',
     price: '€ 14.00',
     description: 'Burger artigianale con patate rustiche o tagliata di pollo/manzo alla brace con contorno del giorno + bibita/birra piccola + acqua + caffè + coperto.',
-    specs: 'MENÙ LUNCH • LUN-VEN 12:00-14:30',
+    specs: 'MENÙ LUNCH • MAR-VEN 12:00-14:30',
     tags: ['Piatto Unico', 'Completo']
   },
   {
@@ -434,7 +434,7 @@ export const FOOD_MENU: MenuItem[] = [
     category: 'lunch',
     price: '€ 13.00',
     description: 'Primo piatto espresso della cucina + secondo del giorno con contorno fresco di stagione + pane artigianale, acqua microfiltrata e caffè.',
-    specs: 'MENÙ LUNCH • LUN-VEN 12:00-14:30',
+    specs: 'MENÙ LUNCH • MAR-VEN 12:00-14:30',
     tags: ['Cucina Espressa', 'Equilibrato']
   },
   {
@@ -443,7 +443,7 @@ export const FOOD_MENU: MenuItem[] = [
     category: 'lunch',
     price: '€ 11.00',
     description: 'Maxi insalata con straccetti di pollo grigliato o tonno, scaglie di Grana, crostini al rosmarino, pomodorini confit + acqua + caffè + focaccia.',
-    specs: 'MENÙ LUNCH • LUN-VEN 12:00-14:30',
+    specs: 'MENÙ LUNCH • MAR-VEN 12:00-14:30',
     tags: ['Light', 'Sano']
   }
 ];

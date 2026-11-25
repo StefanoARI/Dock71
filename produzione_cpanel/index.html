@@ -96,12 +96,10 @@
           {
             "@type": "OpeningHoursSpecification",
             "dayOfWeek": [
-              "Monday",
               "Tuesday",
               "Wednesday",
               "Thursday",
               "Friday",
-              "Saturday",
               "Sunday"
             ],
             "opens": "12:00",
@@ -110,20 +108,20 @@
           {
             "@type": "OpeningHoursSpecification",
             "dayOfWeek": [
-              "Monday",
               "Tuesday",
               "Wednesday",
               "Thursday",
+              "Friday",
               "Sunday"
             ],
-            "opens": "18:30",
-            "closes": "01:00"
+            "opens": "18:00",
+            "closes": "00:00"
           },
           {
             "@type": "OpeningHoursSpecification",
-            "dayOfWeek": ["Friday", "Saturday"],
-            "opens": "18:30",
-            "closes": "02:00"
+            "dayOfWeek": ["Saturday"],
+            "opens": "18:00",
+            "closes": "01:00"
           }
         ]
       }
@@ -133,12 +131,32 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&amp;family=Alfa+Slab+One&amp;family=Epilogue:ital,wght@0,400;0,600;0,700;0,800;0,900;1,700&amp;family=Oleo+Script:wght@400;700&amp;family=Work+Sans:wght@300;400;500;600;700;800&amp;family=Share+Tech+Mono&amp;display=swap" rel="stylesheet" />
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet" />
-    <script type="module" crossorigin src="/assets/index-D1RajJre.js"></script>
-    <link rel="stylesheet" crossorigin href="/assets/index-K_IDc8J7.css">
+    <script type="module" crossorigin src="/assets/index-CrGsJvJr.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-Df6Qe5ie.css">
   </head>
+  <body>
     <!-- Google Translate Engine for 100% full-DOM real-time neural translation -->
     <div id="google_translate_element" style="display:none; position:absolute; top:-9999px; left:-9999px;"></div>
-    <style>.goog-te-banner-frame.skiptranslate,.goog-te-banner-frame,#goog-gt-tt,.goog-te-balloon-frame{visibility:hidden!important;display:none!important}body{top:0!important}.skiptranslate:not(.dock-allow-translate){display:none!important}font{box-shadow:none!important;background-color:#0000!important}</style>
+    <style>
+      /* Hide Google Translate top banner & tooltip elements to preserve pixel-perfect custom Dock 71 UI */
+      .goog-te-banner-frame.skiptranslate,
+      .goog-te-banner-frame,
+      #goog-gt-tt,
+      .goog-te-balloon-frame {
+        display: none !important;
+        visibility: hidden !important;
+      }
+      body {
+        top: 0px !important;
+      }
+      .skiptranslate:not(.dock-allow-translate) {
+        display: none !important;
+      }
+      font {
+        background-color: transparent !important;
+        box-shadow: none !important;
+      }
+    </style>
     <script type="text/javascript">
       // Protegge tutte le icone Material Symbols dalla traduzione automatica (evita che diventino testo)
       (function protectIconsFromTranslation() {
