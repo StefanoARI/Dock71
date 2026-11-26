@@ -180,7 +180,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['crm_action'])) {
                 ':id' => $bookingId,
             ]);
 
-            $recipient = !empty($booking['email']) ? $booking['email'] : 'cliente@dock71birreria.it';
+            $recipient = (!empty($booking['email']) && !preg_match('/@dock71\.it$/i', $booking['email'])) ? $booking['email'] : 'info@dock71birreria.it';
             if ($newStatus === 'Confermato') {
                 $subject = "Prenotazione Confermata #{$booking['booking_code']} - Dock 71 Cantù";
                 $body = "<p>Siamo felici di confermare che la tua richiesta di prenotazione tavolo presso <strong>Dock 71 Cantù</strong> è stata <strong>ACCETTATA E CONFERMATA</strong>!</p>";

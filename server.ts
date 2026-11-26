@@ -28,7 +28,8 @@ const PHP_ENDPOINTS = [
 
 function sanitizeRecipientEmail(raw: unknown): string {
   const email = String(raw || '').trim();
-  if (!email || ['cliente@dock71.it', 'eventi@dock71.it'].includes(email.toLowerCase())) {
+  const lower = email.toLowerCase();
+  if (!email || ['info@dock71.it', 'info@dock71birreria.it'].includes(lower) || lower.endsWith('@dock71.it')) {
     return '';
   }
   return email;

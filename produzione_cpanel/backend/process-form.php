@@ -142,7 +142,7 @@ if ($action === 'contact') {
         }
     }
 
-    if (in_array(strtolower($email), ['cliente@dock71.it', 'eventi@dock71.it'], true)) {
+    if (in_array(strtolower($email), ['info@dock71.it', 'info@dock71birreria.it'], true) || preg_match('/@dock71\.it$/i', $email)) {
         $email = '';
     }
 
@@ -275,7 +275,7 @@ if ($action === 'booking') {
         }
     }
 
-    if (in_array(strtolower($email), ['cliente@dock71.it', 'eventi@dock71.it'], true)) {
+    if (in_array(strtolower($email), ['info@dock71.it', 'info@dock71birreria.it'], true) || preg_match('/@dock71\.it$/i', $email)) {
         $email = '';
     }
 
