@@ -273,8 +273,6 @@ export const ComingSoonPage: React.FC<ComingSoonPageProps> = ({
 }) => {
   const { addBooking, addConsentLog } = useSiteData();
   const [activeMenuTab, setActiveMenuTab] = useState<'food' | 'beverage'>('food');
-  const [foodViewMode, setFoodViewMode] = useState<'interactive' | 'pdf'>('pdf');
-  const [beverageViewMode, setBeverageViewMode] = useState<'interactive' | 'pdf'>('pdf');
 
   // Booking Form State
   const [date, setDate] = useState<string>(() => getDefaultOpenDate());
@@ -509,7 +507,7 @@ export const ComingSoonPage: React.FC<ComingSoonPageProps> = ({
         </section>
 
         {/* =================================================================== */}
-        {/* SEZIONE 1: MENÙ CUCINA (PDF) & CARTA BEVERAGE (PDF) */}
+        {/* SEZIONE 1: MENÙ CUCINA & CARTA BEVERAGE */}
         {/* =================================================================== */}
         <section
           id="sezione-menu-coming-soon"
@@ -538,7 +536,7 @@ export const ComingSoonPage: React.FC<ComingSoonPageProps> = ({
                 <span className="material-symbols-outlined notranslate text-[18px]">
                   lunch_dining
                 </span>
-                Menù Cucina (PDF)
+                Menù Cucina
               </button>
 
               <button
@@ -552,12 +550,12 @@ export const ComingSoonPage: React.FC<ComingSoonPageProps> = ({
                 <span className="material-symbols-outlined notranslate text-[18px]">
                   sports_bar
                 </span>
-                Beverage &amp; Birre (PDF)
+                Beverage &amp; Birre 
               </button>
             </div>
           </div>
 
-          {/* TAB 1: MENÙ CUCINA (PDF UFFICIALE + VERSIONE DIGITALE LEGGIBILE) */}
+          {/* TAB 1: MENÙ CUCINA */}
           {activeMenuTab === 'food' && (
             <div className="bg-white rounded-3xl p-4 sm:p-8 border-2 border-[#E8E2D4] shadow-lg space-y-6">
               <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-[#E8E2D4]">
@@ -571,29 +569,6 @@ export const ComingSoonPage: React.FC<ComingSoonPageProps> = ({
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
-                  <div className="inline-flex p-1 rounded-xl bg-[#F3EDDF] border border-[#E8E2D4]">
-                    <button
-                      onClick={() => setFoodViewMode('pdf')}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-epilogue font-bold uppercase cursor-pointer transition-all ${
-                        foodViewMode === 'pdf'
-                          ? 'bg-[#7B2039] text-white'
-                          : 'text-[#554245] hover:text-[#1D1C13]'
-                      }`}
-                    >
-                      Visualizzatore PDF
-                    </button>
-                    <button
-                      onClick={() => setFoodViewMode('interactive')}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-epilogue font-bold uppercase cursor-pointer transition-all ${
-                        foodViewMode === 'interactive'
-                          ? 'bg-[#7B2039] text-white'
-                          : 'text-[#554245] hover:text-[#1D1C13]'
-                      }`}
-                    >
-                      Lettura Rapida Mobile
-                    </button>
-                  </div>
-
                   <a
                     href={KITCHEN_PDF_URL}
                     target="_blank"
@@ -619,38 +594,7 @@ export const ComingSoonPage: React.FC<ComingSoonPageProps> = ({
                 </div>
               </div>
 
-              {foodViewMode === 'pdf' && (
-                <div className="space-y-4">
-                  <div className="w-full h-[650px] sm:h-[850px] rounded-2xl overflow-hidden border-2 border-[#E8E2D4] bg-[#FAF7F2]">
-                    <iframe
-                      src={`${KITCHEN_PDF_URL}#view=FitH`}
-                      title="Menù Cucina Dock 71 PDF"
-                      className="w-full h-full border-0"
-                    />
-                  </div>
-                  <p className="text-center text-xs text-[#7A7265]">
-                    Se il tuo dispositivo mobile non mostra l&apos;anteprima PDF qui sopra, clicca su{' '}
-                    <button
-                      onClick={() => setFoodViewMode('interactive')}
-                      className="text-[#7B2039] font-bold underline cursor-pointer"
-                    >
-                      Lettura Rapida Mobile
-                    </button>{' '}
-                    oppure{' '}
-                    <a
-                      href={KITCHEN_PDF_URL}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-[#7B2039] font-bold underline"
-                    >
-                      apri direttamente il PDF
-                    </a>
-                    .
-                  </p>
-                </div>
-              )}
-
-              {/* VERSIONE SFOGLIABILE AD ALTA LEGGIBILITÀ DEL PDF CUCINA */}
+              {/* VERSIONE SFOGLIABILE AD ALTA LEGGIBILITÀ DEL MENÙ CUCINA */}
               <div className="space-y-8 pt-2">
                 {/* 1. STUZZICHERIE */}
                 <div className="bg-[#FAF7F2] rounded-2xl p-5 sm:p-6 border border-[#E8E2D4] space-y-4">
@@ -953,7 +897,7 @@ export const ComingSoonPage: React.FC<ComingSoonPageProps> = ({
             </div>
           )}
 
-          {/* TAB 2: CARTA BEVERAGE & BIRRE (PDF UFFICIALE + VERSIONE DIGITALE LEGGIBILE) */}
+          {/* TAB 2: CARTA BEVERAGE & BIRRE */}
           {activeMenuTab === 'beverage' && (
             <div className="bg-white rounded-3xl p-4 sm:p-8 border-2 border-[#E8E2D4] shadow-lg space-y-6">
               <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-[#E8E2D4]">
@@ -967,29 +911,6 @@ export const ComingSoonPage: React.FC<ComingSoonPageProps> = ({
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
-                  <div className="inline-flex p-1 rounded-xl bg-[#F3EDDF] border border-[#E8E2D4]">
-                    <button
-                      onClick={() => setBeverageViewMode('pdf')}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-epilogue font-bold uppercase cursor-pointer transition-all ${
-                        beverageViewMode === 'pdf'
-                          ? 'bg-[#7B2039] text-white'
-                          : 'text-[#554245] hover:text-[#1D1C13]'
-                      }`}
-                    >
-                      Visualizzatore PDF
-                    </button>
-                    <button
-                      onClick={() => setBeverageViewMode('interactive')}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-epilogue font-bold uppercase cursor-pointer transition-all ${
-                        beverageViewMode === 'interactive'
-                          ? 'bg-[#7B2039] text-white'
-                          : 'text-[#554245] hover:text-[#1D1C13]'
-                      }`}
-                    >
-                      Lettura Rapida Mobile
-                    </button>
-                  </div>
-
                   <a
                     href={BEVERAGE_PDF_URL}
                     target="_blank"
@@ -1005,38 +926,7 @@ export const ComingSoonPage: React.FC<ComingSoonPageProps> = ({
                 </div>
               </div>
 
-              {beverageViewMode === 'pdf' && (
-                <div className="space-y-4">
-                  <div className="w-full h-[650px] sm:h-[820px] rounded-2xl overflow-hidden border-2 border-[#E8E2D4] bg-[#FAF7F2]">
-                    <iframe
-                      src={`${BEVERAGE_PDF_URL}#view=FitH`}
-                      title="Carta Beverage e Birre Dock 71 PDF"
-                      className="w-full h-full border-0"
-                    />
-                  </div>
-                  <p className="text-center text-xs text-[#7A7265]">
-                    Se il tuo dispositivo mobile non mostra l&apos;anteprima PDF qui sopra, clicca su{' '}
-                    <button
-                      onClick={() => setBeverageViewMode('interactive')}
-                      className="text-[#7B2039] font-bold underline cursor-pointer"
-                    >
-                      Lettura Rapida Mobile
-                    </button>{' '}
-                    oppure{' '}
-                    <a
-                      href={BEVERAGE_PDF_URL}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-[#7B2039] font-bold underline"
-                    >
-                      apri direttamente il PDF
-                    </a>
-                    .
-                  </p>
-                </div>
-              )}
-
-              {/* VERSIONE SFOGLIABILE AD ALTA LEGGIBILITÀ DEL PDF BEVERAGE */}
+              {/* VERSIONE SFOGLIABILE AD ALTA LEGGIBILITÀ DELLA CARTA BEVERAGE */}
               <div className="space-y-8 pt-2">
                 {/* 1. BIRRE ALLA SPINA */}
                 <div className="bg-[#FAF7F2] rounded-2xl p-5 sm:p-6 border border-[#E8E2D4] space-y-4">
