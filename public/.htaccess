@@ -1,16 +1,27 @@
 # ==============================================================================
 # DOCK 71 CANTÙ - ROOT .HTACCESS PER LITESPEED / CPANEL
 # - Gestione URL puliti (senza estensione .php)
-# - Codifica UTF-8
-# - Protezione dei file sensibili e di configurazione (.env, config.php, .git)
+# - Codifica UTF-8 e Security Headers HTTP
+# - Protezione dei file sensibili e di configurazione (.env, config.php, .sql, .git)
 # - Caching e compressione per massime performance Core Web Vitals su LiteSpeed
 # ==============================================================================
 
-# Codifica predefinita UTF-8
 AddDefaultCharset UTF-8
 DefaultLanguage it-IT
 
-# Forza i MIME Types corretti per moduli ES6 JavaScript, CSS, PDF e Immagini su LiteSpeed/Apache
+# Disabilita listing delle cartelle
+Options -Indexes +FollowSymLinks
+
+# Security Headers HTTP
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    Header always set Permissions-Policy "geolocation=(), microphone=(), camera=()"
+    Header always set X-XSS-Protection "0"
+    Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains" env=HTTPS
+</IfModule>
+
 <IfModule mod_mime.c>
     AddType application/javascript .js .mjs
     AddType text/javascript .js .mjs
@@ -22,9 +33,6 @@ DefaultLanguage it-IT
     AddType application/pdf .pdf
 </IfModule>
 
-# Disabilita listing delle cartelle
-Options -Indexes +FollowSymLinks
-
 <IfModule mod_rewrite.c>
     RewriteEngine On
     RewriteBase /
@@ -33,8 +41,11 @@ Options -Indexes +FollowSymLinks
     RewriteCond %{HTTPS} off
     RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 
-    # Blocca accesso diretto a file sensibili, repository Git e log
-    RewriteRule ^(\.git|\.env|config\.example\.php|package\.json|tsconfig\.json|\.cpanel\.yml) - [F,L]
+    # Blocca accesso diretto a file sensibili, config, schema SQL, librerie interne e repository Git
+    RewriteRule ^(\.git|\.env|config\.php|config\.example\.php|package\.json|bun\.lock|tsconfig\.json|vite\.config\.ts|server\.ts|\.cpanel\.yml) - [F,L]
+    RewriteRule ^backend/(config|db|security|smtp-mailer)\.php$ - [F,L]
+    RewriteRule ^backend/schema\.sql$ - [F,L]
+    RewriteRule ^backend/PHPMailer/ - [F,L]
 
     # Reindirizza Thank You Pages pulite a script PHP se presenti
     RewriteRule ^grazie-contatto/?$ /backend/grazie-contatto.php [L,QSA]
@@ -49,21 +60,24 @@ Options -Indexes +FollowSymLinks
     RewriteCond %{REQUEST_FILENAME}.php -f
     RewriteRule ^([^\.]+)$ $1.php [NC,L]
 
-    # Routing SPA / Catch-all per React frontend o gestione 404
+    # Routing SPA / Catch-all per React frontend
     RewriteRule ^index\.html$ - [L]
     RewriteRule . /index.html [L]
 </IfModule>
 
-# Gestione pagina 404 personalizzata con status HTTP 404 reale
 ErrorDocument 404 /index.html
 
 # Protezione file sensibili
-<FilesMatch "^\.(htaccess|htpasswd|ini|phps|fla|psd|log|sh|env)$">
-    Order Allow,Deny
-    Deny from all
+<FilesMatch "(^\.(htaccess|htpasswd|ini|phps|fla|psd|log|sh|env)|(\.(sql|bak|old|orig|swp|dist|lock|ts|tsx)))$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order Allow,Deny
+        Deny from all
+    </IfModule>
 </FilesMatch>
 
-# Caching browser e compressione LiteSpeed
 <IfModule mod_expires.c>
     ExpiresActive On
     ExpiresByType image/webp "access plus 1 year"

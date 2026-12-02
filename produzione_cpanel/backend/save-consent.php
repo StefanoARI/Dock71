@@ -1,36 +1,43 @@
 <?php
 /**
  * DOCK 71 CANTÙ - SAVE CONSENT SCRIPT (GDPR PROOF OF CONSENT)
- * Ricezione e salvataggio sicuro in PDO con prepared statements e anonimizzazione IP.
+ * Ricezione e salvataggio sicuro in PDO con prepared statements, rate limiting e anonimizzazione IP.
  */
 
 header('Content-Type: application/json; charset=UTF-8');
 
-// Richiedi file configurazione
 require_once __DIR__ . '/db.php';
 
-// Consentiamo solo richieste POST
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
     echo json_encode(['error' => 'Method not allowed']);
     exit;
 }
 
-// Lettura body JSON
-$rawInput = file_get_contents('php://input');
-$data = json_decode($rawInput, true);
+$rawIp = dock71GetClientIp();
+if (!dock71CheckRateLimit('consent_' . $rawIp, 30, 600)) {
+    http_response_code(429);
+    echo json_encode(['error' => 'Too many requests']);
+    exit;
+}
 
-if (!$data || !isset($data['consents_given'])) {
+$rawInput = file_get_contents('php://input', false, null, 0, 8192);
+$data = json_decode((string)$rawInput, true);
+
+if (!is_array($data) || !isset($data['consents_given']) || !is_array($data['consents_given'])) {
     http_response_code(400);
     echo json_encode(['error' => 'Invalid consent payload']);
     exit;
 }
 
-// 1. Consent ID univoco (UUID)
-$consentId = !empty($data['consent_id']) ? substr(preg_replace('/[^a-zA-Z0-9_\-]/', '', $data['consent_id']), 0, 64) : bin2hex(random_bytes(16));
+$consentId = !empty($data['consent_id'])
+    ? substr((string)preg_replace('/[^a-zA-Z0-9_\-]/', '', (string)$data['consent_id']), 0, 64)
+    : bin2hex(random_bytes(16));
+if ($consentId === '') {
+    $consentId = bin2hex(random_bytes(16));
+}
 
-// 2. Anonimizzazione Indirizzo IP (azzeramento ultimo ottetto IPv4 o hextet IPv6 secondo linee guida GDPR)
-$rawIp = $_SERVER['REMOTE_ADDR'] ?? '127.0.0.1';
+// Anonimizzazione Indirizzo IP (ultimo ottetto IPv4 o hextet IPv6)
 $anonymizedIp = $rawIp;
 if (filter_var($rawIp, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4)) {
     $parts = explode('.', $rawIp);
@@ -45,12 +52,23 @@ if (filter_var($rawIp, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4)) {
     }
 }
 
-// 3. User Agent e Timestamp
-$userAgent = substr($_SERVER['HTTP_USER_AGENT'] ?? ($data['user_agent'] ?? 'Unknown'), 0, 500);
-$consentsJson = json_encode($data['consents_given'], JSON_UNESCAPED_UNICODE);
+$sanitizedConsents = [
+    'necessary' => (bool)($data['consents_given']['necessary'] ?? true),
+    'analytics' => (bool)($data['consents_given']['analytics'] ?? false),
+    'marketing' => (bool)($data['consents_given']['marketing'] ?? false),
+];
+
+$userAgent = substr((string)($_SERVER['HTTP_USER_AGENT'] ?? 'Unknown'), 0, 500);
+$consentsJson = json_encode($sanitizedConsents, JSON_UNESCAPED_UNICODE);
 
 try {
     $pdo = getDbConnection();
+    if (!$pdo) {
+        http_response_code(503);
+        echo json_encode(['error' => 'Database unavailable']);
+        exit;
+    }
+
     $stmt = $pdo->prepare("
         INSERT INTO `cookie_consent_logs` (`consent_id`, `ip_address`, `consents_given`, `user_agent`)
         VALUES (:cid, :ip, :consents, :ua)
@@ -61,25 +79,24 @@ try {
         ':cid'      => $consentId,
         ':ip'       => $anonymizedIp,
         ':consents' => $consentsJson,
-        ':ua'       => $userAgent
+        ':ua'       => $userAgent,
     ]);
 
-    // Imposta cookie cifrato/sicuro sul browser
     setcookie('dock71_cid', $consentId, [
         'expires'  => time() + (365 * 24 * 60 * 60),
         'path'     => '/',
-        'secure'   => true,
+        'secure'   => dock71IsHttps(),
         'httponly' => true,
-        'samesite' => 'Lax'
+        'samesite' => 'Lax',
     ]);
 
     echo json_encode([
         'success'    => true,
         'consent_id' => $consentId,
-        'message'    => 'Proof of consent registered successfully'
+        'message'    => 'Proof of consent registered successfully',
     ]);
 } catch (Exception $e) {
-    error_log("Error saving consent log: " . $e->getMessage());
+    error_log('Error saving consent log: ' . $e->getMessage());
     http_response_code(500);
     echo json_encode(['error' => 'Database operation failed']);
 }

@@ -19,11 +19,12 @@ interface AdminDashboardProps {
 }
 
 export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToSite }) => {
-  // Autenticazione (PDF Pagine 1 e 5)
+  // Autenticazione lato server (Sessione PHP/Node + 2FA TOTP RFC-6238)
   const [authStep, setAuthStep] = useState<'credentials' | 'totp' | 'logged_in'>('credentials');
-  const [username, setUsername] = useState('assistenza@arimediagroup.it');
-  const [password, setPassword] = useState('Sd)h3zCr9/A,uA<L3J,J');
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
   const [totpCode, setTotpCode] = useState('');
+  const [authLoading, setAuthLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   // Navigazione principale suddivisa chiaramente in 4 macro-aree
@@ -75,6 +76,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToSite }) 
     deleteConsentLog,
     deleteConsentLogsBulk,
     sentEmails,
+    csrfToken,
+    setCsrfToken,
+    refreshCrmData,
     resetToDefaults
   } = useSiteData();
 
@@ -351,26 +355,117 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToSite }) 
     setReplyBody('');
   };
 
-  // Gestione Credenziali (Fase 1)
-  const handleCheckCredentials = (e: React.FormEvent) => {
+  const callAdminAuthApi = async (
+    method: 'GET' | 'POST',
+    payload?: Record<string, unknown>
+  ): Promise<Record<string, unknown> | null> => {
+    const endpoints = [
+      '/produzione_cpanel/backend/admin-auth.php',
+      '/backend/admin-auth.php',
+      '/api/admin-auth',
+    ];
+    for (const base of endpoints) {
+      try {
+        const url = method === 'GET' ? `${base}?action=status` : base;
+        const headers: Record<string, string> = { Accept: 'application/json' };
+        if (method === 'POST') {
+          headers['Content-Type'] = 'application/json';
+          if (csrfToken) headers['X-CSRF-Token'] = csrfToken;
+        }
+        const res = await fetch(url, {
+          method,
+          credentials: 'same-origin',
+          headers,
+          body:
+            method === 'POST'
+              ? JSON.stringify({ ...(payload || {}), ...(csrfToken ? { csrf_token: csrfToken } : {}) })
+              : undefined,
+        });
+        const ct = res.headers.get('content-type') || '';
+        if (!ct.includes('application/json')) continue;
+        const data = (await res.json().catch(() => null)) as Record<string, unknown> | null;
+        if (data) return data;
+      } catch {
+        // Endpoint successivo
+      }
+    }
+    return null;
+  };
+
+  React.useEffect(() => {
+    const checkSession = async () => {
+      const res = await callAdminAuthApi('GET');
+      if (res && typeof res.csrf_token === 'string') {
+        setCsrfToken(res.csrf_token);
+      }
+      if (res && res.authenticated === true) {
+        setAuthStep('logged_in');
+        void refreshCrmData();
+      } else if (res && res.step === 'totp') {
+        setAuthStep('totp');
+      }
+    };
+    void checkSession();
+  }, []);
+
+  // Gestione Credenziali (Fase 1 - Verifica lato server)
+  const handleCheckCredentials = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (username === 'assistenza@arimediagroup.it' && password === 'Sd)h3zCr9/A,uA<L3J,J') {
-      setErrorMsg(null);
-      setAuthStep('totp');
-    } else {
-      setErrorMsg('Credenziali errate. Usa assistenza@arimediagroup.it');
+    setAuthLoading(true);
+    setErrorMsg(null);
+    try {
+      const res = await callAdminAuthApi('POST', {
+        action: 'login',
+        username: username.trim(),
+        password,
+      });
+      if (res && typeof res.csrf_token === 'string') {
+        setCsrfToken(res.csrf_token);
+      }
+      if (res && res.success) {
+        setPassword('');
+        setAuthStep('totp');
+      } else {
+        setErrorMsg(String(res?.error || 'Credenziali errate o endpoint di autenticazione non disponibile.'));
+      }
+    } finally {
+      setAuthLoading(false);
     }
   };
 
-  // Gestione TOTP (Fase 2)
-  const handleVerifyTotp = (e: React.FormEvent) => {
+  // Gestione TOTP (Fase 2 - Verifica RFC 6238 lato server)
+  const handleVerifyTotp = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (totpCode.trim().length === 6) {
-      setErrorMsg(null);
-      setAuthStep('logged_in');
-    } else {
-      setErrorMsg('Inserisci un codice valido a 6 cifre (es. 712063).');
+    setAuthLoading(true);
+    setErrorMsg(null);
+    try {
+      const res = await callAdminAuthApi('POST', {
+        action: 'verify_totp',
+        totp_code: totpCode.trim(),
+      });
+      if (res && typeof res.csrf_token === 'string') {
+        setCsrfToken(res.csrf_token);
+      }
+      if (res && res.success) {
+        setTotpCode('');
+        setAuthStep('logged_in');
+        void refreshCrmData();
+      } else {
+        setErrorMsg(String(res?.error || 'Codice TOTP 2FA non valido o scaduto.'));
+      }
+    } finally {
+      setAuthLoading(false);
     }
+  };
+
+  const handleAdminLogout = async () => {
+    const res = await callAdminAuthApi('POST', { action: 'logout' });
+    if (res && typeof res.csrf_token === 'string') {
+      setCsrfToken(res.csrf_token);
+    }
+    setPassword('');
+    setTotpCode('');
+    setAuthStep('credentials');
   };
 
   // ==========================================================================
@@ -430,7 +525,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToSite }) 
     try {
       const res: OptimizedImageResult = await optimizeAndUploadImage(file, {
         targetFormat: 'webp',
-        quality: 0.85
+        quality: 0.85,
+        csrfToken
       });
 
       onSuccess(res.url, res.format);
@@ -822,9 +918,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToSite }) 
 
               <button
                 type="submit"
-                className="w-full py-3 rounded-xl bg-dock-burgundy hover:bg-dock-burgundy-dark text-white font-chunky text-xs uppercase tracking-wider shadow-md transition-all cursor-pointer"
+                disabled={authLoading}
+                className="w-full py-3 rounded-xl bg-dock-burgundy hover:bg-dock-burgundy-dark disabled:opacity-60 text-white font-chunky text-xs uppercase tracking-wider shadow-md transition-all cursor-pointer"
               >
-                Verifica Credenziali (Fase 1)
+                {authLoading ? 'Verifica in corso...' : 'Verifica Credenziali (Fase 1)'}
               </button>
 
               <button
@@ -842,9 +939,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToSite }) 
                 <p className="font-work text-xs text-[#554245]">
                   Inserisci il codice temporaneo a <strong>6 cifre</strong> generato dalla tua app TOTP (Google Authenticator / Authy).
                 </p>
-                <span className="font-mono-tech text-[10px] text-dock-green font-bold block">
-                  Codice rapido di sblocco: <strong>712063</strong>
-                </span>
               </div>
 
               <div>
@@ -855,6 +949,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToSite }) 
                   type="text"
                   maxLength={6}
                   pattern="[0-9]{6}"
+                  inputMode="numeric"
                   required
                   autoFocus
                   placeholder="000000"
@@ -866,9 +961,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToSite }) 
 
               <button
                 type="submit"
-                className="w-full py-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-chunky text-xs uppercase tracking-wider shadow-md transition-all cursor-pointer"
+                disabled={authLoading}
+                className="w-full py-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 disabled:opacity-60 text-white font-chunky text-xs uppercase tracking-wider shadow-md transition-all cursor-pointer"
               >
-                Sblocca Sessione Amministratore (Fase 2)
+                {authLoading ? 'Verifica TOTP...' : 'Sblocca Sessione Amministratore (Fase 2)'}
               </button>
 
               <button
@@ -917,7 +1013,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToSite }) 
             Vedi Sito Web
           </button>
           <button
-            onClick={() => setAuthStep('credentials')}
+            onClick={() => { void handleAdminLogout(); }}
             className="px-3.5 py-1.5 rounded-lg bg-dock-burgundy text-white font-chunky text-xs uppercase shadow-sm hover:bg-dock-burgundy-dark transition-all cursor-pointer flex items-center gap-1.5"
           >
             <span className="material-symbols-outlined notranslate text-[16px]">logout</span>
@@ -4043,8 +4139,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToSite }) 
               </button>
             </div>
             <div className="p-4 overflow-y-auto flex-1 bg-[#FAF7F2]">
-              <div
-                dangerouslySetInnerHTML={{ __html: emailPreviewModal.html }}
+              <iframe
+                title="Anteprima Email Dock 71"
+                sandbox=""
+                srcDoc={emailPreviewModal.html}
+                className="w-full h-[520px] border border-[#E8E2D4] rounded-xl bg-white"
               />
             </div>
             <div className="p-3 bg-[#F3EDDF] border-t border-[#E8E2D4] flex justify-end shrink-0">

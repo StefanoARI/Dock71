@@ -1,4 +1,5 @@
 import 'dotenv/config';
+import crypto from 'crypto';
 import express from 'express';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -16,20 +17,182 @@ const SMTP_FROM_EMAIL = process.env.SMTP_FROM_EMAIL || 'info@dock71birreria.it';
 const SMTP_FROM_NAME = process.env.SMTP_FROM_NAME || 'Dock 71 Cantù';
 const COMPANY_NOTIFICATION_EMAIL = process.env.COMPANY_NOTIFICATION_EMAIL || 'info@dock71birreria.it';
 
-// In-memory store for AI Studio ephemeral runtime fallback
+const ADMIN_USER = (process.env.ADMIN_USER || '').trim().toLowerCase();
+const ADMIN_PASS = process.env.ADMIN_PASS || '';
+const ADMIN_TOTP_SECRET = (process.env.ADMIN_TOTP_SECRET || '').trim();
+const SESSION_SECRET = process.env.SESSION_SECRET || crypto.randomBytes(32).toString('hex');
+
 const memoryBookings: Array<Record<string, unknown>> = [];
 const memoryContacts: Array<Record<string, unknown>> = [];
 const memoryConsents: Array<Record<string, unknown>> = [];
+
+interface NodeSessionData {
+  id: string;
+  csrfToken: string;
+  twoFaPendingUser?: string;
+  twoFaStep?: boolean;
+  adminLoggedIn?: boolean;
+  adminUser?: string;
+  lastActivity: number;
+  lastTotpSlice?: number;
+}
+
+const nodeSessions = new Map<string, NodeSessionData>();
+const rateLimitBuckets = new Map<string, number[]>();
 
 const PHP_ENDPOINTS = [
   'https://www.dock71birreria.it/produzione_cpanel/backend/process-form.php',
   'https://www.dock71birreria.it/backend/process-form.php',
 ];
 
+function getClientIp(req: express.Request): string {
+  const raw = req.socket.remoteAddress || '127.0.0.1';
+  return raw.replace(/^::ffff:/, '');
+}
+
+function checkRateLimit(bucket: string, maxAttempts: number, windowMs: number): boolean {
+  const now = Date.now();
+  const prev = (rateLimitBuckets.get(bucket) || []).filter((ts) => now - ts < windowMs);
+  if (prev.length >= maxAttempts) {
+    rateLimitBuckets.set(bucket, prev);
+    return false;
+  }
+  prev.push(now);
+  rateLimitBuckets.set(bucket, prev);
+  return true;
+}
+
+function parseCookies(cookieHeader: string | undefined): Record<string, string> {
+  const out: Record<string, string> = {};
+  if (!cookieHeader) return out;
+  for (const part of cookieHeader.split(';')) {
+    const idx = part.indexOf('=');
+    if (idx > 0) {
+      const k = part.slice(0, idx).trim();
+      const v = part.slice(idx + 1).trim();
+      out[k] = decodeURIComponent(v);
+    }
+  }
+  return out;
+}
+
+function signSessionId(sid: string): string {
+  const sig = crypto.createHmac('sha256', SESSION_SECRET).update(sid).digest('hex');
+  return `${sid}.${sig}`;
+}
+
+function verifySignedSessionId(cookieVal: string | undefined): string | null {
+  if (!cookieVal) return null;
+  const parts = cookieVal.split('.');
+  if (parts.length !== 2) return null;
+  const [sid, sig] = parts;
+  const expected = crypto.createHmac('sha256', SESSION_SECRET).update(sid).digest('hex');
+  const sigBuf = Buffer.from(sig, 'utf8');
+  const expBuf = Buffer.from(expected, 'utf8');
+  if (sigBuf.length !== expBuf.length || !crypto.timingSafeEqual(sigBuf, expBuf)) {
+    return null;
+  }
+  return sid;
+}
+
+function getOrCreateSession(req: express.Request, res: express.Response): NodeSessionData {
+  const cookies = parseCookies(req.headers.cookie);
+  const verifiedSid = verifySignedSessionId(cookies['dock71_node_sid']);
+  const now = Date.now();
+
+  if (verifiedSid && nodeSessions.has(verifiedSid)) {
+    const sess = nodeSessions.get(verifiedSid)!;
+    if (sess.adminLoggedIn && now - sess.lastActivity > 30 * 60 * 1000) {
+      nodeSessions.delete(verifiedSid);
+    } else {
+      sess.lastActivity = now;
+      return sess;
+    }
+  }
+
+  const sid = crypto.randomBytes(24).toString('hex');
+  const fresh: NodeSessionData = {
+    id: sid,
+    csrfToken: crypto.randomBytes(32).toString('hex'),
+    lastActivity: now,
+  };
+  nodeSessions.set(sid, fresh);
+
+  const isSecure = req.secure || req.headers['x-forwarded-proto'] === 'https';
+  res.setHeader(
+    'Set-Cookie',
+    `dock71_node_sid=${encodeURIComponent(signSessionId(sid))}; Path=/; HttpOnly; SameSite=Lax${isSecure ? '; Secure' : ''}`
+  );
+  return fresh;
+}
+
+function verifyCsrf(sess: NodeSessionData, req: express.Request, bodyCsrf?: unknown): boolean {
+  const provided =
+    (typeof req.headers['x-csrf-token'] === 'string' ? req.headers['x-csrf-token'] : undefined) ||
+    (typeof bodyCsrf === 'string' ? bodyCsrf : undefined);
+  if (!provided) return false;
+  const a = Buffer.from(sess.csrfToken, 'utf8');
+  const b = Buffer.from(provided.trim(), 'utf8');
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
+}
+
+function decodeBase32(secret: string): Buffer {
+  const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+  const clean = secret.toUpperCase().replace(/[^A-Z2-7]/g, '');
+  let bits = '';
+  for (const ch of clean) {
+    const idx = alphabet.indexOf(ch);
+    if (idx === -1) return Buffer.alloc(0);
+    bits += idx.toString(2).padStart(5, '0');
+  }
+  const bytes: number[] = [];
+  for (let i = 0; i + 8 <= bits.length; i += 8) {
+    bytes.push(parseInt(bits.slice(i, i + 8), 2));
+  }
+  return Buffer.from(bytes);
+}
+
+function verifyTotp(secret: string, code: string, sess: NodeSessionData): boolean {
+  const cleanCode = code.trim();
+  if (!/^[0-9]{6}$/.test(cleanCode)) return false;
+  const key = decodeBase32(secret);
+  if (key.length < 10) return false;
+
+  const currentSlice = Math.floor(Date.now() / 30000);
+  const lastUsed = sess.lastTotpSlice || 0;
+
+  for (let offset = -1; offset <= 1; offset++) {
+    const slice = currentSlice + offset;
+    if (slice <= lastUsed) continue;
+    const buf = Buffer.alloc(8);
+    buf.writeUInt32BE(0, 0);
+    buf.writeUInt32BE(slice, 4);
+    const hmac = crypto.createHmac('sha1', key).update(buf).digest();
+    const pos = hmac[hmac.length - 1] & 0x0f;
+    const bin =
+      ((hmac[pos] & 0x7f) << 24) |
+      ((hmac[pos + 1] & 0xff) << 16) |
+      ((hmac[pos + 2] & 0xff) << 8) |
+      (hmac[pos + 3] & 0xff);
+    const expected = String(bin % 1000000).padStart(6, '0');
+    const a = Buffer.from(expected, 'utf8');
+    const b = Buffer.from(cleanCode, 'utf8');
+    if (a.length === b.length && crypto.timingSafeEqual(a, b)) {
+      sess.lastTotpSlice = slice;
+      return true;
+    }
+  }
+  return false;
+}
+
+function stripCrlf(value: unknown): string {
+  return String(value ?? '').replace(/[\r\n\0]+/g, ' ').trim();
+}
+
 function sanitizeRecipientEmail(raw: unknown): string {
-  const email = String(raw || '').trim();
+  const email = stripCrlf(raw);
   const lower = email.toLowerCase();
-  if (!email || ['info@dock71.it', 'info@dock71birreria.it'].includes(lower) || lower.endsWith('@dock71.it')) {
+  if (!email || !email.includes('@') || ['info@dock71.it', 'info@dock71birreria.it'].includes(lower) || lower.endsWith('@dock71.it')) {
     return '';
   }
   return email;
@@ -52,6 +215,7 @@ function buildDock71EmailHtml(
   bodyHtml: string,
   details: Record<string, string | number | undefined> = {}
 ): string {
+  const safeBadgeColor = /^#[0-9a-fA-F]{3,8}$/.test(badgeColor) ? badgeColor : '#7B2039';
   const rowsHtml = Object.entries(details)
     .filter(([, val]) => val !== undefined && val !== '')
     .map(
@@ -73,7 +237,7 @@ function buildDock71EmailHtml(
 <body style="margin:0;padding:24px;background-color:#FAF7F2;font-family:Arial,Helvetica,sans-serif;color:#1D1C13;">
   <div style="max-width:600px;margin:0 auto;background-color:#FFF9EB;border:3px solid #7B2039;border-radius:16px;overflow:hidden;box-shadow:0 8px 24px rgba(29,28,19,0.12);">
     <div style="background-color:#7B2039;padding:22px 24px;text-align:center;border-bottom:4px solid #E0A93B;">
-      <div style="display:inline-block;padding:5px 14px;background-color:${badgeColor};color:#FFFFFF;border-radius:20px;font-size:11px;font-weight:bold;letter-spacing:1px;text-transform:uppercase;margin-bottom:8px;">
+      <div style="display:inline-block;padding:5px 14px;background-color:${safeBadgeColor};color:#FFFFFF;border-radius:20px;font-size:11px;font-weight:bold;letter-spacing:1px;text-transform:uppercase;margin-bottom:8px;">
         ${escapeHtml(badgeText)}
       </div>
       <h1 style="margin:0;color:#FFF9EB;font-size:22px;text-transform:uppercase;letter-spacing:0.5px;">DOCK 71 • BIRRERIA &amp; PUB INDUSTRIAL</h1>
@@ -100,20 +264,25 @@ async function sendDirectNodemailer(
   subject: string,
   html: string,
   replyTo?: string
-): Promise<{ sent: boolean; error?: string; transport?: string }> {
-  if (!toEmail || !toEmail.includes('@')) {
+): Promise<{ sent: boolean; error?: string }> {
+  const cleanTo = stripCrlf(toEmail);
+  const cleanName = stripCrlf(toName);
+  const cleanSubject = stripCrlf(subject);
+  const cleanReplyTo = stripCrlf(replyTo || '');
+
+  if (!cleanTo || !cleanTo.includes('@')) {
     return { sent: false, error: 'Email destinatario non valida' };
   }
   if (!SMTP_HOST || !SMTP_USER || !SMTP_PASS) {
-    return { sent: false, error: 'SMTP non configurato (imposta SMTP_HOST, SMTP_USER, SMTP_PASS)' };
+    return { sent: false, error: 'SMTP non configurato' };
   }
 
+  const isLoopback = SMTP_HOST === 'localhost' || SMTP_HOST === '127.0.0.1';
   const attempts = [
     { port: 465, secure: true },
     { port: 587, secure: false },
   ];
 
-  const errors: string[] = [];
   for (const cfg of attempts) {
     try {
       const transporter = nodemailer.createTransport({
@@ -127,7 +296,7 @@ async function sendDirectNodemailer(
         },
         tls: {
           servername: SMTP_HOST,
-          rejectUnauthorized: false,
+          rejectUnauthorized: !isLoopback,
         },
         connectionTimeout: 6000,
         greetingTimeout: 6000,
@@ -136,52 +305,38 @@ async function sendDirectNodemailer(
 
       await transporter.sendMail({
         from: `"${SMTP_FROM_NAME}" <${SMTP_FROM_EMAIL}>`,
-        to: toName ? `"${toName}" <${toEmail}>` : toEmail,
-        replyTo: replyTo && replyTo.includes('@') ? replyTo : SMTP_FROM_EMAIL,
-        subject,
+        to: cleanName ? `"${cleanName}" <${cleanTo}>` : cleanTo,
+        replyTo: cleanReplyTo && cleanReplyTo.includes('@') ? cleanReplyTo : SMTP_FROM_EMAIL,
+        subject: cleanSubject,
         html,
       });
 
-      return { sent: true, transport: `nodemailer:${SMTP_HOST}:${cfg.port}` };
+      return { sent: true };
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
-      errors.push(`${SMTP_HOST}:${cfg.port} => ${msg}`);
+      console.error(`[Dock71 SMTP Error ${SMTP_HOST}:${cfg.port}]`, msg);
     }
   }
 
-  return { sent: false, error: errors.join(' | ') };
+  return { sent: false, error: 'Invio email SMTP non riuscito' };
 }
 
-async function relayToLivePhp(
-  method: 'GET' | 'POST',
+async function relayPublicFormToLivePhp(
   queryOrBody: Record<string, unknown>
 ): Promise<Record<string, unknown> | null> {
   for (const baseUrl of PHP_ENDPOINTS) {
     try {
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), 55000);
-      let res: Response;
-
-      if (method === 'GET') {
-        const qs = new URLSearchParams(
-          Object.entries(queryOrBody).map(([k, v]) => [k, String(v ?? '')])
-        ).toString();
-        res = await fetch(`${baseUrl}?${qs}`, {
-          method: 'GET',
-          headers: { Accept: 'application/json' },
-          signal: controller.signal,
-        });
-      } else {
-        res = await fetch(baseUrl, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Accept: 'application/json',
-          },
-          body: JSON.stringify({ ...queryOrBody, ajax: '1' }),
-          signal: controller.signal,
-        });
-      }
+      const res = await fetch(baseUrl, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify({ ...queryOrBody, ajax: '1' }),
+        signal: controller.signal,
+      });
 
       clearTimeout(timer);
       const ct = res.headers.get('content-type') || '';
@@ -198,13 +353,121 @@ async function relayToLivePhp(
   return null;
 }
 
-async function handleCrmGet(req: express.Request, res: express.Response) {
-  const action = String(req.query.action || 'list_crm_data');
-  const relayed = await relayToLivePhp('GET', { action, ajax: '1' });
-  if (relayed) {
-    res.json(relayed);
+function handleAdminAuthGet(req: express.Request, res: express.Response) {
+  const sess = getOrCreateSession(req, res);
+  res.setHeader('Cache-Control', 'no-store');
+  res.json({
+    success: true,
+    authenticated: Boolean(sess.adminLoggedIn),
+    step: sess.adminLoggedIn ? 'logged_in' : sess.twoFaStep ? 'totp' : 'credentials',
+    user: sess.adminLoggedIn ? sess.adminUser || null : null,
+    csrf_token: sess.csrfToken,
+  });
+}
+
+function handleAdminAuthPost(req: express.Request, res: express.Response) {
+  const sess = getOrCreateSession(req, res);
+  res.setHeader('Cache-Control', 'no-store');
+  const body = (req.body || {}) as Record<string, unknown>;
+  const action = String(body.action || '');
+  const ip = getClientIp(req);
+
+  if (!verifyCsrf(sess, req, body.csrf_token)) {
+    res.status(403).json({ success: false, error: 'Token CSRF non valido.' });
     return;
   }
+
+  if (action === 'login') {
+    if (!checkRateLimit(`node_login_${ip}`, 5, 15 * 60 * 1000)) {
+      res.status(429).json({ success: false, error: 'Troppi tentativi falliti. Riprova tra 15 minuti.' });
+      return;
+    }
+
+    const username = String(body.username || '').trim().toLowerCase();
+    const password = String(body.password || '');
+
+    if (!ADMIN_USER || !ADMIN_PASS || !ADMIN_TOTP_SECRET) {
+      res.status(503).json({
+        success: false,
+        error: 'Credenziali admin non configurate nelle variabili ambiente del server (ADMIN_USER, ADMIN_PASS, ADMIN_TOTP_SECRET).',
+      });
+      return;
+    }
+
+    const userMatch =
+      username.length === ADMIN_USER.length &&
+      crypto.timingSafeEqual(Buffer.from(username), Buffer.from(ADMIN_USER));
+    const passHashA = crypto.createHash('sha256').update(password).digest();
+    const passHashB = crypto.createHash('sha256').update(ADMIN_PASS).digest();
+    const passMatch = crypto.timingSafeEqual(passHashA, passHashB);
+
+    if (!userMatch || !passMatch) {
+      res.status(401).json({ success: false, error: 'Credenziali non valide.' });
+      return;
+    }
+
+    sess.twoFaStep = true;
+    sess.twoFaPendingUser = username;
+    sess.adminLoggedIn = false;
+    res.json({ success: true, step: 'totp', csrf_token: sess.csrfToken });
+    return;
+  }
+
+  if (action === 'verify_totp') {
+    if (!checkRateLimit(`node_totp_${ip}`, 6, 15 * 60 * 1000)) {
+      res.status(429).json({ success: false, error: 'Troppi tentativi TOTP errati. Riprova tra 15 minuti.' });
+      return;
+    }
+
+    if (!sess.twoFaStep || !sess.twoFaPendingUser || !ADMIN_TOTP_SECRET) {
+      res.status(401).json({ success: false, error: 'Sessione 2FA non valida.' });
+      return;
+    }
+
+    const code = String(body.totp_code || '');
+    if (!verifyTotp(ADMIN_TOTP_SECRET, code, sess)) {
+      res.status(401).json({ success: false, error: 'Codice TOTP 2FA non valido o scaduto.' });
+      return;
+    }
+
+    sess.adminLoggedIn = true;
+    sess.adminUser = sess.twoFaPendingUser;
+    sess.twoFaStep = false;
+    sess.twoFaPendingUser = undefined;
+    sess.csrfToken = crypto.randomBytes(32).toString('hex');
+
+    res.json({
+      success: true,
+      authenticated: true,
+      step: 'logged_in',
+      user: sess.adminUser,
+      csrf_token: sess.csrfToken,
+    });
+    return;
+  }
+
+  if (action === 'logout') {
+    nodeSessions.delete(sess.id);
+    const fresh = getOrCreateSession(req, res);
+    res.json({
+      success: true,
+      authenticated: false,
+      step: 'credentials',
+      csrf_token: fresh.csrfToken,
+    });
+    return;
+  }
+
+  res.status(400).json({ success: false, error: 'Azione non supportata.' });
+}
+
+async function handleCrmGet(req: express.Request, res: express.Response) {
+  const sess = getOrCreateSession(req, res);
+  if (!sess.adminLoggedIn) {
+    res.status(401).json({ success: false, error: 'Autenticazione amministratore richiesta.' });
+    return;
+  }
+
   res.json({
     success: true,
     bookings: memoryBookings,
@@ -214,221 +477,209 @@ async function handleCrmGet(req: express.Request, res: express.Response) {
 }
 
 async function handleCrmPost(req: express.Request, res: express.Response) {
+  const sess = getOrCreateSession(req, res);
   const body = (req.body || {}) as Record<string, unknown>;
   const action = String(body.action || 'booking');
+  const ip = getClientIp(req);
 
-  // Sanitizza eventuali email segnaposto prima di inoltrare al backend PHP
-  const cleanEmail = sanitizeRecipientEmail(body.email);
-  const sanitizedBody = 'email' in body ? { ...body, email: cleanEmail } : body;
+  const adminActions = new Set([
+    'list_crm_data',
+    'update_booking_status',
+    'reply_contact',
+    'delete_records',
+    'test_smtp',
+  ]);
 
-  // 1. Inoltra sempre al backend PHP di produzione (salva su MySQL + invia con PHPMailer SMTP vHosting)
-  const phpResult = await relayToLivePhp('POST', sanitizedBody);
-  if (phpResult) {
-    const phpAdminSent = Boolean(phpResult.admin_mail_sent);
-    const phpClientSent = Boolean(phpResult.client_mail_sent);
-    const phpEmailSent = Boolean(phpResult.email_sent);
-
-    if (
-      action === 'delete_records' ||
-      (action === 'booking' && phpAdminSent && (!cleanEmail || phpClientSent)) ||
-      (action === 'contact' && phpAdminSent && (!cleanEmail || phpClientSent)) ||
-      ((action === 'update_booking_status' || action === 'reply_contact' || action === 'test_smtp') && phpEmailSent)
-    ) {
-      res.json({ ...phpResult, via: 'php_relay' });
+  if (adminActions.has(action)) {
+    if (!sess.adminLoggedIn) {
+      res.status(401).json({ success: false, error: 'Autenticazione amministratore richiesta.' });
+      return;
+    }
+    if (!verifyCsrf(sess, req, body.csrf_token)) {
+      res.status(403).json({ success: false, error: 'Token CSRF non valido.' });
+      return;
+    }
+  } else {
+    if (!checkRateLimit(`node_public_${ip}`, 10, 10 * 60 * 1000)) {
+      res.status(429).json({ success: false, error: 'Troppe richieste inviate. Riprova tra qualche minuto.' });
       return;
     }
   }
 
-  // 2. Se il relay PHP non ha ancora completato l'invio SMTP (o non è raggiungibile), salva in memoria e tenta invio diretto via Nodemailer SMTP
-  if (action === 'booking') {
-    const name = String(body.name || 'Cliente').trim();
-    const email = sanitizeRecipientEmail(body.email);
-    const phone = String(body.phone || '').trim();
-    const date = String(body.booking_date || body.date || '');
-    const timeSlot = String(body.time_slot || '20:30');
-    const guests = Number(body.guests || 2);
-    const notes = String(body.notes || '');
-    const bookingCode = String(body.booking_code || `DK71-${Math.floor(1000 + Math.random() * 9000)}`);
+  const cleanEmail = sanitizeRecipientEmail(body.email);
+  const sanitizedBody = 'email' in body ? { ...body, email: cleanEmail } : body;
 
-    if (!phpResult) {
-      memoryBookings.unshift({
-        id: Date.now(),
-        booking_code: bookingCode,
-        booking_date: date,
-        time_slot: timeSlot,
-        name,
-        email,
-        phone,
-        guests,
-        room_area: String(body.room_area || 'Tavolo Standard'),
-        notes,
-        status: 'In Attesa',
-        created_at: new Date().toISOString(),
-      });
+  if (action === 'booking' || action === 'contact') {
+    const phpResult = await relayPublicFormToLivePhp(sanitizedBody);
+    if (phpResult) {
+      const phpAdminSent = Boolean(phpResult.admin_mail_sent);
+      const phpClientSent = Boolean(phpResult.client_mail_sent);
+      if (phpAdminSent && (!cleanEmail || phpClientSent)) {
+        res.json({ ...phpResult, via: 'php_relay' });
+        return;
+      }
     }
+  }
 
-    const clientRes =
-      email && !phpResult?.client_mail_sent
-        ? await sendDirectNodemailer(
-            email,
-            name,
-            `Dock 71 Cantù - Riepilogo Richiesta Prenotazione #${bookingCode}`,
-            buildDock71EmailHtml(
-              'RICHIESTA PRENOTAZIONE RICEVUTA',
-              '#E0A93B',
-              `Riepilogo Richiesta Tavolo #${bookingCode}`,
-              name,
-              `<p>Grazie per aver scelto <strong>Dock 71 Cantù</strong>! Abbiamo ricevuto la tua richiesta di prenotazione tavolo.</p>
-               <p>La tua prenotazione è attualmente <strong>IN ATTESA DI CONFERMA</strong> da parte del nostro staff: riceverai a breve una seconda email di conferma definitiva.</p>`,
-              {
-                'Codice Prenotazione': `#${bookingCode}`,
-                'Data e Orario': `${date} • Ore ${timeSlot}`,
-                'Numero Ospiti': `${guests} ${guests === 1 ? 'Persona' : 'Persone'}`,
-                'Recapito Telefonico': phone,
-                'Note / Richieste': notes || 'Nessuna nota particolare',
-              }
-            )
-          )
-        : { sent: Boolean(phpResult?.client_mail_sent), error: undefined };
+  if (action === 'booking') {
+    const name = stripCrlf(body.name || 'Cliente').slice(0, 120);
+    const email = cleanEmail.slice(0, 160);
+    const phone = stripCrlf(body.phone || '').slice(0, 40);
+    const date = stripCrlf(body.booking_date || body.date || '').slice(0, 20);
+    const timeSlot = stripCrlf(body.time_slot || '20:30').slice(0, 20);
+    const guests = Math.max(1, Math.min(60, Number(body.guests || 2)));
+    const notes = String(body.notes || '').trim().slice(0, 1500);
+    const bookingCode = stripCrlf(body.booking_code || `DK71-${crypto.randomInt(1000, 9999)}`).slice(0, 24);
 
-    const adminRes = !phpResult?.admin_mail_sent
+    memoryBookings.unshift({
+      id: Date.now(),
+      booking_code: bookingCode,
+      booking_date: date,
+      time_slot: timeSlot,
+      name,
+      email,
+      phone,
+      guests,
+      room_area: stripCrlf(body.room_area || 'Tavolo Standard').slice(0, 80),
+      notes,
+      status: 'In Attesa',
+      created_at: new Date().toISOString(),
+    });
+
+    const clientRes = email
       ? await sendDirectNodemailer(
-          COMPANY_NOTIFICATION_EMAIL,
-          'Dock 71 Prenotazioni',
-          `Nuova Prenotazione [#${bookingCode}] - ${name} (${guests} pax - ${date} ${timeSlot})`,
+          email,
+          name,
+          `Dock 71 Cantù - Riepilogo Richiesta Prenotazione #${bookingCode}`,
           buildDock71EmailHtml(
-            'NUOVA PRENOTAZIONE TAVOLO',
-            '#7B2039',
-            `Nuova Richiesta Tavolo #${bookingCode} (${guests} pax)`,
-            'Staff Dock 71',
-            `<p>È arrivata una nuova richiesta di prenotazione tavolo dal sito web. Accedi al Gestionale CRM per <strong>Confermare</strong> o <strong>Rifiutare</strong> la richiesta con un clic.</p>`,
+            'RICHIESTA PRENOTAZIONE RICEVUTA',
+            '#E0A93B',
+            `Riepilogo Richiesta Tavolo #${bookingCode}`,
+            name,
+            `<p>Grazie per aver scelto <strong>Dock 71 Cantù</strong>! Abbiamo ricevuto la tua richiesta di prenotazione tavolo.</p>
+             <p>La tua prenotazione è attualmente <strong>IN ATTESA DI CONFERMA</strong> da parte del nostro staff: riceverai a breve una seconda email di conferma definitiva.</p>`,
             {
               'Codice Prenotazione': `#${bookingCode}`,
-              Cliente: name,
-              'Telefono / WhatsApp': phone,
-              'Email Cliente': email || 'Non indicata',
               'Data e Orario': `${date} • Ore ${timeSlot}`,
-              Coperti: `${guests} pax`,
-              'Note Cliente': notes || '-',
+              'Numero Ospiti': `${guests} ${guests === 1 ? 'Persona' : 'Persone'}`,
+              'Recapito Telefonico': phone,
+              'Note / Richieste': notes || 'Nessuna nota particolare',
             }
-          ),
-          email || COMPANY_NOTIFICATION_EMAIL
+          )
         )
-      : { sent: true, error: undefined };
+      : { sent: false };
 
-    const combinedErr = [
-      phpResult?.smtp_error ? `PHP: ${String(phpResult.smtp_error)}` : '',
-      !clientRes.sent && clientRes.error ? `Node Client: ${clientRes.error}` : '',
-      !adminRes.sent && adminRes.error ? `Node Admin: ${adminRes.error}` : '',
-    ]
-      .filter(Boolean)
-      .join(' | ');
+    const adminRes = await sendDirectNodemailer(
+      COMPANY_NOTIFICATION_EMAIL,
+      'Dock 71 Prenotazioni',
+      `Nuova Prenotazione [#${bookingCode}] - ${name} (${guests} pax - ${date} ${timeSlot})`,
+      buildDock71EmailHtml(
+        'NUOVA PRENOTAZIONE TAVOLO',
+        '#7B2039',
+        `Nuova Richiesta Tavolo #${bookingCode} (${guests} pax)`,
+        'Staff Dock 71',
+        `<p>È arrivata una nuova richiesta di prenotazione tavolo dal sito web. Accedi al Gestionale CRM per <strong>Confermare</strong> o <strong>Rifiutare</strong> la richiesta con un clic.</p>`,
+        {
+          'Codice Prenotazione': `#${bookingCode}`,
+          Cliente: name,
+          'Telefono / WhatsApp': phone,
+          'Email Cliente': email || 'Non indicata',
+          'Data e Orario': `${date} • Ore ${timeSlot}`,
+          Coperti: `${guests} pax`,
+          'Note Cliente': notes || '-',
+        }
+      ),
+      email || COMPANY_NOTIFICATION_EMAIL
+    );
 
     res.json({
-      success: Boolean(phpResult?.success ?? true),
+      success: true,
       booking_code: bookingCode,
-      client_mail_sent: Boolean(phpResult?.client_mail_sent) || clientRes.sent,
-      admin_mail_sent: Boolean(phpResult?.admin_mail_sent) || adminRes.sent,
-      transport: clientRes.transport || adminRes.transport || phpResult?.transport || null,
-      smtp_error: combinedErr || null,
+      client_mail_sent: clientRes.sent,
+      admin_mail_sent: adminRes.sent,
     });
     return;
   }
 
   if (action === 'contact') {
-    const name = String(body.name || 'Cliente').trim();
-    const email = sanitizeRecipientEmail(body.email);
-    const phone = String(body.phone || '').trim();
-    const subject = String(body.subject || 'Richiesta Contatto Dock 71').trim();
-    const message = String(body.message || '').trim();
+    const name = stripCrlf(body.name || 'Cliente').slice(0, 120);
+    const email = cleanEmail.slice(0, 160);
+    const phone = stripCrlf(body.phone || '').slice(0, 40);
+    const subject = stripCrlf(body.subject || 'Richiesta Contatto Dock 71').slice(0, 160);
+    const message = String(body.message || '').trim().slice(0, 3000);
 
-    if (!phpResult) {
-      memoryContacts.unshift({
-        id: Date.now(),
-        name,
-        email,
-        phone,
-        subject,
-        message,
-        status: 'Nuovo',
-        created_at: new Date().toISOString(),
-      });
-    }
+    memoryContacts.unshift({
+      id: Date.now(),
+      name,
+      email,
+      phone,
+      subject,
+      message,
+      status: 'Nuovo',
+      created_at: new Date().toISOString(),
+    });
 
-    const clientRes =
-      email && !phpResult?.client_mail_sent
-        ? await sendDirectNodemailer(
-            email,
-            name,
-            'Dock 71 Cantù - Riepilogo del tuo messaggio',
-            buildDock71EmailHtml(
-              'MESSAGGIO RICEVUTO',
-              '#336859',
-              'Abbiamo ricevuto la tua richiesta!',
-              name,
-              `<p>Grazie per aver contattato <strong>Dock 71 Cantù</strong>. Il nostro staff ha preso in carico il tuo messaggio e ti risponderà al più presto.</p>
-               <div style="padding:14px;background:#FFFFFF;border:1px solid #E8E2D4;border-radius:8px;margin-top:12px;font-style:italic;">"${escapeHtml(message).replace(/\n/g, '<br>')}"</div>`,
-              {
-                Oggetto: subject,
-                Telefono: phone || '-',
-                Email: email,
-              }
-            )
-          )
-        : { sent: Boolean(phpResult?.client_mail_sent), error: undefined };
-
-    const adminRes = !phpResult?.admin_mail_sent
+    const clientRes = email
       ? await sendDirectNodemailer(
-          COMPANY_NOTIFICATION_EMAIL,
-          'Dock 71 Admin',
-          `Nuovo Messaggio da ${name} - Dock 71 Cantù`,
+          email,
+          name,
+          'Dock 71 Cantù - Riepilogo del tuo messaggio',
           buildDock71EmailHtml(
-            'NUOVO MESSAGGIO DAL SITO',
-            '#7B2039',
-            `Nuova richiesta contatto da ${name}`,
-            'Staff Dock 71',
-            `<p>È stato appena inviato un nuovo messaggio dal modulo contatti del sito web:</p>
-             <div style="padding:14px;background:#FFFFFF;border:1px solid #E8E2D4;border-radius:8px;margin-top:12px;">${escapeHtml(message).replace(/\n/g, '<br>')}</div>`,
+            'MESSAGGIO RICEVUTO',
+            '#336859',
+            'Abbiamo ricevuto la tua richiesta!',
+            name,
+            `<p>Grazie per aver contattato <strong>Dock 71 Cantù</strong>. Il nostro staff ha preso in carico il tuo messaggio e ti risponderà al più presto.</p>
+             <div style="padding:14px;background:#FFFFFF;border:1px solid #E8E2D4;border-radius:8px;margin-top:12px;font-style:italic;">"${escapeHtml(message).replace(/\n/g, '<br>')}"</div>`,
             {
-              'Nome Cliente': name,
-              Email: email || '-',
-              Telefono: phone || '-',
               Oggetto: subject,
+              Telefono: phone || '-',
+              Email: email,
             }
-          ),
-          email || COMPANY_NOTIFICATION_EMAIL
+          )
         )
-      : { sent: true, error: undefined };
+      : { sent: false };
 
-    const combinedErr = [
-      phpResult?.smtp_error ? `PHP: ${String(phpResult.smtp_error)}` : '',
-      !clientRes.sent && clientRes.error ? `Node Client: ${clientRes.error}` : '',
-      !adminRes.sent && adminRes.error ? `Node Admin: ${adminRes.error}` : '',
-    ]
-      .filter(Boolean)
-      .join(' | ');
+    const adminRes = await sendDirectNodemailer(
+      COMPANY_NOTIFICATION_EMAIL,
+      'Dock 71 Admin',
+      `Nuovo Messaggio da ${name} - Dock 71 Cantù`,
+      buildDock71EmailHtml(
+        'NUOVO MESSAGGIO DAL SITO',
+        '#7B2039',
+        `Nuova richiesta contatto da ${name}`,
+        'Staff Dock 71',
+        `<p>È stato appena inviato un nuovo messaggio dal modulo contatti del sito web:</p>
+         <div style="padding:14px;background:#FFFFFF;border:1px solid #E8E2D4;border-radius:8px;margin-top:12px;">${escapeHtml(message).replace(/\n/g, '<br>')}</div>`,
+        {
+          'Nome Cliente': name,
+          Email: email || '-',
+          Telefono: phone || '-',
+          Oggetto: subject,
+        }
+      ),
+      email || COMPANY_NOTIFICATION_EMAIL
+    );
 
     res.json({
-      success: Boolean(phpResult?.success ?? true),
-      client_mail_sent: Boolean(phpResult?.client_mail_sent) || clientRes.sent,
-      admin_mail_sent: Boolean(phpResult?.admin_mail_sent) || adminRes.sent,
-      transport: clientRes.transport || adminRes.transport || phpResult?.transport || null,
-      smtp_error: combinedErr || null,
+      success: true,
+      client_mail_sent: clientRes.sent,
+      admin_mail_sent: adminRes.sent,
     });
     return;
   }
 
   if (action === 'update_booking_status') {
     const newStatus = String(body.new_status || 'Confermato');
-    const bookingCode = String(body.booking_code || '');
-    const customerName = String(body.name || 'Cliente');
+    const bookingCode = stripCrlf(body.booking_code || '').slice(0, 30);
+    const customerName = stripCrlf(body.name || 'Cliente').slice(0, 120);
     const customerEmail = sanitizeRecipientEmail(body.email);
-    const bookingDate = String(body.date || body.booking_date || '');
-    const timeSlot = String(body.time_slot || '');
-    const guests = Number(body.guests || 2);
-    const rejectionReason = String(body.rejection_reason || '');
+    const bookingDate = stripCrlf(body.date || body.booking_date || '').slice(0, 20);
+    const timeSlot = stripCrlf(body.time_slot || '').slice(0, 20);
+    const guests = Math.max(1, Math.min(60, Number(body.guests || 2)));
+    const rejectionReason = String(body.rejection_reason || '').trim().slice(0, 1000);
 
-    let sendRes: { sent: boolean; error?: string; transport?: string } = { sent: false };
+    let sendRes: { sent: boolean; error?: string } = { sent: false };
     if (customerEmail) {
       if (newStatus === 'Confermato' || newStatus === 'confirmed') {
         sendRes = await sendDirectNodemailer(
@@ -478,23 +729,19 @@ async function handleCrmPost(req: express.Request, res: express.Response) {
     }
 
     res.json({
-      success: Boolean(phpResult?.success ?? true),
+      success: true,
       status: newStatus,
       booking_code: bookingCode,
-      email_sent: Boolean(phpResult?.email_sent) || sendRes.sent,
-      smtp_error:
-        [phpResult?.smtp_error ? String(phpResult.smtp_error) : '', sendRes.error || '']
-          .filter(Boolean)
-          .join(' | ') || null,
+      email_sent: sendRes.sent,
     });
     return;
   }
 
   if (action === 'reply_contact') {
-    const customerName = String(body.name || 'Cliente');
+    const customerName = stripCrlf(body.name || 'Cliente').slice(0, 120);
     const customerEmail = sanitizeRecipientEmail(body.email);
-    const replyMessage = String(body.reply_message || '').trim();
-    const origMessage = String(body.original_message || '').trim();
+    const replyMessage = String(body.reply_message || '').trim().slice(0, 3000);
+    const origMessage = String(body.original_message || '').trim().slice(0, 500);
 
     const sendRes =
       customerEmail && replyMessage
@@ -511,16 +758,12 @@ async function handleCrmPost(req: express.Request, res: express.Response) {
               origMessage ? { 'Il tuo messaggio originale': origMessage.slice(0, 140) } : {}
             )
           )
-        : { sent: false, error: 'Email o messaggio di risposta mancante' };
+        : { sent: false };
 
     res.json({
-      success: Boolean(phpResult?.success ?? true),
+      success: true,
       status: 'Risposto',
-      email_sent: Boolean(phpResult?.email_sent) || sendRes.sent,
-      smtp_error:
-        [phpResult?.smtp_error ? String(phpResult.smtp_error) : '', sendRes.error || '']
-          .filter(Boolean)
-          .join(' | ') || null,
+      email_sent: sendRes.sent,
     });
     return;
   }
@@ -536,47 +779,55 @@ async function handleCrmPost(req: express.Request, res: express.Response) {
         'Verifica invio email SMTP',
         'Staff Dock 71',
         '<p>Questa è un\'email automatica di verifica inviata per confermare che l\'invio SMTP è operativo.</p>',
-        {
-          'Data/Ora Test': new Date().toLocaleString('it-IT'),
-          Origine: phpResult?.email_sent ? 'PHP vHosting Relay' : 'Nodemailer Direct SMTP',
-        }
+        { 'Data/Ora Test': new Date().toLocaleString('it-IT') }
       )
     );
-
-    const anySent = Boolean(phpResult?.email_sent) || directRes.sent;
-    res.json({
-      success: anySent,
-      email_sent: anySent,
-      transport: phpResult?.transport || directRes.transport || null,
-      smtp_error:
-        [phpResult?.smtp_error ? String(phpResult.smtp_error) : '', directRes.error || '']
-          .filter(Boolean)
-          .join(' | ') || null,
-    });
+    res.json({ success: directRes.sent, email_sent: directRes.sent });
     return;
   }
 
-  res.json(phpResult || { success: true });
+  res.json({ success: true });
 }
 
 async function startServer() {
   const app = express();
-  app.use(express.json({ limit: '2mb' }));
-  app.use(express.urlencoded({ extended: true }));
+  app.disable('x-powered-by');
 
-  // Endpoint unificato per AI Studio & Fallback
+  app.use((_req, res, next) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    res.setHeader('Permissions-Policy', 'geolocation=(), microphone=(), camera=()');
+    next();
+  });
+
+  app.use(express.json({ limit: '512kb' }));
+  app.use(express.urlencoded({ extended: true, limit: '512kb' }));
+
+  app.get('/api/admin-auth', handleAdminAuthGet);
+  app.post('/api/admin-auth', handleAdminAuthPost);
+  app.get('/backend/admin-auth.php', handleAdminAuthGet);
+  app.post('/backend/admin-auth.php', handleAdminAuthPost);
+  app.get('/produzione_cpanel/backend/admin-auth.php', handleAdminAuthGet);
+  app.post('/produzione_cpanel/backend/admin-auth.php', handleAdminAuthPost);
+
   app.get('/api/crm', handleCrmGet);
   app.post('/api/crm', handleCrmPost);
   app.post('/api/save-consent', (req, res) => {
+    const ip = getClientIp(req);
+    if (!checkRateLimit(`node_consent_${ip}`, 30, 10 * 60 * 1000)) {
+      res.status(429).json({ error: 'Too many requests' });
+      return;
+    }
     const payload = (req.body || {}) as Record<string, unknown>;
     memoryConsents.unshift({
-      ...payload,
+      consent_id: String(payload.consent_id || '').slice(0, 64),
+      consents_given: payload.consents_given || {},
       received_at: new Date().toISOString(),
     });
     res.json({ success: true });
   });
 
-  // Intercetta anche le chiamate dirette ai percorsi .php durante l'esecuzione Node / AI Studio
   app.get('/backend/process-form.php', handleCrmGet);
   app.post('/backend/process-form.php', handleCrmPost);
   app.get('/produzione_cpanel/backend/process-form.php', handleCrmGet);

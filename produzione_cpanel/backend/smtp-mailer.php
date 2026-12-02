@@ -2,15 +2,18 @@
 /**
  * DOCK 71 CANTÙ - AUTHENTICATED SMTP MAILER CON PHPMAILER
  *
- * Strategia multi-percorso per vHosting / cPanel:
- * 1. mailserver15.vhosting-it.com:465 (SMTPS SSL autenticato)
- * 2. mailserver15.vhosting-it.com:587 (STARTTLS autenticato)
- * 3. localhost:465 / 127.0.0.1:465 (SMTPS SSL autenticato - bypassa firewall CSF SMTP_BLOCK su cPanel)
- * 4. localhost:587 / 127.0.0.1:587 (STARTTLS autenticato - bypassa firewall CSF SMTP_BLOCK su cPanel)
- * 5. mail.dock71birreria.it:465 (SMTPS SSL autenticato)
- * 6. localhost:25 (Relay locale Exim su cPanel)
- * 7. Fallback finale tramite PHPMailer isSendmail() (-f info@dock71birreria.it) solo se tutte le porte TCP SMTP risultano bloccate
+ * Nessuna password hardcoded: usa solo SMTP_PASS da config.php o variabili d'ambiente.
+ * Sanitizza tutti gli header e verifica i certificati TLS sugli host remoti.
  */
+
+if (basename($_SERVER['SCRIPT_FILENAME'] ?? '') === basename(__FILE__)) {
+    http_response_code(403);
+    exit('Accesso diretto non consentito.');
+}
+
+if (!defined('DOCK71_APP')) {
+    define('DOCK71_APP', true);
+}
 
 use PHPMailer\PHPMailer\PHPMailer;
 use PHPMailer\PHPMailer\SMTP;
@@ -29,6 +32,7 @@ foreach ([
     __DIR__ . '/config.php',
     dirname(__DIR__) . '/config.php',
     dirname(__DIR__, 2) . '/config.php',
+    dirname(__DIR__, 3) . '/config.php',
 ] as $customConfigPath) {
     if (file_exists($customConfigPath)) {
         require_once $customConfigPath;
@@ -36,31 +40,32 @@ foreach ([
     }
 }
 
+if (file_exists(__DIR__ . '/security.php')) {
+    require_once __DIR__ . '/security.php';
+}
+
 if (!defined('SMTP_HOST')) {
     define('SMTP_HOST', getenv('SMTP_HOST') ?: 'mailserver15.vhosting-it.com');
 }
 if (!defined('SMTP_PORT')) {
-    define('SMTP_PORT', 465);
+    define('SMTP_PORT', (int)(getenv('SMTP_PORT') ?: 465));
 }
 if (!defined('SMTP_USER')) {
-    define('SMTP_USER', 'info@dock71birreria.it');
+    define('SMTP_USER', getenv('SMTP_USER') ?: 'info@dock71birreria.it');
 }
 if (!defined('SMTP_PASS')) {
-    define('SMTP_PASS', 'RdP7KakV6EXZ9C584J2B@.');
+    define('SMTP_PASS', getenv('SMTP_PASS') ?: '');
 }
 if (!defined('SMTP_FROM_EMAIL')) {
-    define('SMTP_FROM_EMAIL', 'info@dock71birreria.it');
+    define('SMTP_FROM_EMAIL', getenv('SMTP_FROM_EMAIL') ?: 'info@dock71birreria.it');
 }
 if (!defined('SMTP_FROM_NAME')) {
-    define('SMTP_FROM_NAME', 'Dock 71 Cantù');
+    define('SMTP_FROM_NAME', getenv('SMTP_FROM_NAME') ?: 'Dock 71 Cantù');
 }
 if (!defined('COMPANY_NOTIFICATION_EMAIL')) {
-    define('COMPANY_NOTIFICATION_EMAIL', 'info@dock71birreria.it');
+    define('COMPANY_NOTIFICATION_EMAIL', getenv('COMPANY_NOTIFICATION_EMAIL') ?: 'info@dock71birreria.it');
 }
 
-/**
- * Invia un'email HTML autenticata tramite PHPMailer e server SMTP vHosting
- */
 if (!function_exists('sendSmtpEmail')) {
     function sendSmtpEmail(
         string $toEmail,
@@ -71,19 +76,33 @@ if (!function_exists('sendSmtpEmail')) {
         ?string &$errorOut = null,
         ?string &$transportUsed = null
     ): bool {
-        $toEmail = trim($toEmail);
-        if (empty($toEmail) || !filter_var($toEmail, FILTER_VALIDATE_EMAIL)) {
+        $strip = function_exists('dock71StripCrlf')
+            ? 'dock71StripCrlf'
+            : static fn(string $v): string => trim(str_replace(["\r", "\n", "\0"], ' ', $v));
+
+        $toEmail = $strip($toEmail);
+        $toName  = $strip($toName);
+        $subject = $strip($subject);
+        $replyTo = $strip($replyTo);
+
+        if ($toEmail === '' || !filter_var($toEmail, FILTER_VALIDATE_EMAIL)) {
             $errorOut = 'Indirizzo email destinatario non valido';
             return false;
         }
 
-        if (!class_exists(PHPMailer::class)) {
-            $errorOut = 'Libreria PHPMailer non trovata in ' . __DIR__ . '/PHPMailer/src';
-            error_log($errorOut);
+        if (SMTP_USER === '' || SMTP_PASS === '' || SMTP_PASS === 'YOUR_SMTP_PASSWORD_HERE') {
+            $errorOut = 'Configurazione SMTP non completa sul server';
+            error_log('SMTP_PASS non configurato in config.php');
             return false;
         }
 
-        $replyToEmail = (!empty($replyTo) && filter_var($replyTo, FILTER_VALIDATE_EMAIL))
+        if (!class_exists(PHPMailer::class)) {
+            $errorOut = 'Servizio di posta temporaneamente non disponibile';
+            error_log('Libreria PHPMailer non trovata in ' . __DIR__ . '/PHPMailer/src');
+            return false;
+        }
+
+        $replyToEmail = ($replyTo !== '' && filter_var($replyTo, FILTER_VALIDATE_EMAIL))
             ? $replyTo
             : SMTP_FROM_EMAIL;
         $replyToName = ($replyToEmail === SMTP_FROM_EMAIL) ? SMTP_FROM_NAME : '';
@@ -92,16 +111,15 @@ if (!function_exists('sendSmtpEmail')) {
 
         static $preferredKey = null;
 
-        // Percorsi SMTP ordinati per affidabilità: prima TUTTI i canali autenticati, poi eventuali relay locali
         $attempts = [
-            'primary_465'   => ['mode' => 'smtp', 'host' => SMTP_HOST,                 'port' => (int)SMTP_PORT, 'secure' => PHPMailer::ENCRYPTION_SMTPS,    'auth' => true,  'autoTls' => true,  'timeout' => 4],
-            'primary_587'   => ['mode' => 'smtp', 'host' => SMTP_HOST,                 'port' => 587,            'secure' => PHPMailer::ENCRYPTION_STARTTLS, 'auth' => true,  'autoTls' => true,  'timeout' => 4],
-            'local_465'     => ['mode' => 'smtp', 'host' => 'localhost',               'port' => 465,            'secure' => PHPMailer::ENCRYPTION_SMTPS,    'auth' => true,  'autoTls' => true,  'timeout' => 3],
-            'loopback_465'  => ['mode' => 'smtp', 'host' => '127.0.0.1',               'port' => 465,            'secure' => PHPMailer::ENCRYPTION_SMTPS,    'auth' => true,  'autoTls' => true,  'timeout' => 3],
-            'local_587'     => ['mode' => 'smtp', 'host' => 'localhost',               'port' => 587,            'secure' => PHPMailer::ENCRYPTION_STARTTLS, 'auth' => true,  'autoTls' => true,  'timeout' => 3],
-            'loopback_587'  => ['mode' => 'smtp', 'host' => '127.0.0.1',               'port' => 587,            'secure' => PHPMailer::ENCRYPTION_STARTTLS, 'auth' => true,  'autoTls' => true,  'timeout' => 3],
-            'local_25'      => ['mode' => 'smtp', 'host' => 'localhost',               'port' => 25,             'secure' => '',                             'auth' => false, 'autoTls' => false, 'timeout' => 4],
-            'local_sendmail'=> ['mode' => 'sendmail', 'host' => 'local-sendmail',      'port' => 0,              'secure' => '',                             'auth' => false, 'autoTls' => false, 'timeout' => 5],
+            'primary_465'   => ['mode' => 'smtp', 'host' => SMTP_HOST,   'port' => (int)SMTP_PORT, 'secure' => PHPMailer::ENCRYPTION_SMTPS,    'auth' => true,  'autoTls' => true,  'timeout' => 4],
+            'primary_587'   => ['mode' => 'smtp', 'host' => SMTP_HOST,   'port' => 587,            'secure' => PHPMailer::ENCRYPTION_STARTTLS, 'auth' => true,  'autoTls' => true,  'timeout' => 4],
+            'local_465'     => ['mode' => 'smtp', 'host' => 'localhost', 'port' => 465,            'secure' => PHPMailer::ENCRYPTION_SMTPS,    'auth' => true,  'autoTls' => true,  'timeout' => 3],
+            'loopback_465'  => ['mode' => 'smtp', 'host' => '127.0.0.1', 'port' => 465,            'secure' => PHPMailer::ENCRYPTION_SMTPS,    'auth' => true,  'autoTls' => true,  'timeout' => 3],
+            'local_587'     => ['mode' => 'smtp', 'host' => 'localhost', 'port' => 587,            'secure' => PHPMailer::ENCRYPTION_STARTTLS, 'auth' => true,  'autoTls' => true,  'timeout' => 3],
+            'loopback_587'  => ['mode' => 'smtp', 'host' => '127.0.0.1', 'port' => 587,            'secure' => PHPMailer::ENCRYPTION_STARTTLS, 'auth' => true,  'autoTls' => true,  'timeout' => 3],
+            'local_25'      => ['mode' => 'smtp', 'host' => 'localhost', 'port' => 25,             'secure' => '',                             'auth' => false, 'autoTls' => false, 'timeout' => 4],
+            'local_sendmail'=> ['mode' => 'sendmail', 'host' => 'local-sendmail', 'port' => 0,     'secure' => '',                             'auth' => false, 'autoTls' => false, 'timeout' => 5],
         ];
 
         if ($preferredKey !== null && isset($attempts[$preferredKey])) {
@@ -109,8 +127,6 @@ if (!function_exists('sendSmtpEmail')) {
             unset($attempts[$preferredKey]);
             $attempts = $first + $attempts;
         }
-
-        $attemptErrors = [];
 
         foreach ($attempts as $key => $cfg) {
             $mail = new PHPMailer(true);
@@ -130,32 +146,31 @@ if (!function_exists('sendSmtpEmail')) {
                     $mail->SMTPAutoTLS = $cfg['autoTls'];
                     $mail->Timeout     = $cfg['timeout'];
                     $mail->SMTPDebug   = SMTP::DEBUG_CONNECTION;
-                    $mail->Debugoutput = function ($str) use (&$debugTranscript) {
+                    $mail->Debugoutput = static function ($str) use (&$debugTranscript): void {
                         $line = trim((string)$str);
                         if ($line !== '') {
                             $debugTranscript[] = $line;
                         }
                     };
 
-                    // Tolleranza certificati SSL condivisi vHosting / cPanel / localhost
+                    // Verifica TLS rigorosa sugli host remoti; tollera certificato locale solo su loopback
+                    $isLoopback = in_array($cfg['host'], ['localhost', '127.0.0.1'], true);
                     $mail->SMTPOptions = [
                         'ssl' => [
-                            'verify_peer'       => false,
-                            'verify_peer_name'  => false,
-                            'allow_self_signed' => true,
+                            'verify_peer'       => !$isLoopback,
+                            'verify_peer_name'  => !$isLoopback,
+                            'allow_self_signed' => $isLoopback,
                         ],
                     ];
                 } else {
                     $mail->isSendmail();
                 }
 
-                // Mittente, Envelope Sender, Destinatario e Reply-To
                 $mail->Sender = SMTP_FROM_EMAIL;
                 $mail->setFrom(SMTP_FROM_EMAIL, SMTP_FROM_NAME);
-                $mail->addAddress($toEmail, $toName ?: $toEmail);
+                $mail->addAddress($toEmail, $toName !== '' ? $toName : $toEmail);
                 $mail->addReplyTo($replyToEmail, $replyToName);
 
-                // Contenuto HTML UTF-8
                 $mail->isHTML(true);
                 $mail->CharSet  = PHPMailer::CHARSET_UTF8;
                 $mail->Encoding = PHPMailer::ENCODING_BASE64;
@@ -165,31 +180,26 @@ if (!function_exists('sendSmtpEmail')) {
 
                 if ($mail->send()) {
                     $preferredKey = $key;
-                    $transportUsed = "{$cfg['host']}:{$cfg['port']}";
+                    $transportUsed = 'smtp';
                     $errorOut = null;
                     return true;
                 }
             } catch (Exception $e) {
                 $msg = $mail->ErrorInfo ?: $e->getMessage();
                 $tail = !empty($debugTranscript) ? ' [' . implode(' | ', array_slice($debugTranscript, -3)) . ']' : '';
-                $errLine = "{$cfg['host']}:{$cfg['port']} => {$msg}{$tail}";
-                $attemptErrors[] = $errLine;
-                error_log("Errore invio PHPMailer ({$errLine})");
+                error_log("Errore invio PHPMailer ({$cfg['host']}:{$cfg['port']} => {$msg}{$tail})");
 
-                // Se il server SMTP rifiuta le credenziali (535), non mascherare l'errore con relay locali non autenticati
                 $fullDiag = $msg . ' ' . $tail;
                 if ($cfg['auth'] && (stripos($fullDiag, '535') !== false || stripos($fullDiag, 'Incorrect authentication') !== false || stripos($fullDiag, 'Could not authenticate') !== false)) {
-                    $errorOut = "Autenticazione SMTP fallita (535) su {$cfg['host']}:{$cfg['port']} per " . SMTP_USER . ". Verifica SMTP_PASS in backend/config.php o backend/db.php. Dettaglio: {$errLine}";
+                    $errorOut = 'Autenticazione SMTP non riuscita';
                     return false;
                 }
             } catch (\Throwable $t) {
-                $errLine = "{$cfg['host']}:{$cfg['port']} => " . $t->getMessage();
-                $attemptErrors[] = $errLine;
-                error_log("Errore critico PHPMailer ({$errLine})");
+                error_log("Errore critico PHPMailer ({$cfg['host']}:{$cfg['port']} => " . $t->getMessage() . ')');
             }
         }
 
-        $errorOut = implode(' || ', $attemptErrors);
+        $errorOut = 'Invio email SMTP non riuscito';
         return false;
     }
 }
@@ -202,9 +212,12 @@ if (!function_exists('sendDock71SmtpEmail')) {
 
 if (!function_exists('buildDock71EmailHtml')) {
     function buildDock71EmailHtml(string $badgeText, string $badgeColor, string $headline, string $customerName, string $bodyHtml, array $details = []): string {
+        $safeBadgeColor = preg_match('/^#[0-9a-fA-F]{3,8}$/', $badgeColor) ? $badgeColor : '#7B2039';
         $rowsHtml = '';
         foreach ($details as $label => $val) {
-            if ($val === '' || $val === null) continue;
+            if ($val === '' || $val === null) {
+                continue;
+            }
             $safeLabel = htmlspecialchars((string)$label, ENT_QUOTES, 'UTF-8');
             $safeVal   = htmlspecialchars((string)$val, ENT_QUOTES, 'UTF-8');
             $rowsHtml .= "
@@ -229,7 +242,7 @@ if (!function_exists('buildDock71EmailHtml')) {
 <body style='margin:0;padding:24px;background-color:#FAF7F2;font-family:Arial,Helvetica,sans-serif;color:#1D1C13;'>
     <div style='max-width:600px;margin:0 auto;background-color:#FFF9EB;border:3px solid #7B2039;border-radius:16px;overflow:hidden;box-shadow:0 8px 24px rgba(29,28,19,0.12);'>
         <div style='background-color:#7B2039;padding:22px 24px;text-align:center;border-bottom:4px solid #E0A93B;'>
-            <div style='display:inline-block;padding:5px 14px;background-color:{$badgeColor};color:#FFFFFF;border-radius:20px;font-size:11px;font-weight:bold;letter-spacing:1px;text-transform:uppercase;margin-bottom:8px;'>
+            <div style='display:inline-block;padding:5px 14px;background-color:{$safeBadgeColor};color:#FFFFFF;border-radius:20px;font-size:11px;font-weight:bold;letter-spacing:1px;text-transform:uppercase;margin-bottom:8px;'>
                 {$safeBadge}
             </div>
             <h1 style='margin:0;color:#FFF9EB;font-size:22px;text-transform:uppercase;letter-spacing:0.5px;'>DOCK 71 • BIRRERIA &amp; PUB INDUSTRIAL</h1>

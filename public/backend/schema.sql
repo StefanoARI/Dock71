@@ -8,19 +8,18 @@ SET NAMES utf8mb4;
 SET FOREIGN_KEY_CHECKS = 0;
 
 -- 1. TABELLA ADMIN USERS CON SUPPORTO 2FA TOTP (Google Authenticator / Authy)
+-- Nota sicurezza: NON inserire password o segreti reali in questo file SQL.
+-- Configura ADMIN_DEFAULT_USER, ADMIN_DEFAULT_PASS_HASH e ADMIN_TOTP_SECRET in config.php fuori da Git,
+-- oppure inserisci manualmente l'utente nella tabella `admin_users` con password_hash() e segreto TOTP univoco.
 CREATE TABLE IF NOT EXISTS `admin_users` (
   `id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   `username` VARCHAR(150) NOT NULL UNIQUE,
   `password_hash` VARCHAR(255) NOT NULL,
   `totp_secret` VARCHAR(64) DEFAULT NULL,
-  `is_2fa_enabled` TINYINT(1) NOT NULL DEFAULT 0,
+  `is_2fa_enabled` TINYINT(1) NOT NULL DEFAULT 1,
   `last_login` DATETIME DEFAULT NULL,
   `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
--- Utente predefinito indicato nel PDF: assistenza@arimediagroup.it / Psw: Sd)h3zCr9/A,uA<L3J,J
-INSERT IGNORE INTO `admin_users` (`username`, `password_hash`, `totp_secret`, `is_2fa_enabled`)
-VALUES ('assistenza@arimediagroup.it', '$2y$12$K1UomO7DkHQFjB/yK9JzIuQO0v4h2oT8K5q7mF4aKx8Ym9s5O1s6e', 'JBSWY3DPEHPK3PXP', 1);
 
 -- 2. TABELLA CONTATTI RICEVUTI (FORM CONTATTO)
 CREATE TABLE IF NOT EXISTS `contacts` (
@@ -31,7 +30,9 @@ CREATE TABLE IF NOT EXISTS `contacts` (
   `subject` VARCHAR(150) DEFAULT 'Richiesta Info Dock 71',
   `message` TEXT NOT NULL,
   `ip_address` VARCHAR(45) DEFAULT NULL,
-  `status` ENUM('new', 'read', 'replied', 'archived') NOT NULL DEFAULT 'new',
+  `status` VARCHAR(50) NOT NULL DEFAULT 'Nuovo',
+  `reply_message` TEXT DEFAULT NULL,
+  `replied_at` DATETIME DEFAULT NULL,
   `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   INDEX `idx_contacts_created` (`created_at`),
   INDEX `idx_contacts_status` (`status`)
@@ -49,7 +50,7 @@ CREATE TABLE IF NOT EXISTS `bookings` (
   `guests` INT UNSIGNED NOT NULL DEFAULT 2,
   `room_area` VARCHAR(80) DEFAULT 'sala-gru',
   `notes` TEXT DEFAULT NULL,
-  `status` ENUM('pending', 'confirmed', 'cancelled', 'completed') NOT NULL DEFAULT 'pending',
+  `status` VARCHAR(50) NOT NULL DEFAULT 'In Attesa',
   `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   INDEX `idx_bookings_date` (`booking_date`),
   INDEX `idx_bookings_status` (`status`)
@@ -67,7 +68,7 @@ CREATE TABLE IF NOT EXISTS `cookie_consent_logs` (
   INDEX `idx_consent_timestamp` (`timestamp`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 5. TABELLA MEDIA LIBRARY & OTTIMIZZAZIONE IMMAGINI (Opzione B + WebP + SEO)
+-- 5. TABELLA MEDIA LIBRARY & OTTIMIZZAZIONE IMMAGINI (WebP / AVIF + SEO)
 CREATE TABLE IF NOT EXISTS `media_library` (
   `id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   `filename` VARCHAR(255) NOT NULL,
@@ -91,7 +92,7 @@ CREATE TABLE IF NOT EXISTS `menu_items` (
   FOREIGN KEY (`parent_id`) REFERENCES `menu_items`(`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Voci di base del menu (con sottomenu per Menù & Birre e Il Locale)
+-- Voci di base del menu
 INSERT INTO `menu_items` (`id`, `title`, `url`, `parent_id`, `order_index`, `status`) VALUES
 (1, 'Home', '/', NULL, 1, 1),
 (2, 'Menù & Birre', '/menu', NULL, 2, 1),

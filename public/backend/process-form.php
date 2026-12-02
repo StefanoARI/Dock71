@@ -2,55 +2,47 @@
 /**
  * DOCK 71 CANTÙ - PROCESS FORM & CRM API HANDLER (PHPMailer SMTP & MySQL DATABASE)
  *
- * Gestisce:
- * 1. Invio Form Prenotazione Tavolo (Salvataggio MySQL + Email Riepilogo Cliente via PHPMailer SMTP + Notifica a info@dock71birreria.it)
- * 2. Invio Form Contatti (Salvataggio MySQL + Email Riepilogo Cliente via PHPMailer SMTP + Notifica a info@dock71birreria.it)
- * 3. Conferma / Rifiuto Prenotazione dal Gestionale (Aggiornamento MySQL + Email Automatica via PHPMailer SMTP)
- * 4. Risposta Diretta ai Messaggi dal Gestionale (Stato "Risposto" su MySQL + Email di Risposta via PHPMailer SMTP)
- * 5. Sincronizzazione / Eliminazione Record CRM con il Gestionale Frontend
+ * Sicurezza applicata:
+ * - Azioni CRM riservate (list_crm_data, update_booking_status, reply_contact, delete_records, test_smtp)
+ *   protette da autenticazione sessione admin + token CSRF.
+ * - Form pubblici (contact, booking) protetti da rate limiting, honeypot, sanitizzazione CRLF e limiti lunghezza.
+ * - Nessuna esposizione di credenziali o transcript SMTP nei payload pubblici.
  */
 
-use PHPMailer\PHPMailer\PHPMailer;
-use PHPMailer\PHPMailer\Exception as PHPMailerException;
-
-// Include PHPMailer e configurazione Database / SMTP
-require_once __DIR__ . '/PHPMailer/src/Exception.php';
-require_once __DIR__ . '/PHPMailer/src/PHPMailer.php';
-require_once __DIR__ . '/PHPMailer/src/SMTP.php';
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/smtp-mailer.php';
 
 @set_time_limit(60);
 
-/**
- * Funzione diretta PHPMailer SMTP usata da process-form.php
- */
+dock71StartSecureSession();
+
 function processFormSendSmtp(string $toEmail, string $toName, string $subject, string $htmlBody, string $replyTo = '', ?string &$errorOut = null, ?string &$transportOut = null): bool {
     return sendSmtpEmail($toEmail, $toName, $subject, $htmlBody, $replyTo, $errorOut, $transportOut);
 }
 
-// Supporta anche richieste JSON nel body (fetch API da React)
-$rawInput = file_get_contents('php://input');
+// Lettura sicura eventuale payload JSON (max 128 KB)
+$rawInput = file_get_contents('php://input', false, null, 0, 131072);
 $jsonBody = !empty($rawInput) ? json_decode($rawInput, true) : null;
-if (is_array($jsonBody)) {
-    foreach ($jsonBody as $k => $v) {
-        if (!isset($_POST[$k])) {
-            $_POST[$k] = $v;
-        }
-    }
-}
+$inputData = is_array($jsonBody) ? array_merge($_POST, $jsonBody) : $_POST;
 
-$action = $_POST['action'] ?? $_GET['action'] ?? 'booking';
-$isAjax = !empty($_POST['ajax']) || !empty($_GET['ajax']) || is_array($jsonBody) ||
-          (isset($_SERVER['HTTP_ACCEPT']) && strpos($_SERVER['HTTP_ACCEPT'], 'application/json') !== false);
+$action = (string)($inputData['action'] ?? $_GET['action'] ?? 'booking');
+$isAjax = !empty($inputData['ajax']) || !empty($_GET['ajax']) || is_array($jsonBody) ||
+          (isset($_SERVER['HTTP_ACCEPT']) && strpos((string)$_SERVER['HTTP_ACCEPT'], 'application/json') !== false);
 
 $pdo = getDbConnection();
-if ($pdo) {
-    try {
-        $pdo->exec("ALTER TABLE `bookings` MODIFY COLUMN `status` VARCHAR(50) NOT NULL DEFAULT 'In Attesa'");
-        $pdo->exec("ALTER TABLE `contacts` MODIFY COLUMN `status` VARCHAR(50) NOT NULL DEFAULT 'Nuovo'");
-    } catch (\Exception $e) {
-        // Ignora se già aggiornate
+
+// ============================================================================
+// PROTEZIONE ENDPOINT CRM RISERVATI (Richiede Sessione Admin + CSRF su POST)
+// ============================================================================
+$adminActions = ['list_crm_data', 'update_booking_status', 'reply_contact', 'delete_records', 'test_smtp'];
+if (in_array($action, $adminActions, true)) {
+    header('Content-Type: application/json; charset=UTF-8');
+    header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+    dock71RequireAdminAuth(true);
+
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        $providedCsrf = is_string($inputData['csrf_token'] ?? null) ? $inputData['csrf_token'] : null;
+        dock71RequireCsrf(true, $providedCsrf);
     }
 }
 
@@ -58,7 +50,6 @@ if ($pdo) {
 // 0. LETTURA DATI DAL DATABASE PER IL GESTIONALE REACT (action = list_crm_data)
 // ============================================================================
 if ($action === 'list_crm_data') {
-    header('Content-Type: application/json; charset=UTF-8');
     if (!$pdo) {
         echo json_encode(['success' => false, 'error' => 'Database non connesso']);
         exit;
@@ -74,13 +65,16 @@ if ($action === 'list_crm_data') {
             'consents' => $consents,
         ]);
     } catch (\Exception $e) {
-        echo json_encode(['success' => false, 'error' => $e->getMessage()]);
+        error_log('list_crm_data error: ' . $e->getMessage());
+        http_response_code(500);
+        echo json_encode(['success' => false, 'error' => 'Errore lettura dati CRM']);
     }
     exit;
 }
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     if ($isAjax) {
+        http_response_code(405);
         header('Content-Type: application/json; charset=UTF-8');
         echo json_encode(['success' => false, 'error' => 'Metodo non consentito']);
         exit;
@@ -90,7 +84,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 }
 
 // Protezione Honeypot anti-spam
-if (!empty($_POST['website_url_hp'])) {
+if (!empty($inputData['website_url_hp'])) {
     if ($isAjax) {
         header('Content-Type: application/json; charset=UTF-8');
         echo json_encode(['success' => true]);
@@ -100,25 +94,42 @@ if (!empty($_POST['website_url_hp'])) {
     exit;
 }
 
+$clientIp = dock71GetClientIp();
+
 // ============================================================================
-// 1. GESTIONE FORM CONTATTO (Salvataggio DB + Email Riepilogo Cliente + Email Admin)
+// 1. GESTIONE FORM CONTATTO (PUBBLICO - Rate Limited)
 // ============================================================================
 if ($action === 'contact') {
-    $name    = trim(strip_tags((string)($_POST['name'] ?? '')));
-    $email   = trim(filter_var((string)($_POST['email'] ?? ''), FILTER_SANITIZE_EMAIL));
-    $phone   = trim(strip_tags((string)($_POST['phone'] ?? '')));
-    $subject = trim(strip_tags((string)($_POST['subject'] ?? 'Richiesta Contatto Dock 71')));
-    $message = trim(strip_tags((string)($_POST['message'] ?? '')));
-    $ip      = $_SERVER['REMOTE_ADDR'] ?? '127.0.0.1';
-
-    if (empty($name) || (empty($email) && empty($phone)) || empty($message)) {
+    if (!dock71CheckRateLimit('public_contact_' . $clientIp, 10, 600)) {
         if ($isAjax) {
+            http_response_code(429);
+            header('Content-Type: application/json; charset=UTF-8');
+            echo json_encode(['success' => false, 'error' => 'Troppe richieste inviate. Riprova tra qualche minuto.']);
+            exit;
+        }
+        header('Location: /contatti?error=rate_limit');
+        exit;
+    }
+
+    $name    = dock71Truncate(dock71StripCrlf(strip_tags((string)($inputData['name'] ?? ''))), 120);
+    $email   = dock71Truncate(dock71StripCrlf((string)filter_var((string)($inputData['email'] ?? ''), FILTER_SANITIZE_EMAIL)), 160);
+    $phone   = dock71Truncate(dock71StripCrlf(strip_tags((string)($inputData['phone'] ?? ''))), 40);
+    $subject = dock71Truncate(dock71StripCrlf(strip_tags((string)($inputData['subject'] ?? 'Richiesta Contatto Dock 71'))), 160);
+    $message = dock71Truncate(trim(strip_tags((string)($inputData['message'] ?? ''))), 3000);
+
+    if ($name === '' || ($email === '' && $phone === '') || $message === '') {
+        if ($isAjax) {
+            http_response_code(400);
             header('Content-Type: application/json; charset=UTF-8');
             echo json_encode(['success' => false, 'error' => 'Campi obbligatori mancanti']);
             exit;
         }
         header('Location: /contatti?error=missing_fields');
         exit;
+    }
+
+    if (!dock71IsAllowedRecipientEmail($email)) {
+        $email = '';
     }
 
     $insertedId = 0;
@@ -134,23 +145,18 @@ if ($action === 'contact') {
                 ':phone'   => $phone,
                 ':subject' => $subject,
                 ':message' => $message,
-                ':ip'      => $ip,
+                ':ip'      => $clientIp,
             ]);
             $insertedId = (int)$pdo->lastInsertId();
         } catch (\Exception $e) {
-            error_log("DB Contact Insert Error: " . $e->getMessage());
+            error_log('DB Contact Insert Error: ' . $e->getMessage());
         }
-    }
-
-    if (in_array(strtolower($email), ['info@dock71.it', 'info@dock71birreria.it'], true) || preg_match('/@dock71\.it$/i', $email)) {
-        $email = '';
     }
 
     $clientSmtpError = null;
     $adminSmtpError  = null;
     $transportUsed   = null;
 
-    // A) Email di Notifica all'Azienda (info@dock71birreria.it) via PHPMailer SMTP (inviata per prima)
     $safeMsgAdmin = nl2br(htmlspecialchars($message, ENT_QUOTES, 'UTF-8'));
     $adminHtml = buildDock71EmailHtml(
         'NUOVO MESSAGGIO DAL SITO',
@@ -177,9 +183,8 @@ if ($action === 'contact') {
         $transportUsed
     );
 
-    // B) Email di Riepilogo al Cliente via PHPMailer SMTP
     $clientSent = false;
-    if (!empty($email) && filter_var($email, FILTER_VALIDATE_EMAIL)) {
+    if ($email !== '') {
         $safeMsg = nl2br(htmlspecialchars($message, ENT_QUOTES, 'UTF-8'));
         $clientHtml = buildDock71EmailHtml(
             'MESSAGGIO RICEVUTO',
@@ -197,7 +202,7 @@ if ($action === 'contact') {
         $clientSent = processFormSendSmtp(
             $email,
             $name,
-            "Dock 71 Cantù - Riepilogo del tuo messaggio",
+            'Dock 71 Cantù - Riepilogo del tuo messaggio',
             $clientHtml,
             COMPANY_NOTIFICATION_EMAIL,
             $clientSmtpError,
@@ -205,7 +210,9 @@ if ($action === 'contact') {
         );
     }
 
-    $smtpError = implode(' | ', array_filter([$adminSmtpError, $clientSmtpError])) ?: null;
+    if ($adminSmtpError || $clientSmtpError) {
+        error_log('Contact SMTP warning: ' . implode(' | ', array_filter([$adminSmtpError, $clientSmtpError])));
+    }
 
     if ($isAjax) {
         header('Content-Type: application/json; charset=UTF-8');
@@ -214,8 +221,6 @@ if ($action === 'contact') {
             'id'               => $insertedId,
             'client_mail_sent' => $clientSent,
             'admin_mail_sent'  => $adminSent,
-            'transport'        => $transportUsed,
-            'smtp_error'       => $smtpError,
         ]);
         exit;
     }
@@ -225,30 +230,44 @@ if ($action === 'contact') {
 }
 
 // ============================================================================
-// 2. GESTIONE FORM PRENOTAZIONE TAVOLO (Salvataggio DB + Email Riepilogo Cliente + Email Admin)
+// 2. GESTIONE FORM PRENOTAZIONE TAVOLO (PUBBLICO - Rate Limited)
 // ============================================================================
 if ($action === 'booking') {
-    $name        = trim(strip_tags((string)($_POST['name'] ?? '')));
-    $email       = trim(filter_var((string)($_POST['email'] ?? ''), FILTER_SANITIZE_EMAIL));
-    $phone       = trim(strip_tags((string)($_POST['phone'] ?? '')));
-    $date        = trim(strip_tags((string)($_POST['booking_date'] ?? $_POST['date'] ?? date('Y-m-d'))));
-    $timeSlot    = trim(strip_tags((string)($_POST['time_slot'] ?? $_POST['timeSlot'] ?? '20:30')));
-    $guests      = max(1, (int)($_POST['guests'] ?? 2));
-    $area        = trim(strip_tags((string)($_POST['area'] ?? $_POST['room'] ?? 'Tavolo Standard')));
-    $notes       = trim(strip_tags((string)($_POST['notes'] ?? '')));
-    $bookingCode = trim(strip_tags((string)($_POST['booking_code'] ?? $_POST['bookingCode'] ?? '')));
-    if (empty($bookingCode)) {
-        $bookingCode = 'DK71-' . rand(1000, 9999);
+    if (!dock71CheckRateLimit('public_booking_' . $clientIp, 10, 600)) {
+        if ($isAjax) {
+            http_response_code(429);
+            header('Content-Type: application/json; charset=UTF-8');
+            echo json_encode(['success' => false, 'error' => 'Troppe richieste inviate. Riprova tra qualche minuto.']);
+            exit;
+        }
+        header('Location: /prenota?error=rate_limit');
+        exit;
     }
 
-    if (empty($name) || empty($phone)) {
+    $name        = dock71Truncate(dock71StripCrlf(strip_tags((string)($inputData['name'] ?? ''))), 120);
+    $email       = dock71Truncate(dock71StripCrlf((string)filter_var((string)($inputData['email'] ?? ''), FILTER_SANITIZE_EMAIL)), 160);
+    $phone       = dock71Truncate(dock71StripCrlf(strip_tags((string)($inputData['phone'] ?? ''))), 40);
+    $date        = dock71Truncate(dock71StripCrlf(strip_tags((string)($inputData['booking_date'] ?? $inputData['date'] ?? date('Y-m-d')))), 20);
+    $timeSlot    = dock71Truncate(dock71StripCrlf(strip_tags((string)($inputData['time_slot'] ?? $inputData['timeSlot'] ?? '20:30'))), 20);
+    $guests      = max(1, min(60, (int)($inputData['guests'] ?? 2)));
+    $area        = dock71Truncate(dock71StripCrlf(strip_tags((string)($inputData['area'] ?? $inputData['room'] ?? 'Tavolo Standard'))), 80);
+    $notes       = dock71Truncate(trim(strip_tags((string)($inputData['notes'] ?? ''))), 1500);
+    $rawCode     = dock71StripCrlf(strip_tags((string)($inputData['booking_code'] ?? $inputData['bookingCode'] ?? '')));
+    $bookingCode = preg_match('/^[A-Z0-9\-]{4,24}$/', $rawCode) ? $rawCode : ('DK71-' . random_int(1000, 9999));
+
+    if ($name === '' || $phone === '') {
         if ($isAjax) {
+            http_response_code(400);
             header('Content-Type: application/json; charset=UTF-8');
             echo json_encode(['success' => false, 'error' => 'Nome e Telefono sono obbligatori']);
             exit;
         }
         header('Location: /prenota?error=missing_fields');
         exit;
+    }
+
+    if (!dock71IsAllowedRecipientEmail($email)) {
+        $email = '';
     }
 
     $insertedId = 0;
@@ -271,19 +290,14 @@ if ($action === 'booking') {
             ]);
             $insertedId = (int)$pdo->lastInsertId();
         } catch (\Exception $e) {
-            error_log("DB Booking Insert Error: " . $e->getMessage());
+            error_log('DB Booking Insert Error: ' . $e->getMessage());
         }
-    }
-
-    if (in_array(strtolower($email), ['info@dock71.it', 'info@dock71birreria.it'], true) || preg_match('/@dock71\.it$/i', $email)) {
-        $email = '';
     }
 
     $clientSmtpError = null;
     $adminSmtpError  = null;
     $transportUsed   = null;
 
-    // A) Email di Notifica Nuova Prenotazione al Ristoratore (info@dock71birreria.it) (inviata per prima)
     $adminBookingHtml = buildDock71EmailHtml(
         'NUOVA PRENOTAZIONE TAVOLO',
         '#7B2039',
@@ -310,9 +324,8 @@ if ($action === 'booking') {
         $transportUsed
     );
 
-    // B) Email di Riepilogo Richiesta Prenotazione al Cliente via PHPMailer SMTP
     $clientSent = false;
-    if (!empty($email) && filter_var($email, FILTER_VALIDATE_EMAIL)) {
+    if ($email !== '') {
         $clientBookingHtml = buildDock71EmailHtml(
             'RICHIESTA PRENOTAZIONE RICEVUTA',
             '#E0A93B',
@@ -339,7 +352,9 @@ if ($action === 'booking') {
         );
     }
 
-    $smtpError = implode(' | ', array_filter([$adminSmtpError, $clientSmtpError])) ?: null;
+    if ($adminSmtpError || $clientSmtpError) {
+        error_log('Booking SMTP warning: ' . implode(' | ', array_filter([$adminSmtpError, $clientSmtpError])));
+    }
 
     if ($isAjax) {
         header('Content-Type: application/json; charset=UTF-8');
@@ -349,8 +364,6 @@ if ($action === 'booking') {
             'booking_code'     => $bookingCode,
             'client_mail_sent' => $clientSent,
             'admin_mail_sent'  => $adminSent,
-            'transport'        => $transportUsed,
-            'smtp_error'       => $smtpError,
         ]);
         exit;
     }
@@ -360,21 +373,25 @@ if ($action === 'booking') {
 }
 
 // ============================================================================
-// 3. CONFERMA O RIFIUTO PRENOTAZIONE DAL GESTIONALE (action = update_booking_status)
+// 3. CONFERMA O RIFIUTO PRENOTAZIONE DAL GESTIONALE (RISERVATO ADMIN)
 // ============================================================================
 if ($action === 'update_booking_status') {
-    header('Content-Type: application/json; charset=UTF-8');
+    $bookingId       = (int)($inputData['booking_id'] ?? 0);
+    $bookingCode     = dock71Truncate(dock71StripCrlf(strip_tags((string)($inputData['booking_code'] ?? ''))), 30);
+    $newStatus       = trim(strip_tags((string)($inputData['new_status'] ?? 'Confermato')));
+    $rejectionReason = dock71Truncate(trim(strip_tags((string)($inputData['rejection_reason'] ?? ''))), 1000);
 
-    $bookingId       = (int)($_POST['booking_id'] ?? 0);
-    $bookingCode     = trim(strip_tags((string)($_POST['booking_code'] ?? '')));
-    $newStatus       = trim(strip_tags((string)($_POST['new_status'] ?? 'Confermato')));
-    $rejectionReason = trim(strip_tags((string)($_POST['rejection_reason'] ?? '')));
+    if (!in_array($newStatus, ['In Attesa', 'Confermato', 'Rifiutato', 'confirmed', 'cancelled'], true)) {
+        http_response_code(400);
+        echo json_encode(['success' => false, 'error' => 'Stato prenotazione non valido']);
+        exit;
+    }
 
-    $customerName    = trim(strip_tags((string)($_POST['name'] ?? '')));
-    $customerEmail   = trim(filter_var((string)($_POST['email'] ?? ''), FILTER_SANITIZE_EMAIL));
-    $bookingDate     = trim(strip_tags((string)($_POST['date'] ?? $_POST['booking_date'] ?? '')));
-    $timeSlot        = trim(strip_tags((string)($_POST['time_slot'] ?? '')));
-    $guests          = (int)($_POST['guests'] ?? 2);
+    $customerName  = '';
+    $customerEmail = '';
+    $bookingDate   = '';
+    $timeSlot      = '';
+    $guests        = 2;
 
     if ($pdo) {
         try {
@@ -384,39 +401,50 @@ if ($action === 'update_booking_status') {
                 $st->execute([':id' => $bookingId]);
                 $dbRow = $st->fetch();
             }
-            if (!$dbRow && !empty($bookingCode)) {
+            if (!$dbRow && $bookingCode !== '') {
                 $st = $pdo->prepare("SELECT * FROM `bookings` WHERE booking_code = :code LIMIT 1");
                 $st->execute([':code' => $bookingCode]);
                 $dbRow = $st->fetch();
             }
 
-            if ($dbRow) {
-                $customerName  = $customerName ?: $dbRow['name'];
-                $customerEmail = $customerEmail ?: $dbRow['email'];
-                $bookingDate   = $bookingDate ?: $dbRow['booking_date'];
-                $timeSlot      = $timeSlot ?: $dbRow['time_slot'];
-                $guests        = $guests ?: (int)$dbRow['guests'];
-                $bookingCode   = $bookingCode ?: $dbRow['booking_code'];
-
-                $reasonNote = ($newStatus === 'Rifiutato' && $rejectionReason !== '')
-                    ? "\n[Motivazione Rifiuto: {$rejectionReason}]"
-                    : '';
-
-                $upd = $pdo->prepare("UPDATE `bookings` SET status = :st, notes = CONCAT(IFNULL(notes,''), :rnote) WHERE id = :id");
-                $upd->execute([
-                    ':st'    => $newStatus,
-                    ':rnote' => $reasonNote,
-                    ':id'    => $dbRow['id'],
-                ]);
+            if (!$dbRow) {
+                http_response_code(404);
+                echo json_encode(['success' => false, 'error' => 'Prenotazione non trovata']);
+                exit;
             }
+
+            $customerName  = (string)$dbRow['name'];
+            $customerEmail = (string)($dbRow['email'] ?? '');
+            $bookingDate   = (string)$dbRow['booking_date'];
+            $timeSlot      = (string)$dbRow['time_slot'];
+            $guests        = (int)$dbRow['guests'];
+            $bookingCode   = (string)$dbRow['booking_code'];
+
+            $reasonNote = (($newStatus === 'Rifiutato' || $newStatus === 'cancelled') && $rejectionReason !== '')
+                ? "\n[Motivazione Rifiuto: {$rejectionReason}]"
+                : '';
+
+            $upd = $pdo->prepare("UPDATE `bookings` SET status = :st, notes = CONCAT(IFNULL(notes,''), :rnote) WHERE id = :id");
+            $upd->execute([
+                ':st'    => $newStatus,
+                ':rnote' => $reasonNote,
+                ':id'    => $dbRow['id'],
+            ]);
         } catch (\Exception $e) {
-            error_log("DB Update Booking Status Error: " . $e->getMessage());
+            error_log('DB Update Booking Status Error: ' . $e->getMessage());
+            http_response_code(500);
+            echo json_encode(['success' => false, 'error' => 'Errore aggiornamento prenotazione']);
+            exit;
         }
+    } else {
+        http_response_code(503);
+        echo json_encode(['success' => false, 'error' => 'Database non disponibile']);
+        exit;
     }
 
     $mailSent  = false;
     $smtpError = null;
-    if (!empty($customerEmail) && filter_var($customerEmail, FILTER_VALIDATE_EMAIL)) {
+    if (dock71IsAllowedRecipientEmail($customerEmail)) {
         if ($newStatus === 'Confermato' || $newStatus === 'confirmed') {
             $subject = "Prenotazione Confermata #{$bookingCode} - Dock 71 Cantù";
             $bodyHtml = "<p>Siamo felici di comunicarti che la tua richiesta di prenotazione tavolo presso <strong>Dock 71 Cantù</strong> è stata <strong>ACCETTATA E CONFERMATA</strong>!</p>
@@ -467,43 +495,52 @@ if ($action === 'update_booking_status') {
         'status'         => $newStatus,
         'booking_code'   => $bookingCode,
         'email_sent'     => $mailSent,
-        'customer_email' => $customerEmail,
         'smtp_error'     => $smtpError,
     ]);
     exit;
 }
 
 // ============================================================================
-// 4. RISPOSTA DIRETTA A UN MESSAGGIO DAL GESTIONALE (action = reply_contact)
+// 4. RISPOSTA DIRETTA A UN MESSAGGIO DAL GESTIONALE (RISERVATO ADMIN)
 // ============================================================================
 if ($action === 'reply_contact') {
-    header('Content-Type: application/json; charset=UTF-8');
+    $contactId    = (int)($inputData['contact_id'] ?? 0);
+    $replyMessage = dock71Truncate(trim(strip_tags((string)($inputData['reply_message'] ?? ''))), 3000);
 
-    $contactId     = (int)($_POST['contact_id'] ?? 0);
-    $customerName  = trim(strip_tags((string)($_POST['name'] ?? 'Cliente')));
-    $customerEmail = trim(filter_var((string)($_POST['email'] ?? ''), FILTER_SANITIZE_EMAIL));
-    $replyMessage  = trim(strip_tags((string)($_POST['reply_message'] ?? '')));
-    $origMessage   = trim(strip_tags((string)($_POST['original_message'] ?? '')));
+    if (!$pdo || $contactId <= 0 || $replyMessage === '') {
+        http_response_code(400);
+        echo json_encode(['success' => false, 'error' => 'Richiesta non valida']);
+        exit;
+    }
 
-    if ($pdo && $contactId > 0) {
-        try {
-            $st = $pdo->prepare("SELECT * FROM `contacts` WHERE id = :id LIMIT 1");
-            $st->execute([':id' => $contactId]);
-            $row = $st->fetch();
-            if ($row) {
-                $customerName  = $customerName ?: $row['name'];
-                $customerEmail = $customerEmail ?: $row['email'];
-                $origMessage   = $origMessage ?: $row['message'];
-            }
-            $pdo->prepare("UPDATE `contacts` SET status = 'Risposto' WHERE id = :id")->execute([':id' => $contactId]);
-        } catch (\Exception $e) {
-            error_log("DB Reply Contact Error: " . $e->getMessage());
+    $customerName  = 'Cliente';
+    $customerEmail = '';
+    $origMessage   = '';
+
+    try {
+        $st = $pdo->prepare("SELECT * FROM `contacts` WHERE id = :id LIMIT 1");
+        $st->execute([':id' => $contactId]);
+        $row = $st->fetch();
+        if (!$row) {
+            http_response_code(404);
+            echo json_encode(['success' => false, 'error' => 'Contatto non trovato']);
+            exit;
         }
+        $customerName  = (string)$row['name'];
+        $customerEmail = (string)($row['email'] ?? '');
+        $origMessage   = (string)($row['message'] ?? '');
+
+        $pdo->prepare("UPDATE `contacts` SET status = 'Risposto' WHERE id = :id")->execute([':id' => $contactId]);
+    } catch (\Exception $e) {
+        error_log('DB Reply Contact Error: ' . $e->getMessage());
+        http_response_code(500);
+        echo json_encode(['success' => false, 'error' => 'Errore aggiornamento contatto']);
+        exit;
     }
 
     $mailSent  = false;
     $smtpError = null;
-    if (!empty($customerEmail) && filter_var($customerEmail, FILTER_VALIDATE_EMAIL) && !empty($replyMessage)) {
+    if (dock71IsAllowedRecipientEmail($customerEmail)) {
         $safeReply = nl2br(htmlspecialchars($replyMessage, ENT_QUOTES, 'UTF-8'));
         $html = buildDock71EmailHtml(
             'RISPOSTA UFFICIALE DOCK 71',
@@ -511,12 +548,12 @@ if ($action === 'reply_contact') {
             'Risposta alla tua richiesta di informazioni',
             $customerName,
             "<div style='padding:16px;background:#FFFFFF;border:1px solid #E8E2D4;border-radius:10px;'>{$safeReply}</div>",
-            !empty($origMessage) ? ['Il tuo messaggio originale' => mb_strimwidth($origMessage, 0, 140, '...')] : []
+            $origMessage !== '' ? ['Il tuo messaggio originale' => mb_strimwidth($origMessage, 0, 140, '...')] : []
         );
         $mailSent = processFormSendSmtp(
             $customerEmail,
             $customerName,
-            "Risposta da Dock 71 Cantù",
+            'Risposta da Dock 71 Cantù',
             $html,
             COMPANY_NOTIFICATION_EMAIL,
             $smtpError
@@ -533,13 +570,12 @@ if ($action === 'reply_contact') {
 }
 
 // ============================================================================
-// 5. ELIMINAZIONE SINGOLA O IN MASSA DAL GESTIONALE (action = delete_records)
+// 5. ELIMINAZIONE SINGOLA O IN MASSA DAL GESTIONALE (RISERVATO ADMIN)
 // ============================================================================
 if ($action === 'delete_records') {
-    header('Content-Type: application/json; charset=UTF-8');
-    $targetTable = $_POST['target_table'] ?? '';
-    $ids         = $_POST['ids'] ?? [];
-    $codes       = $_POST['codes'] ?? [];
+    $targetTable = (string)($inputData['target_table'] ?? '');
+    $ids         = $inputData['ids'] ?? [];
+    $codes       = $inputData['codes'] ?? [];
 
     $allowedTables = [
         'bookings' => 'bookings',
@@ -552,7 +588,7 @@ if ($action === 'delete_records') {
         $dbTable = $allowedTables[$targetTable];
         try {
             if (!empty($ids) && is_array($ids)) {
-                $numIds = array_filter(array_map('intval', $ids), fn($n) => $n > 0);
+                $numIds = array_slice(array_filter(array_map('intval', $ids), static fn($n) => $n > 0), 0, 200);
                 if (!empty($numIds)) {
                     $ph = implode(',', array_fill(0, count($numIds), '?'));
                     $st = $pdo->prepare("DELETE FROM `{$dbTable}` WHERE id IN ({$ph})");
@@ -561,7 +597,7 @@ if ($action === 'delete_records') {
                 }
             }
             if ($targetTable === 'bookings' && !empty($codes) && is_array($codes)) {
-                $cleanCodes = array_filter(array_map('strval', $codes));
+                $cleanCodes = array_slice(array_filter(array_map('strval', $codes), static fn($c) => preg_match('/^[A-Z0-9\-]{4,30}$/', $c) === 1), 0, 200);
                 if (!empty($cleanCodes)) {
                     $ph = implode(',', array_fill(0, count($cleanCodes), '?'));
                     $st = $pdo->prepare("DELETE FROM `bookings` WHERE booking_code IN ({$ph})");
@@ -570,7 +606,7 @@ if ($action === 'delete_records') {
                 }
             }
         } catch (\Exception $e) {
-            error_log("DB Delete Error: " . $e->getMessage());
+            error_log('DB Delete Error: ' . $e->getMessage());
         }
     }
 
@@ -579,10 +615,9 @@ if ($action === 'delete_records') {
 }
 
 // ============================================================================
-// 6. TEST DIAGNOSTICO SMTP RISERVATO (invia solo a info@dock71birreria.it)
+// 6. TEST DIAGNOSTICO SMTP RISERVATO (RISERVATO ADMIN)
 // ============================================================================
 if ($action === 'test_smtp') {
-    header('Content-Type: application/json; charset=UTF-8');
     $smtpError     = null;
     $transportUsed = null;
     $html = buildDock71EmailHtml(
@@ -591,10 +626,7 @@ if ($action === 'test_smtp') {
         'Verifica invio email PHPMailer SMTP',
         'Staff Dock 71',
         '<p>Questa è un\'email automatica di verifica inviata dal Gestionale Dock 71 per confermare che il server SMTP è operativo.</p>',
-        [
-            'Data/Ora Test' => date('d/m/Y H:i:s'),
-            'Server Host'   => $_SERVER['HTTP_HOST'] ?? 'CLI',
-        ]
+        ['Data/Ora Test' => date('d/m/Y H:i:s')]
     );
     $sent = processFormSendSmtp(
         COMPANY_NOTIFICATION_EMAIL,
@@ -608,9 +640,11 @@ if ($action === 'test_smtp') {
     echo json_encode([
         'success'    => $sent,
         'email_sent' => $sent,
-        'transport'  => $transportUsed,
         'smtp_error' => $smtpError,
     ]);
     exit;
 }
 
+http_response_code(400);
+header('Content-Type: application/json; charset=UTF-8');
+echo json_encode(['success' => false, 'error' => 'Azione non valida']);

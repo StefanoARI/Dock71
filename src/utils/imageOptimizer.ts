@@ -29,6 +29,7 @@ export async function optimizeAndUploadImage(
     maxWidth?: number;
     maxHeight?: number;
     altText?: string;
+    csrfToken?: string;
   } = {}
 ): Promise<OptimizedImageResult> {
   const {
@@ -36,7 +37,8 @@ export async function optimizeAndUploadImage(
     quality = 0.85,
     maxWidth = 1920,
     maxHeight = 1440,
-    altText = ''
+    altText = '',
+    csrfToken = ''
   } = options;
 
   // 1. Elaborazione client-side per rendering immediato e compressione canvas
@@ -86,9 +88,19 @@ export async function optimizeAndUploadImage(
     formData.append('media_file', file);
     formData.append('target_format', targetFormat);
     formData.append('alt_text', altText);
+    if (csrfToken) {
+      formData.append('csrf_token', csrfToken);
+    }
+
+    const headers: Record<string, string> = {};
+    if (csrfToken) {
+      headers['X-CSRF-Token'] = csrfToken;
+    }
 
     const response = await fetch('/backend/upload-media.php', {
       method: 'POST',
+      credentials: 'same-origin',
+      headers,
       body: formData
     });
 

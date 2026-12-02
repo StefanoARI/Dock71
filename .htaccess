@@ -1,13 +1,18 @@
 # ==============================================================================
 # DOCK 71 CANTÙ - ROOT FALLBACK .HTACCESS PER LITESPEED / CPANEL
-# Se l'intero progetto viene caricato nella root di public_html senza estrarre
-# solo la cartella "produzione_cpanel", questo file reindirizza automaticamente
-# il server verso i file JavaScript compilati dentro /produzione_cpanel/ evitando
-# l'errore MIME type "application/octet-stream" su /src/main.tsx.
 # ==============================================================================
 
 AddDefaultCharset UTF-8
 Options -Indexes +FollowSymLinks
+
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    Header always set Permissions-Policy "geolocation=(), microphone=(), camera=()"
+    Header always set X-XSS-Protection "0"
+    Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains" env=HTTPS
+</IfModule>
 
 <IfModule mod_mime.c>
     AddType application/javascript .js .mjs
@@ -24,10 +29,13 @@ Options -Indexes +FollowSymLinks
     RewriteEngine On
     RewriteBase /
 
-    # Blocca accesso a file di configurazione o sorgenti TypeScript non compilati
-    RewriteRule ^(\.git|\.env|node_modules|package\.json|tsconfig\.json|\.cpanel\.yml) - [F,L]
+    # Blocca accesso a file di configurazione, SQL, sorgenti non compilati e librerie interne
+    RewriteRule ^(\.git|\.env|node_modules|src|config\.php|config\.example\.php|package\.json|bun\.lock|tsconfig\.json|vite\.config\.ts|server\.ts|\.cpanel\.yml) - [F,L]
+    RewriteRule ^(produzione_cpanel/|public/)?backend/(config|db|security|smtp-mailer)\.php$ - [F,L]
+    RewriteRule ^(produzione_cpanel/|public/)?backend/schema\.sql$ - [F,L]
+    RewriteRule ^(produzione_cpanel/|public/)?backend/PHPMailer/ - [F,L]
 
-    # Se viene richiesto /backend/..., servi da /produzione_cpanel/backend/ o /public/backend/
+    # Se viene richiesto /backend/..., servi da /produzione_cpanel/backend/
     RewriteCond %{REQUEST_URI} ^/backend/(.*)$
     RewriteCond %{DOCUMENT_ROOT}/produzione_cpanel/backend/%1 -f
     RewriteRule ^backend/(.*)$ /produzione_cpanel/backend/$1 [L,QSA]
@@ -37,13 +45,12 @@ Options -Indexes +FollowSymLinks
     RewriteCond %{DOCUMENT_ROOT}/produzione_cpanel/assets/%1 -f
     RewriteRule ^assets/(.*)$ /produzione_cpanel/assets/$1 [L]
 
-    # Se viene richiesto un file statico nella root (es. favicon, logo-dock71.png, site.webmanifest) presente in /produzione_cpanel/
+    # Se viene richiesto un file statico nella root presente in /produzione_cpanel/
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteCond %{DOCUMENT_ROOT}/produzione_cpanel%{REQUEST_URI} -f
     RewriteRule ^(.*)$ /produzione_cpanel/$1 [L]
 
-    # Se siamo nella root del repository e c'è la cartella produzione_cpanel,
-    # servi sempre l'index.html compilato (e MAI l'index.html di sviluppo che punta a /src/main.tsx)
+    # Servi sempre l'index.html compilato in produzione_cpanel/
     RewriteCond %{REQUEST_URI} !^/produzione_cpanel/
     RewriteCond %{DOCUMENT_ROOT}/produzione_cpanel/index.html -f
     RewriteRule ^$ /produzione_cpanel/index.html [L]
@@ -58,3 +65,13 @@ Options -Indexes +FollowSymLinks
     RewriteCond %{DOCUMENT_ROOT}/produzione_cpanel/index.html -f
     RewriteRule . /produzione_cpanel/index.html [L]
 </IfModule>
+
+<FilesMatch "(^\.(htaccess|htpasswd|ini|phps|fla|psd|log|sh|env)|(\.(sql|bak|old|orig|swp|dist|lock|ts|tsx)))$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order Allow,Deny
+        Deny from all
+    </IfModule>
+</FilesMatch>

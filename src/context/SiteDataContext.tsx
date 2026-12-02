@@ -124,6 +124,23 @@ export interface SentEmailLog {
  * Genera il template HTML dell'email con il layout ufficiale di Dock 71 Cantù
  * (Palette avorio #FFF9EB, bordeaux #7B2039, verde molo #336859, senape #E0A93B)
  */
+function escapeHtmlEmail(str: string): string {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function safeExternalUrl(url: string | undefined, fallback: string): string {
+  const raw = String(url || '').trim();
+  if (/^https?:\/\//i.test(raw)) {
+    return escapeHtmlEmail(raw);
+  }
+  return fallback;
+}
+
 export function buildDock71EmailTemplate(options: {
   badgeText: string;
   badgeColor: 'green' | 'burgundy' | 'mustard';
@@ -165,8 +182,8 @@ export function buildDock71EmailTemplate(options: {
             .map(
               (r, i) => `
             <tr style="border-bottom:${i === options.detailsRows!.length - 1 ? 'none' : '1px solid #F0EBE2'};">
-              <td style="padding:10px 14px; font-size:12px; font-weight:700; color:#7A7265; text-transform:uppercase; width:38%; background:#FAF7F2;">${r.label}</td>
-              <td style="padding:10px 14px; font-size:13px; font-weight:700; color:#1D1C13;">${r.value}</td>
+              <td style="padding:10px 14px; font-size:12px; font-weight:700; color:#7A7265; text-transform:uppercase; width:38%; background:#FAF7F2;">${escapeHtmlEmail(r.label)}</td>
+              <td style="padding:10px 14px; font-size:13px; font-weight:700; color:#1D1C13;">${escapeHtmlEmail(r.value)}</td>
             </tr>`
             )
             .join('')}
@@ -177,10 +194,10 @@ export function buildDock71EmailTemplate(options: {
     ? `<div style="margin:20px 0; padding:16px 18px; background:${boxBg}; border-left:5px solid ${boxBorder}; border-radius:10px;">
         ${
           options.highlightBoxTitle
-            ? `<div style="font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:0.06em; color:${boxBorder}; margin-bottom:6px;">${options.highlightBoxTitle}</div>`
+            ? `<div style="font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:0.06em; color:${boxBorder}; margin-bottom:6px;">${escapeHtmlEmail(options.highlightBoxTitle)}</div>`
             : ''
         }
-        <div style="font-size:14px; line-height:1.55; color:#1D1C13; white-space:pre-line;">${options.highlightBoxText}</div>
+        <div style="font-size:14px; line-height:1.55; color:#1D1C13; white-space:pre-line;">${escapeHtmlEmail(options.highlightBoxText)}</div>
       </div>`
     : '';
 
@@ -193,7 +210,7 @@ export function buildDock71EmailTemplate(options: {
     <!-- Brand Header -->
     <div style="background-color:#F3EDDF; padding:20px 24px; border-bottom:2px solid #E8E2D4; text-align:center;">
       <div style="display:inline-block; padding:4px 12px; background-color:${badgeBg}; color:${badgeFg}; border-radius:999px; font-size:11px; font-weight:800; letter-spacing:0.08em; text-transform:uppercase; margin-bottom:8px;">
-        ${options.badgeText}
+        ${escapeHtmlEmail(options.badgeText)}
       </div>
       <h1 style="margin:4px 0 0; font-size:24px; font-weight:900; color:#7B2039; text-transform:uppercase; letter-spacing:-0.02em;">
         DOCK 71 CANTÙ
@@ -206,13 +223,13 @@ export function buildDock71EmailTemplate(options: {
     <!-- Body -->
     <div style="padding:26px 24px;">
       <h2 style="margin:0 0 14px; font-size:20px; font-weight:800; color:#1D1C13; text-transform:uppercase;">
-        ${options.headline}
+        ${escapeHtmlEmail(options.headline)}
       </h2>
       <p style="margin:0 0 12px; font-size:14px; line-height:1.6; color:#554245;">
-        Ciao <strong style="color:#1D1C13;">${options.greetingName}</strong>,
+        Ciao <strong style="color:#1D1C13;">${escapeHtmlEmail(options.greetingName)}</strong>,
       </p>
       <p style="margin:0 0 16px; font-size:14px; line-height:1.6; color:#554245;">
-        ${options.introText}
+        ${escapeHtmlEmail(options.introText)}
       </p>
 
       ${highlightHtml}
@@ -221,8 +238,8 @@ export function buildDock71EmailTemplate(options: {
       ${
         options.ctaText
           ? `<div style="text-align:center; margin:24px 0 10px;">
-              <a href="${options.ctaUrl || 'https://wa.me/390314487120'}" target="_blank" rel="noreferrer" style="display:inline-block; padding:13px 26px; background-color:#7B2039; color:#FFFFFF; text-decoration:none; font-size:12px; font-weight:800; text-transform:uppercase; letter-spacing:0.06em; border-radius:12px; border:2px solid #E0A93B;">
-                ${options.ctaText}
+              <a href="${safeExternalUrl(options.ctaUrl, 'https://wa.me/390314487120')}" target="_blank" rel="noreferrer" style="display:inline-block; padding:13px 26px; background-color:#7B2039; color:#FFFFFF; text-decoration:none; font-size:12px; font-weight:800; text-transform:uppercase; letter-spacing:0.06em; border-radius:12px; border:2px solid #E0A93B;">
+                ${escapeHtmlEmail(options.ctaText)}
               </a>
             </div>`
           : ''
@@ -299,6 +316,11 @@ interface SiteDataContextType {
   deleteConsentLogsBulk: (ids: string[]) => void;
 
   sentEmails: SentEmailLog[];
+
+  // Sicurezza & Sync CRM autenticato
+  csrfToken: string;
+  setCsrfToken: (token: string) => void;
+  refreshCrmData: () => Promise<void>;
 
   // Ripristino dati default
   resetToDefaults: () => void;
@@ -780,6 +802,8 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     localStorage.setItem(STORAGE_KEYS.EMAILS, JSON.stringify(sentEmails));
   }, [sentEmails]);
 
+  const [csrfToken, setCsrfToken] = useState<string>('');
+
   // Helper per chiamare il backend PHP / MySQL / SMTP su vHosting (o relay Express /api/crm in AI Studio)
   const callBackendCrmApi = async (payload: Record<string, unknown>) => {
     const endpoints = [
@@ -789,21 +813,27 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     ];
     for (const url of endpoints) {
       try {
+        const headers: Record<string, string> = {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        };
+        if (csrfToken) {
+          headers['X-CSRF-Token'] = csrfToken;
+        }
         const res = await fetch(url, {
           method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Accept: 'application/json',
-          },
-          body: JSON.stringify({ ...payload, ajax: '1' }),
+          credentials: 'same-origin',
+          headers,
+          body: JSON.stringify({
+            ...payload,
+            ...(csrfToken ? { csrf_token: csrfToken } : {}),
+            ajax: '1',
+          }),
         });
         const ct = res.headers.get('content-type') || '';
         if (res.ok && ct.includes('application/json')) {
           const data = await res.json().catch(() => null);
           if (data) {
-            if (data.smtp_error) {
-              console.warn('[Dock71 SMTP]', data.smtp_error);
-            }
             return data;
           }
         }
@@ -814,92 +844,92 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     return null;
   };
 
-  // Sincronizzazione automatica dal database MySQL all'avvio (per mostrare nel Gestionale le prenotazioni salvate nel DB)
-  useEffect(() => {
-    const syncFromMySql = async () => {
-      const endpoints = [
-        '/produzione_cpanel/backend/process-form.php?action=list_crm_data&ajax=1',
-        '/backend/process-form.php?action=list_crm_data&ajax=1',
-        '/api/crm?action=list_crm_data',
-      ];
-      for (const url of endpoints) {
-        try {
-          const res = await fetch(url, { headers: { Accept: 'application/json' } });
-          const ct = res.headers.get('content-type') || '';
-          if (!res.ok || !ct.includes('application/json')) continue;
-          const data = await res.json().catch(() => null);
-          if (data && data.success) {
-            if (Array.isArray(data.bookings) && data.bookings.length > 0) {
-              const dbBookings: BookingRecord[] = data.bookings.map((row: Record<string, unknown>) => {
-                const rawSt = String(row.status || 'In Attesa');
-                const normStatus: BookingStatus =
-                  rawSt === 'confirmed' || rawSt === 'Confermato'
-                    ? 'Confermato'
-                    : rawSt === 'cancelled' || rawSt === 'Rifiutato'
-                    ? 'Rifiutato'
-                    : 'In Attesa';
-                return {
-                  id: `db-bk-${row.id}`,
-                  bookingCode: String(row.booking_code || `DK71-${row.id}`),
-                  date: String(row.booking_date || ''),
-                  timeSlot: String(row.time_slot || '20:30'),
-                  name: String(row.name || 'Cliente'),
-                  email: String(row.email || ''),
-                  phone: String(row.phone || ''),
-                  guests: Number(row.guests) || 2,
-                  area: String(row.room_area || 'Tavolo Standard'),
-                  notes: String(row.notes || ''),
-                  status: normStatus,
-                  createdAt: String(row.created_at || formatNowTimestamp()),
-                  source: 'Pagina Prenota',
-                  gdprAccepted: true,
-                };
-              });
-              setBookings((prev) => {
-                const dbCodes = new Set(dbBookings.map((b) => b.bookingCode));
-                const localOnly = prev.filter((b) => !dbCodes.has(b.bookingCode) && !b.id.startsWith('db-bk-'));
-                return [...dbBookings, ...localOnly];
-              });
-            }
-
-            if (Array.isArray(data.contacts) && data.contacts.length > 0) {
-              const dbContacts: ContactRecord[] = data.contacts.map((row: Record<string, unknown>) => {
-                const rawSt = String(row.status || 'Nuovo');
-                const normStatus: ContactStatus =
-                  rawSt === 'replied' || rawSt === 'Risposto'
-                    ? 'Risposto'
-                    : rawSt === 'read' || rawSt === 'Letto'
-                    ? 'Letto'
-                    : 'Nuovo';
-                return {
-                  id: `db-ct-${row.id}`,
-                  name: String(row.name || 'Cliente'),
-                  email: String(row.email || ''),
-                  phone: String(row.phone || ''),
-                  subject: String(row.subject || 'Richiesta Contatto'),
-                  message: String(row.message || ''),
-                  createdAt: String(row.created_at || formatNowTimestamp()),
-                  ip: String(row.ip_address || '127.0.0.1'),
-                  status: normStatus,
-                  source: 'Pagina Contatti',
-                  gdprAccepted: true,
-                };
-              });
-              setContacts((prev) => {
-                const dbIds = new Set(dbContacts.map((c) => c.id));
-                const localOnly = prev.filter((c) => !dbIds.has(c.id) && !c.id.startsWith('db-ct-'));
-                return [...dbContacts, ...localOnly];
-              });
-            }
-            break;
+  // Sincronizzazione dal database MySQL eseguita SOLO dopo autenticazione Admin verificata
+  const refreshCrmData = async () => {
+    const endpoints = [
+      '/produzione_cpanel/backend/process-form.php?action=list_crm_data&ajax=1',
+      '/backend/process-form.php?action=list_crm_data&ajax=1',
+      '/api/crm?action=list_crm_data',
+    ];
+    for (const url of endpoints) {
+      try {
+        const res = await fetch(url, {
+          credentials: 'same-origin',
+          headers: { Accept: 'application/json' },
+        });
+        const ct = res.headers.get('content-type') || '';
+        if (!res.ok || !ct.includes('application/json')) continue;
+        const data = await res.json().catch(() => null);
+        if (data && data.success) {
+          if (Array.isArray(data.bookings) && data.bookings.length > 0) {
+            const dbBookings: BookingRecord[] = data.bookings.map((row: Record<string, unknown>) => {
+              const rawSt = String(row.status || 'In Attesa');
+              const normStatus: BookingStatus =
+                rawSt === 'confirmed' || rawSt === 'Confermato'
+                  ? 'Confermato'
+                  : rawSt === 'cancelled' || rawSt === 'Rifiutato'
+                  ? 'Rifiutato'
+                  : 'In Attesa';
+              return {
+                id: `db-bk-${row.id}`,
+                bookingCode: String(row.booking_code || `DK71-${row.id}`),
+                date: String(row.booking_date || ''),
+                timeSlot: String(row.time_slot || '20:30'),
+                name: String(row.name || 'Cliente'),
+                email: String(row.email || ''),
+                phone: String(row.phone || ''),
+                guests: Number(row.guests) || 2,
+                area: String(row.room_area || 'Tavolo Standard'),
+                notes: String(row.notes || ''),
+                status: normStatus,
+                createdAt: String(row.created_at || formatNowTimestamp()),
+                source: 'Pagina Prenota',
+                gdprAccepted: true,
+              };
+            });
+            setBookings((prev) => {
+              const dbCodes = new Set(dbBookings.map((b) => b.bookingCode));
+              const localOnly = prev.filter((b) => !dbCodes.has(b.bookingCode) && !b.id.startsWith('db-bk-'));
+              return [...dbBookings, ...localOnly];
+            });
           }
-        } catch {
-          // Ambiente di anteprima senza PHP
+
+          if (Array.isArray(data.contacts) && data.contacts.length > 0) {
+            const dbContacts: ContactRecord[] = data.contacts.map((row: Record<string, unknown>) => {
+              const rawSt = String(row.status || 'Nuovo');
+              const normStatus: ContactStatus =
+                rawSt === 'replied' || rawSt === 'Risposto'
+                  ? 'Risposto'
+                  : rawSt === 'read' || rawSt === 'Letto'
+                  ? 'Letto'
+                  : 'Nuovo';
+              return {
+                id: `db-ct-${row.id}`,
+                name: String(row.name || 'Cliente'),
+                email: String(row.email || ''),
+                phone: String(row.phone || ''),
+                subject: String(row.subject || 'Richiesta Contatto'),
+                message: String(row.message || ''),
+                createdAt: String(row.created_at || formatNowTimestamp()),
+                ip: String(row.ip_address || '127.0.0.1'),
+                status: normStatus,
+                source: 'Pagina Contatti',
+                gdprAccepted: true,
+              };
+            });
+            setContacts((prev) => {
+              const dbIds = new Set(dbContacts.map((c) => c.id));
+              const localOnly = prev.filter((c) => !dbIds.has(c.id) && !c.id.startsWith('db-ct-'));
+              return [...dbContacts, ...localOnly];
+            });
+          }
+          break;
         }
+      } catch {
+        // Endpoint successivo
       }
-    };
-    syncFromMySql();
-  }, []);
+    }
+  };
 
   // Gestione Menù
   const addMenuItem = (item: Omit<DynamicMenuItem, 'id'>) => {
@@ -1442,6 +1472,9 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         deleteConsentLog,
         deleteConsentLogsBulk,
         sentEmails,
+        csrfToken,
+        setCsrfToken,
+        refreshCrmData,
         resetToDefaults
       }}
     >
