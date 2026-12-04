@@ -210,18 +210,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['crm_action'])) {
             if ($newStatus === 'Confermato') {
                 $subject = "Prenotazione Confermata #{$booking['booking_code']} - Dock 71 Cantù";
                 $body = "<p>Siamo felici di confermare che la tua richiesta di prenotazione tavolo presso <strong>Dock 71 Cantù</strong> è stata <strong>ACCETTATA E CONFERMATA</strong>!</p>";
+                $confirmDetails = [
+                    'Codice Prenotazione' => $booking['booking_code'],
+                ];
+                if (!empty($booking['meal_period'])) {
+                    $confirmDetails['Servizio / Fascia'] = (string)$booking['meal_period'];
+                }
+                $confirmDetails['Data e Ora']  = $booking['booking_date'] . ' • ' . $booking['time_slot'];
+                $confirmDetails['Coperti']     = $booking['guests'] . ' Ospiti';
+                $confirmDetails['Zona / Sala'] = $booking['room_area'] ?? 'Sala Principale';
+
                 $html = buildDock71EmailHtml(
                     'PRENOTAZIONE CONFERMATA',
                     '#336859',
                     'Il tuo tavolo al Dock 71 ti aspetta!',
                     (string)$booking['name'],
                     $body,
-                    [
-                        'Codice Prenotazione' => $booking['booking_code'],
-                        'Data e Ora'          => $booking['booking_date'] . ' • ' . $booking['time_slot'],
-                        'Coperti'             => $booking['guests'] . ' Ospiti',
-                        'Zona / Sala'         => $booking['room_area'] ?? 'Sala Principale',
-                    ]
+                    $confirmDetails
                 );
                 $mailErr = null;
                 $mailOk = sendDock71Mail($recipient, $subject, $html, (string)($booking['name'] ?? 'Cliente'), $mailErr);
@@ -236,17 +241,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['crm_action'])) {
                 $body = "<p>Ti ringraziamo per aver scelto <strong>Dock 71 Cantù</strong>. Purtroppo non ci è possibile confermare la tua richiesta di prenotazione per il seguente motivo:</p>
                          <div style='padding:12px 16px;background:#FEE2E2;border-left:4px solid #7B2039;border-radius:6px;margin:12px 0;color:#7B2039;font-weight:bold;'>{$safeReason}</div>
                          <p>Ti invitiamo a contattarci o scegliere un'altra fascia oraria.</p>";
+                $rejectDetails = [
+                    'Codice Richiesta' => $booking['booking_code'],
+                ];
+                if (!empty($booking['meal_period'])) {
+                    $rejectDetails['Servizio / Fascia'] = (string)$booking['meal_period'];
+                }
+                $rejectDetails['Data Richiesta'] = $booking['booking_date'] . ' • ' . $booking['time_slot'];
+                $rejectDetails['Coperti']        = $booking['guests'] . ' Ospiti';
+
                 $html = buildDock71EmailHtml(
                     'RICHIESTA NON DISPONIBILE',
                     '#7B2039',
                     'Comunicazione sulla tua richiesta tavolo',
                     (string)$booking['name'],
                     $body,
-                    [
-                        'Codice Richiesta' => $booking['booking_code'],
-                        'Data Richiesta'   => $booking['booking_date'] . ' • ' . $booking['time_slot'],
-                        'Coperti'          => $booking['guests'] . ' Ospiti',
-                    ]
+                    $rejectDetails
                 );
                 $mailErr = null;
                 $mailOk = sendDock71Mail($recipient, $subject, $html, (string)($booking['name'] ?? 'Cliente'), $mailErr);
@@ -506,7 +516,7 @@ $csrfAttr = htmlspecialchars(dock71GetCsrfToken(), ENT_QUOTES, 'UTF-8');
                             <tr class="hover:bg-[#FFF9EB]">
                                 <td class="p-3"><input type="checkbox" name="selected_ids[]" value="<?= (int)$b['id'] ?>" class="chk-booking"></td>
                                 <td class="p-3 font-mono font-bold text-[#7B2039]"><?= htmlspecialchars((string)$b['booking_code'], ENT_QUOTES, 'UTF-8') ?></td>
-                                <td class="p-3"><?= htmlspecialchars((string)$b['booking_date'], ENT_QUOTES, 'UTF-8') ?> (<?= htmlspecialchars((string)$b['time_slot'], ENT_QUOTES, 'UTF-8') ?>)</td>
+                                <td class="p-3"><?= htmlspecialchars((string)$b['booking_date'], ENT_QUOTES, 'UTF-8') ?> (<?= htmlspecialchars((string)$b['time_slot'], ENT_QUOTES, 'UTF-8') ?>)<?php if (!empty($b['meal_period'])): ?><br><span class="text-[11px] font-bold text-[#78350F] uppercase"><?= htmlspecialchars((string)$b['meal_period'], ENT_QUOTES, 'UTF-8') ?></span><?php endif; ?></td>
                                 <td class="p-3 font-semibold"><?= htmlspecialchars((string)$b['name'], ENT_QUOTES, 'UTF-8') ?></td>
                                 <td class="p-3"><?= htmlspecialchars((string)$b['phone'], ENT_QUOTES, 'UTF-8') ?><br><span class="text-[#7A7265]"><?= htmlspecialchars((string)($b['email'] ?? ''), ENT_QUOTES, 'UTF-8') ?></span></td>
                                 <td class="p-3 font-bold"><?= (int)$b['guests'] ?> pax</td>

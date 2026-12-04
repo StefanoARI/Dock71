@@ -526,8 +526,10 @@ async function handleCrmPost(req: express.Request, res: express.Response) {
     const email = cleanEmail.slice(0, 160);
     const phone = stripCrlf(body.phone || '').slice(0, 40);
     const date = stripCrlf(body.booking_date || body.date || '').slice(0, 20);
+    const mealPeriod = stripCrlf(body.meal_period || body.mealPeriod || '').slice(0, 40);
     const timeSlot = stripCrlf(body.time_slot || '20:30').slice(0, 20);
     const guests = Math.max(1, Math.min(60, Number(body.guests || 2)));
+    const area = stripCrlf(body.area || body.room_area || 'Tavolo Standard').slice(0, 80);
     const notes = String(body.notes || '').trim().slice(0, 1500);
     const bookingCode = stripCrlf(body.booking_code || `DK71-${crypto.randomInt(1000, 9999)}`).slice(0, 24);
 
@@ -535,12 +537,13 @@ async function handleCrmPost(req: express.Request, res: express.Response) {
       id: Date.now(),
       booking_code: bookingCode,
       booking_date: date,
+      meal_period: mealPeriod || undefined,
       time_slot: timeSlot,
       name,
       email,
       phone,
       guests,
-      room_area: stripCrlf(body.room_area || 'Tavolo Standard').slice(0, 80),
+      room_area: area,
       notes,
       status: 'In Attesa',
       created_at: new Date().toISOString(),
@@ -560,6 +563,7 @@ async function handleCrmPost(req: express.Request, res: express.Response) {
              <p>La tua prenotazione è attualmente <strong>IN ATTESA DI CONFERMA</strong> da parte del nostro staff: riceverai a breve una seconda email di conferma definitiva.</p>`,
             {
               'Codice Prenotazione': `#${bookingCode}`,
+              ...(mealPeriod ? { 'Servizio / Fascia': mealPeriod } : {}),
               'Data e Orario': `${date} • Ore ${timeSlot}`,
               'Numero Ospiti': `${guests} ${guests === 1 ? 'Persona' : 'Persone'}`,
               'Recapito Telefonico': phone,
@@ -569,10 +573,11 @@ async function handleCrmPost(req: express.Request, res: express.Response) {
         )
       : { sent: false };
 
+    const adminSubjectSuffix = mealPeriod ? ` • ${mealPeriod}` : '';
     const adminRes = await sendDirectNodemailer(
       COMPANY_NOTIFICATION_EMAIL,
       'Dock 71 Prenotazioni',
-      `Nuova Prenotazione [#${bookingCode}] - ${name} (${guests} pax - ${date} ${timeSlot})`,
+      `Nuova Prenotazione [#${bookingCode}] - ${name} (${guests} pax - ${date} ${timeSlot}${adminSubjectSuffix})`,
       buildDock71EmailHtml(
         'NUOVA PRENOTAZIONE TAVOLO',
         '#7B2039',
@@ -584,8 +589,10 @@ async function handleCrmPost(req: express.Request, res: express.Response) {
           Cliente: name,
           'Telefono / WhatsApp': phone,
           'Email Cliente': email || 'Non indicata',
+          'Servizio / Fascia': mealPeriod || 'Non specificata',
           'Data e Orario': `${date} • Ore ${timeSlot}`,
           Coperti: `${guests} pax`,
+          'Zona / Sala': area,
           'Note Cliente': notes || '-',
         }
       ),
@@ -675,6 +682,7 @@ async function handleCrmPost(req: express.Request, res: express.Response) {
     const customerName = stripCrlf(body.name || 'Cliente').slice(0, 120);
     const customerEmail = sanitizeRecipientEmail(body.email);
     const bookingDate = stripCrlf(body.date || body.booking_date || '').slice(0, 20);
+    const mealPeriod = stripCrlf(body.meal_period || body.mealPeriod || '').slice(0, 40);
     const timeSlot = stripCrlf(body.time_slot || '').slice(0, 20);
     const guests = Math.max(1, Math.min(60, Number(body.guests || 2)));
     const rejectionReason = String(body.rejection_reason || '').trim().slice(0, 1000);
@@ -696,6 +704,7 @@ async function handleCrmPost(req: express.Request, res: express.Response) {
             {
               'Stato Prenotazione': 'CONFERMATA',
               'Codice Prenotazione': `#${bookingCode}`,
+              ...(mealPeriod ? { 'Servizio / Fascia': mealPeriod } : {}),
               'Data e Orario': `${bookingDate} • Ore ${timeSlot}`,
               'Numero Ospiti': `${guests} ${guests === 1 ? 'Persona' : 'Persone'}`,
               Indirizzo: 'Via Milano 71, 22063 Cantù (CO)',
@@ -720,6 +729,7 @@ async function handleCrmPost(req: express.Request, res: express.Response) {
              <p>Saremo felici di accoglierti in un'altra fascia oraria o in un'altra serata: puoi contattarci direttamente al <strong>+39 031 712063</strong>.</p>`,
             {
               'Codice Richiesta': `#${bookingCode}`,
+              ...(mealPeriod ? { 'Servizio / Fascia': mealPeriod } : {}),
               'Data Richiesta': `${bookingDate} • Ore ${timeSlot}`,
               Coperti: `${guests} ${guests === 1 ? 'Persona' : 'Persone'}`,
             }

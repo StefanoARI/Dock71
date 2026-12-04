@@ -1,10 +1,14 @@
 import React, { useState } from 'react';
 import { useSiteData } from '../context/SiteDataContext';
 import {
+  BOOKING_MOMENT_OPTIONS,
+  BookingMoment,
+  getBookingMomentLabel,
   getBookingTimeSlotsForDate,
   getDefaultOpenDate,
   getValidTimeSlotForDate,
   isDateClosed,
+  isMomentAvailableOnDate,
 } from '../utils/openingHours';
 
 interface BookingPageProps {
@@ -16,7 +20,8 @@ export const BookingPage: React.FC<BookingPageProps> = ({ onSuccessToast }) => {
   const [bookingType, setBookingType] = useState<'standard' | 'event'>('standard');
   const [guests, setGuests] = useState<number | string>(4);
   const [date, setDate] = useState(() => getDefaultOpenDate());
-  const [slot, setSlot] = useState<string>(() => getValidTimeSlotForDate(getDefaultOpenDate()));
+  const [mealPeriod, setMealPeriod] = useState<BookingMoment | ''>('');
+  const [slot, setSlot] = useState<string>('');
   const [area, setArea] = useState<string>('sala-gru');
   const [occasion, setOccasion] = useState<string>('Festa di Compleanno');
   const [extraService, setExtraService] = useState<string>('Menu Pizza & Birra concordato');
@@ -35,22 +40,41 @@ export const BookingPage: React.FC<BookingPageProps> = ({ onSuccessToast }) => {
     nessuna: 'Qualsiasi Tavolo'
   };
 
-  const availableSlots = getBookingTimeSlotsForDate(date);
+  const availableSlots = mealPeriod ? getBookingTimeSlotsForDate(date, mealPeriod) : [];
   const closedOnSelectedDate = isDateClosed(date);
 
   const handleDateChange = (newDate: string) => {
     setDate(newDate);
-    setSlot((prev) => getValidTimeSlotForDate(newDate, prev));
+    if (isDateClosed(newDate)) {
+      setMealPeriod('');
+      setSlot('');
+      return;
+    }
+    if (mealPeriod && !isMomentAvailableOnDate(newDate, mealPeriod)) {
+      setMealPeriod('');
+      setSlot('');
+      return;
+    }
+    if (mealPeriod) {
+      setSlot((prev) => getValidTimeSlotForDate(newDate, prev, mealPeriod));
+    }
+  };
+
+  const handleMealPeriodChange = (newMoment: BookingMoment) => {
+    if (!isMomentAvailableOnDate(date, newMoment)) return;
+    setMealPeriod(newMoment);
+    setSlot((prev) => getValidTimeSlotForDate(date, prev, newMoment));
   };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!gdprAccepted || closedOnSelectedDate || !slot) return;
+    if (!gdprAccepted || closedOnSelectedDate || !mealPeriod || !slot) return;
     const code = 'DOCK-' + Math.floor(1000 + Math.random() * 9000);
     setConfirmationCode(code);
     addBooking({
       bookingCode: code,
       date,
+      mealPeriod: getBookingMomentLabel(mealPeriod),
       timeSlot: slot,
       name,
       email: email.trim(),
@@ -68,6 +92,7 @@ export const BookingPage: React.FC<BookingPageProps> = ({ onSuccessToast }) => {
   };
 
   const handleLaunchWhatsApp = () => {
+    const mealLabel = getBookingMomentLabel(mealPeriod);
     const text = encodeURIComponent(
       `Ciao Dock 71! Ho effettuato una richiesta di prenotazione:\n` +
       `• Codice: ${confirmationCode || 'Nuova'}\n` +
@@ -75,6 +100,7 @@ export const BookingPage: React.FC<BookingPageProps> = ({ onSuccessToast }) => {
       `• Nome: ${name}\n` +
       `• Telefono: ${phone}\n` +
       `• Data: ${date}\n` +
+      (mealLabel ? `• Fascia: ${mealLabel}\n` : '') +
       `• Orario: ${slot}\n` +
       `• Persone: ${guests}\n` +
       `• Area: ${area}\n` +
@@ -89,6 +115,8 @@ export const BookingPage: React.FC<BookingPageProps> = ({ onSuccessToast }) => {
     setName('');
     setPhone('');
     setNotes('');
+    setMealPeriod('');
+    setSlot('');
   };
 
   return (
@@ -190,8 +218,8 @@ export const BookingPage: React.FC<BookingPageProps> = ({ onSuccessToast }) => {
                   </p>
                 </div>
 
-                {/* Date and Time Slot */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {/* Date, Meal Period and Time Slot */}
+                <div className="flex flex-col gap-6">
                   <div className="flex flex-col gap-2">
                     <label
                       className="font-epilogue text-xs uppercase tracking-wider text-[#1C1917] font-bold flex items-center gap-1.5"
@@ -210,24 +238,68 @@ export const BookingPage: React.FC<BookingPageProps> = ({ onSuccessToast }) => {
                     />
                   </div>
 
+                  {/* Momento / Servizio (prima dell'orario) */}
+                  <div className="flex flex-col gap-2">
+                    <label className="font-epilogue text-xs uppercase tracking-wider text-[#1C1917] font-bold flex items-center gap-1.5">
+                      <span className="material-symbols-outlined notranslate text-[18px] text-dock-burgundy">restaurant</span>
+                      Per cosa vuoi prenotare? *
+                    </label>
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                      {BOOKING_MOMENT_OPTIONS.map((opt) => {
+                        const available = isMomentAvailableOnDate(date, opt.id);
+                        const isSelected = mealPeriod === opt.id;
+                        return (
+                          <button
+                            key={opt.id}
+                            type="button"
+                            disabled={!available}
+                            onClick={() => handleMealPeriodChange(opt.id)}
+                            className={`flex flex-col items-center justify-center p-3 rounded-2xl border transition-all text-center ${
+                              !available
+                                ? 'bg-[#F5F2EB]/60 border-[#E7DFD4] text-[#A8A29E] opacity-55 cursor-not-allowed'
+                                : isSelected
+                                ? 'bg-dock-burgundy border-dock-burgundy text-white shadow-sm scale-[1.02] cursor-pointer'
+                                : 'bg-[#FAF7F2] border-[#DFD5C6] text-[#1C1917] hover:border-dock-burgundy hover:bg-white cursor-pointer'
+                            }`}
+                          >
+                            <span className="font-chunky text-sm uppercase block">
+                              {opt.label}
+                            </span>
+                            <span
+                              className={`font-mono-tech text-[10px] mt-0.5 ${
+                                isSelected ? 'text-dock-mustard' : 'text-[#78716C]'
+                              }`}
+                            >
+                              {!available && opt.id === 'pranzo' && !closedOnSelectedDate
+                                ? 'Solo Mar–Ven / Dom'
+                                : opt.timeRangeLabel}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
                   <div className="flex flex-col gap-2">
                     <label
                       className="font-epilogue text-xs uppercase tracking-wider text-[#1C1917] font-bold flex items-center gap-1.5"
                       htmlFor="booking-time"
                     >
                       <span className="material-symbols-outlined notranslate text-[18px] text-dock-burgundy">schedule</span>
-                      Orario
+                      Orario {mealPeriod ? `(${getBookingMomentLabel(mealPeriod)})` : ''} *
                     </label>
                     <select
                       id="booking-time"
                       value={slot}
                       onChange={(e) => setSlot(e.target.value)}
-                      disabled={closedOnSelectedDate}
+                      disabled={closedOnSelectedDate || !mealPeriod}
                       required
                       className="w-full h-11 px-4 rounded-xl bg-[#FAF7F2] border border-[#DFD5C6] text-[#1C1917] font-work text-sm focus:bg-white focus:border-dock-burgundy focus:outline-none transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
                     >
                       {closedOnSelectedDate ? (
                         <option value="">Chiuso il lunedì</option>
+                      ) : !mealPeriod ? (
+                        <option value="">Seleziona prima Pranzo, Aperitivo, Cena o Dopo Cena</option>
                       ) : (
                         availableSlots.map((time) => (
                           <option key={time} value={time}>
@@ -238,7 +310,7 @@ export const BookingPage: React.FC<BookingPageProps> = ({ onSuccessToast }) => {
                     </select>
                   </div>
                   {closedOnSelectedDate && (
-                    <p className="md:col-span-2 text-xs font-work font-semibold text-dock-burgundy bg-dock-burgundy/10 border border-dock-burgundy/30 rounded-xl px-3.5 py-2.5">
+                    <p className="text-xs font-work font-semibold text-dock-burgundy bg-dock-burgundy/10 border border-dock-burgundy/30 rounded-xl px-3.5 py-2.5">
                       Il lunedì il locale è chiuso. Seleziona un giorno dal martedì alla domenica.
                     </p>
                   )}
@@ -403,7 +475,7 @@ export const BookingPage: React.FC<BookingPageProps> = ({ onSuccessToast }) => {
                   <button
                     className="w-full py-4 rounded-2xl bg-dock-burgundy text-white hover:bg-dock-burgundy-dark font-chunky text-xs uppercase tracking-widest shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-3 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
                     type="submit"
-                    disabled={closedOnSelectedDate}
+                    disabled={closedOnSelectedDate || !mealPeriod || !slot}
                   >
                     <span className="material-symbols-outlined notranslate text-[20px]">assignment_turned_in</span>
                     Invia Richiesta di Prenotazione
@@ -428,7 +500,7 @@ export const BookingPage: React.FC<BookingPageProps> = ({ onSuccessToast }) => {
                     Codice: {confirmationCode}
                   </div>
                   <p className="font-work text-sm text-[#57534E] max-w-md mb-6 leading-relaxed">
-                    Grazie <strong>{name}</strong>! Il nostro mastro di sala a Cantù ha preso in carico la tua prenotazione per <strong>{guests} persone</strong> il <strong>{date}</strong> alle <strong>{slot}</strong>.
+                    Grazie <strong>{name}</strong>! Il nostro mastro di sala a Cantù ha preso in carico la tua prenotazione{mealPeriod ? <> per <strong>{getBookingMomentLabel(mealPeriod)}</strong></> : ''} per <strong>{guests} persone</strong> il <strong>{date}</strong> alle <strong>{slot}</strong>.
                   </p>
                   <div className="flex flex-col sm:flex-row gap-3">
                     <button

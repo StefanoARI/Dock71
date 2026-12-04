@@ -1,10 +1,14 @@
 import React, { useState } from 'react';
 import { useSiteData } from '../context/SiteDataContext';
 import {
+  BOOKING_MOMENT_OPTIONS,
+  BookingMoment,
+  getBookingMomentLabel,
   getBookingTimeSlotsForDate,
   getDefaultOpenDate,
   getValidTimeSlotForDate,
   isDateClosed,
+  isMomentAvailableOnDate,
 } from '../utils/openingHours';
 
 interface PrivateEventsModalProps {
@@ -22,9 +26,8 @@ export const PrivateEventsModal: React.FC<PrivateEventsModalProps> = ({
   const [eventType, setEventType] = useState('compleanno');
   const [guests, setGuests] = useState('25');
   const [preferredDate, setPreferredDate] = useState(() => getDefaultOpenDate());
-  const [preferredTime, setPreferredTime] = useState(() =>
-    getValidTimeSlotForDate(getDefaultOpenDate())
-  );
+  const [mealPeriod, setMealPeriod] = useState<BookingMoment | ''>('');
+  const [preferredTime, setPreferredTime] = useState('');
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [menuFormula, setMenuFormula] = useState('pizza_birra');
@@ -33,24 +36,49 @@ export const PrivateEventsModal: React.FC<PrivateEventsModalProps> = ({
 
   if (!isOpen) return null;
 
-  const availableTimes = getBookingTimeSlotsForDate(preferredDate);
+  const availableTimes = mealPeriod ? getBookingTimeSlotsForDate(preferredDate, mealPeriod) : [];
   const closedOnSelectedDate = isDateClosed(preferredDate);
 
   const handleDateChange = (newDate: string) => {
     setPreferredDate(newDate);
-    setPreferredTime((prev) => getValidTimeSlotForDate(newDate, prev));
+    if (isDateClosed(newDate)) {
+      setMealPeriod('');
+      setPreferredTime('');
+      return;
+    }
+    if (mealPeriod && !isMomentAvailableOnDate(newDate, mealPeriod)) {
+      setMealPeriod('');
+      setPreferredTime('');
+      return;
+    }
+    if (mealPeriod) {
+      setPreferredTime((prev) => getValidTimeSlotForDate(newDate, prev, mealPeriod));
+    }
+  };
+
+  const handleMealPeriodChange = (newMoment: BookingMoment | '') => {
+    if (!newMoment) {
+      setMealPeriod('');
+      setPreferredTime('');
+      return;
+    }
+    if (!isMomentAvailableOnDate(preferredDate, newMoment)) return;
+    setMealPeriod(newMoment);
+    setPreferredTime((prev) => getValidTimeSlotForDate(preferredDate, prev, newMoment));
   };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (closedOnSelectedDate || !preferredTime || !name || !phone || !gdprAccepted) {
+    if (closedOnSelectedDate || !mealPeriod || !preferredTime || !name || !phone || !gdprAccepted) {
       return;
     }
 
+    const mealLabel = getBookingMomentLabel(mealPeriod);
     const code = `DOCK-${Math.floor(1000 + Math.random() * 9000)}`;
     addBooking({
       bookingCode: code,
       date: preferredDate || getDefaultOpenDate(),
+      mealPeriod: mealLabel,
       timeSlot: preferredTime,
       name,
       email: '',
@@ -67,6 +95,7 @@ export const PrivateEventsModal: React.FC<PrivateEventsModalProps> = ({
       `• Tipo Evento: ${eventType.toUpperCase()}\n` +
       `• Ospiti stimati: ${guests} persone\n` +
       `• Data indicativa: ${preferredDate || 'Da concordare'}\n` +
+      (mealLabel ? `• Fascia: ${mealLabel}\n` : '') +
       `• Orario: ${preferredTime}\n` +
       `• Formula desiderata: ${menuFormula}\n` +
       `• Nome: ${name}\n` +
@@ -140,7 +169,7 @@ export const PrivateEventsModal: React.FC<PrivateEventsModalProps> = ({
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="font-marker text-[11px] text-dock-burgundy uppercase block mb-1.5 font-bold">
                 OSPITI STIMATI
@@ -168,17 +197,47 @@ export const PrivateEventsModal: React.FC<PrivateEventsModalProps> = ({
             </div>
             <div>
               <label className="font-marker text-[11px] text-dock-burgundy uppercase block mb-1.5 font-bold">
-                ORARIO
+                MOMENTO / SERVIZIO *
               </label>
               <select
-                value={preferredTime}
-                onChange={(e) => setPreferredTime(e.target.value)}
+                value={mealPeriod}
+                onChange={(e) => handleMealPeriodChange(e.target.value as BookingMoment | '')}
                 disabled={closedOnSelectedDate}
                 required
                 className="w-full bg-white border-2 border-[#E8E2D4] focus:border-dock-green rounded-xl p-2.5 text-xs text-[#1D1C13] outline-none shadow-sm disabled:opacity-60 disabled:cursor-not-allowed"
               >
                 {closedOnSelectedDate ? (
                   <option value="">Chiuso il lunedì</option>
+                ) : (
+                  <>
+                    <option value="">Scegli: Pranzo, Aperitivo, Cena, Dopo Cena</option>
+                    {BOOKING_MOMENT_OPTIONS.map((opt) => {
+                      const available = isMomentAvailableOnDate(preferredDate, opt.id);
+                      return (
+                        <option key={opt.id} value={opt.id} disabled={!available}>
+                          {opt.label} ({available ? opt.timeRangeLabel : 'Non disp. il sabato'})
+                        </option>
+                      );
+                    })}
+                  </>
+                )}
+              </select>
+            </div>
+            <div>
+              <label className="font-marker text-[11px] text-dock-burgundy uppercase block mb-1.5 font-bold">
+                ORARIO *
+              </label>
+              <select
+                value={preferredTime}
+                onChange={(e) => setPreferredTime(e.target.value)}
+                disabled={closedOnSelectedDate || !mealPeriod}
+                required
+                className="w-full bg-white border-2 border-[#E8E2D4] focus:border-dock-green rounded-xl p-2.5 text-xs text-[#1D1C13] outline-none shadow-sm disabled:opacity-60 disabled:cursor-not-allowed"
+              >
+                {closedOnSelectedDate ? (
+                  <option value="">Chiuso il lunedì</option>
+                ) : !mealPeriod ? (
+                  <option value="">Seleziona prima il momento</option>
                 ) : (
                   availableTimes.map((t) => (
                     <option key={t} value={t}>
@@ -278,7 +337,7 @@ export const PrivateEventsModal: React.FC<PrivateEventsModalProps> = ({
 
           <button
             type="submit"
-            disabled={closedOnSelectedDate}
+            disabled={closedOnSelectedDate || !mealPeriod || !preferredTime}
             className="w-full py-3.5 px-6 rounded-xl bg-dock-green hover:bg-dock-green-light text-white font-chunky text-xs uppercase tracking-wider border border-emerald-400 shadow-md flex items-center justify-center gap-2 active:scale-95 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <span className="material-symbols-outlined notranslate text-[18px]">send</span>

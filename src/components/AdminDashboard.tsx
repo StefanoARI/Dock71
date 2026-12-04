@@ -216,6 +216,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToSite }) 
       !q ||
       b.name.toLowerCase().includes(q) ||
       b.bookingCode.toLowerCase().includes(q) ||
+      (b.mealPeriod || '').toLowerCase().includes(q) ||
       b.phone.toLowerCase().includes(q) ||
       b.email.toLowerCase().includes(q) ||
       b.notes.toLowerCase().includes(q);
@@ -2549,9 +2550,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToSite }) 
                                 </td>
                                 <td className="p-3 whitespace-nowrap">
                                   <span className="font-bold text-[#1D1C13] block">{b.date}</span>
-                                  <span className="font-mono-tech text-[11px] text-dock-burgundy font-bold">
+                                  <span className="font-mono-tech text-[11px] text-dock-burgundy font-bold block">
                                     ore {b.timeSlot}
                                   </span>
+                                  {b.mealPeriod && (
+                                    <span className="inline-block mt-0.5 px-1.5 py-0.5 rounded bg-[#F3EDDF] border border-[#E8E2D4] text-[10px] font-bold text-[#78350F] uppercase">
+                                      {b.mealPeriod}
+                                    </span>
+                                  )}
                                 </td>
                                 <td className="p-3">
                                   <span className="font-bold text-[#1D1C13] block">{b.name}</span>
@@ -3974,6 +3980,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToSite }) 
               <div className="p-3 rounded-xl bg-white border border-[#E8E2D4] text-xs text-[#554245] flex flex-wrap items-center justify-between gap-2">
                 <span>
                   <strong>Data richiesta:</strong> {rejectingBooking.date} ore {rejectingBooking.timeSlot}
+                  {rejectingBooking.mealPeriod ? ` (${rejectingBooking.mealPeriod})` : ''}
                 </span>
                 <span>
                   <strong>Ospiti:</strong> {rejectingBooking.guests} pax ({rejectingBooking.area})

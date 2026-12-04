@@ -1,10 +1,14 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useSiteData } from '../context/SiteDataContext';
 import {
+  BOOKING_MOMENT_OPTIONS,
+  BookingMoment,
+  getBookingMomentLabel,
   getBookingTimeSlotsForDate,
   getDefaultOpenDate,
   getValidTimeSlotForDate,
   isDateClosed,
+  isMomentAvailableOnDate,
 } from '../utils/openingHours';
 
 // ============================================================================
@@ -88,19 +92,43 @@ export const FloatingContactWidget: React.FC<{
   const [bookingName, setBookingName] = useState('');
   const [bookingContact, setBookingContact] = useState('');
   const [bookingDate, setBookingDate] = useState(() => getDefaultOpenDate());
-  const [bookingTimeSlot, setBookingTimeSlot] = useState(() =>
-    getValidTimeSlotForDate(getDefaultOpenDate())
-  );
+  const [bookingMoment, setBookingMoment] = useState<BookingMoment | ''>('');
+  const [bookingTimeSlot, setBookingTimeSlot] = useState('');
   const [bookingGuests, setBookingGuests] = useState('4');
   const [bookingNotes, setBookingNotes] = useState('');
   const [bookingPrivacy, setBookingPrivacy] = useState(false);
 
-  const availableBookingSlots = getBookingTimeSlotsForDate(bookingDate);
+  const availableBookingSlots = bookingMoment
+    ? getBookingTimeSlotsForDate(bookingDate, bookingMoment)
+    : [];
   const closedOnBookingDate = isDateClosed(bookingDate);
 
   const handleBookingDateChange = (newDate: string) => {
     setBookingDate(newDate);
-    setBookingTimeSlot((prev) => getValidTimeSlotForDate(newDate, prev));
+    if (isDateClosed(newDate)) {
+      setBookingMoment('');
+      setBookingTimeSlot('');
+      return;
+    }
+    if (bookingMoment && !isMomentAvailableOnDate(newDate, bookingMoment)) {
+      setBookingMoment('');
+      setBookingTimeSlot('');
+      return;
+    }
+    if (bookingMoment) {
+      setBookingTimeSlot((prev) => getValidTimeSlotForDate(newDate, prev, bookingMoment));
+    }
+  };
+
+  const handleBookingMomentChange = (newMoment: BookingMoment | '') => {
+    if (!newMoment) {
+      setBookingMoment('');
+      setBookingTimeSlot('');
+      return;
+    }
+    if (!isMomentAvailableOnDate(bookingDate, newMoment)) return;
+    setBookingMoment(newMoment);
+    setBookingTimeSlot((prev) => getValidTimeSlotForDate(bookingDate, prev, newMoment));
   };
 
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -203,6 +231,7 @@ export const FloatingContactWidget: React.FC<{
     e.preventDefault();
     if (
       closedOnBookingDate ||
+      !bookingMoment ||
       !bookingTimeSlot ||
       !bookingName.trim() ||
       !bookingContact.trim() ||
@@ -218,6 +247,7 @@ export const FloatingContactWidget: React.FC<{
       addBooking({
         bookingCode,
         date: bookingDate,
+        mealPeriod: getBookingMomentLabel(bookingMoment),
         timeSlot: bookingTimeSlot,
         name: bookingName,
         email: bookingContact.includes('@') ? bookingContact.trim() : '',
@@ -606,7 +636,7 @@ export const FloatingContactWidget: React.FC<{
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                     <div>
                       <label className="block font-epilogue text-[11px] font-bold uppercase text-[#1D1C13] mb-1">
                         Data *
@@ -618,28 +648,6 @@ export const FloatingContactWidget: React.FC<{
                         onChange={(e) => handleBookingDateChange(e.target.value)}
                         className="w-full px-2.5 py-2 rounded-lg bg-white border border-[#E8E2D4] text-xs font-work focus:outline-none focus:border-dock-burgundy"
                       />
-                    </div>
-                    <div>
-                      <label className="block font-epilogue text-[11px] font-bold uppercase text-[#1D1C13] mb-1">
-                        Orario *
-                      </label>
-                      <select
-                        value={bookingTimeSlot}
-                        onChange={(e) => setBookingTimeSlot(e.target.value)}
-                        disabled={closedOnBookingDate}
-                        required
-                        className="w-full px-2.5 py-2 rounded-lg bg-white border border-[#E8E2D4] text-xs font-work focus:outline-none focus:border-dock-burgundy cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
-                      >
-                        {closedOnBookingDate ? (
-                          <option value="">Chiuso il lunedì</option>
-                        ) : (
-                          availableBookingSlots.map((slot) => (
-                            <option key={slot} value={slot}>
-                              {slot}
-                            </option>
-                          ))
-                        )}
-                      </select>
                     </div>
                     <div>
                       <label className="block font-epilogue text-[11px] font-bold uppercase text-[#1D1C13] mb-1">
@@ -655,6 +663,58 @@ export const FloatingContactWidget: React.FC<{
                         <option value="6">6 persone</option>
                         <option value="8">8 persone</option>
                         <option value="10+">Tavolata 10+</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block font-epilogue text-[11px] font-bold uppercase text-[#1D1C13] mb-1">
+                        Momento / Servizio *
+                      </label>
+                      <select
+                        value={bookingMoment}
+                        onChange={(e) => handleBookingMomentChange(e.target.value as BookingMoment | '')}
+                        disabled={closedOnBookingDate}
+                        required
+                        className="w-full px-2.5 py-2 rounded-lg bg-white border border-[#E8E2D4] text-xs font-work focus:outline-none focus:border-dock-burgundy cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+                      >
+                        {closedOnBookingDate ? (
+                          <option value="">Chiuso il lunedì</option>
+                        ) : (
+                          <>
+                            <option value="">Scegli: Pranzo, Aperitivo, Cena, Dopo Cena</option>
+                            {BOOKING_MOMENT_OPTIONS.map((opt) => {
+                              const available = isMomentAvailableOnDate(bookingDate, opt.id);
+                              return (
+                                <option key={opt.id} value={opt.id} disabled={!available}>
+                                  {opt.label} ({available ? opt.timeRangeLabel : 'Non disp. il sabato'})
+                                </option>
+                              );
+                            })}
+                          </>
+                        )}
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block font-epilogue text-[11px] font-bold uppercase text-[#1D1C13] mb-1">
+                        Orario *
+                      </label>
+                      <select
+                        value={bookingTimeSlot}
+                        onChange={(e) => setBookingTimeSlot(e.target.value)}
+                        disabled={closedOnBookingDate || !bookingMoment}
+                        required
+                        className="w-full px-2.5 py-2 rounded-lg bg-white border border-[#E8E2D4] text-xs font-work focus:outline-none focus:border-dock-burgundy cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+                      >
+                        {closedOnBookingDate ? (
+                          <option value="">Chiuso il lunedì</option>
+                        ) : !bookingMoment ? (
+                          <option value="">Seleziona prima il momento</option>
+                        ) : (
+                          availableBookingSlots.map((slot) => (
+                            <option key={slot} value={slot}>
+                              {slot}
+                            </option>
+                          ))
+                        )}
                       </select>
                     </div>
                   </div>
@@ -702,7 +762,7 @@ export const FloatingContactWidget: React.FC<{
                   </button>
                   <button
                     type="submit"
-                    disabled={isSubmitting || closedOnBookingDate}
+                    disabled={isSubmitting || closedOnBookingDate || !bookingMoment || !bookingTimeSlot}
                     className="px-5 py-2 rounded-lg bg-dock-burgundy hover:bg-dock-burgundy-dark text-white font-chunky text-xs uppercase shadow-md disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer flex items-center gap-1.5"
                   >
                     {isSubmitting ? (

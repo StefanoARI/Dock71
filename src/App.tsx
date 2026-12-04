@@ -1543,10 +1543,10 @@ export default function App() {
                           Orari di Apertura
                         </span>
                         <span className="font-work text-xs text-[#554245] block">
-                          Mar – Ven &amp; Dom: 12:00 – 14:30 • 18:00 – 00:00
+                          Mar – Ven &amp; Dom: 12:00 – 14:30 • 18:30 – 00:00
                         </span>
                         <span className="font-work text-xs text-[#554245] block">
-                          Sabato: 18:00 – 01:00
+                          Sabato: 18:30 – 01:00
                         </span>
                         <span className="font-work text-xs text-dock-burgundy font-bold block">
                           Lunedì: Chiuso
@@ -1873,8 +1873,8 @@ export default function App() {
                   <span className="px-2 py-0.5 rounded bg-dock-burgundy text-white font-bold">LUN CHIUSO</span>
                 </div>
                 <div className="font-work text-xs text-[#554245] flex flex-col gap-1">
-                  <span>Mar – Ven &amp; Dom: 12:00 – 14:30 | 18:00 – 00:00</span>
-                  <span>Sabato: 18:00 – 01:00</span>
+                  <span>Mar – Ven &amp; Dom: 12:00 – 14:30 | 18:30 – 00:00</span>
+                  <span>Sabato: 18:30 – 01:00</span>
                   <span className="text-dock-burgundy font-marker text-[11px] font-bold">Lunedì: Chiuso</span>
                 </div>
               </div>

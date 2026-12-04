@@ -63,6 +63,7 @@ export interface BookingRecord {
   id: string;
   bookingCode: string;
   date: string;
+  mealPeriod?: string;
   timeSlot: string;
   name: string;
   email: string;
@@ -252,7 +253,7 @@ export function buildDock71EmailTemplate(options: {
         DOCK 71 CANTÙ • MALTO, GRIGLIA &amp; ROCK'N'ROLL
       </div>
       <div>Via Milano 71, 22063 Cantù (CO) • Tel / WhatsApp: 031 4487120</div>
-      <div style="margin-top:4px; font-size:10px;">Parcheggio Riservato Gratuito (50+ posti) • Mar–Ven &amp; Dom 12–14:30 / 18–00 • Sab 18–01 • Lun Chiuso</div>
+      <div style="margin-top:4px; font-size:10px;">Parcheggio Riservato Gratuito (50+ posti) • Mar–Ven &amp; Dom 12–14:30 / 18:30–00 • Sab 18:30–01 • Lun Chiuso</div>
     </div>
   </div>
 </div>`.trim();
@@ -463,6 +464,7 @@ const DEFAULT_BOOKINGS: BookingRecord[] = [
     id: 'bk-1',
     bookingCode: 'DOCK-8492',
     date: '2026-11-14',
+    mealPeriod: 'Cena',
     timeSlot: '20:30',
     name: 'Matteo Colombo',
     email: 'matteo.colombo@example.com',
@@ -480,6 +482,7 @@ const DEFAULT_BOOKINGS: BookingRecord[] = [
     id: 'bk-2',
     bookingCode: 'DOCK-8493',
     date: '2026-11-15',
+    mealPeriod: 'Pranzo',
     timeSlot: '13:00',
     name: 'Chiara Riva',
     email: 'chiara.riva@example.com',
@@ -496,6 +499,7 @@ const DEFAULT_BOOKINGS: BookingRecord[] = [
     id: 'bk-3',
     bookingCode: 'DOCK-8494',
     date: '2026-11-16',
+    mealPeriod: 'Cena',
     timeSlot: '21:00',
     name: 'Andrea Galli',
     email: 'andrea.galli@example.com',
@@ -513,6 +517,7 @@ const DEFAULT_BOOKINGS: BookingRecord[] = [
     id: 'bk-4',
     bookingCode: 'DOCK-8495',
     date: '2026-11-17',
+    mealPeriod: 'Cena',
     timeSlot: '20:30',
     name: 'Davide Cattaneo',
     email: 'davide.cattaneo@azienda.it',
@@ -529,6 +534,7 @@ const DEFAULT_BOOKINGS: BookingRecord[] = [
     id: 'bk-5',
     bookingCode: 'DOCK-8496',
     date: '2026-11-18',
+    mealPeriod: 'Dopo Cena',
     timeSlot: '21:30',
     name: 'Francesca Mauri',
     email: 'f.mauri@studio.com',
@@ -874,6 +880,7 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
                 id: `db-bk-${row.id}`,
                 bookingCode: String(row.booking_code || `DK71-${row.id}`),
                 date: String(row.booking_date || ''),
+                mealPeriod: row.meal_period ? String(row.meal_period) : undefined,
                 timeSlot: String(row.time_slot || '20:30'),
                 name: String(row.name || 'Cliente'),
                 email: String(row.email || ''),
@@ -1102,6 +1109,7 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       email: newBooking.email,
       phone: newBooking.phone,
       booking_date: newBooking.date,
+      meal_period: newBooking.mealPeriod || '',
       time_slot: newBooking.timeSlot,
       guests: newBooking.guests,
       area: newBooking.area,
@@ -1145,6 +1153,7 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         highlightBoxTone: 'success',
         detailsRows: [
           { label: 'Codice Prenotazione', value: target.bookingCode },
+          ...(target.mealPeriod ? [{ label: 'Servizio / Fascia', value: target.mealPeriod }] : []),
           { label: 'Data e Ora', value: `${target.date} • ore ${target.timeSlot}` },
           { label: 'Numero Ospiti', value: `${target.guests} persone` },
           { label: 'Ambiente Riservato', value: target.area },
@@ -1180,6 +1189,7 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         highlightBoxTone: 'danger',
         detailsRows: [
           { label: 'Codice Richiesta', value: target.bookingCode },
+          ...(target.mealPeriod ? [{ label: 'Servizio / Fascia', value: target.mealPeriod }] : []),
           { label: 'Data e Ora Richiesta', value: `${target.date} • ore ${target.timeSlot}` },
           { label: 'Ospiti Indicati', value: `${target.guests} persone` },
           { label: 'Area Richiesta', value: target.area }
@@ -1228,6 +1238,7 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       name: target.name,
       email: target.email,
       date: target.date,
+      meal_period: target.mealPeriod || '',
       time_slot: target.timeSlot,
       guests: target.guests
     });

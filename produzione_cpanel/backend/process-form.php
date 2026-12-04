@@ -20,6 +20,29 @@ function processFormSendSmtp(string $toEmail, string $toName, string $subject, s
     return sendSmtpEmail($toEmail, $toName, $subject, $htmlBody, $replyTo, $errorOut, $transportOut);
 }
 
+function dock71EnsureBookingsMealPeriodColumn(PDO $pdo): bool {
+    static $checked = false;
+    static $hasColumn = false;
+    if ($checked) {
+        return $hasColumn;
+    }
+    $checked = true;
+    try {
+        $st = $pdo->query("SHOW COLUMNS FROM `bookings` LIKE 'meal_period'");
+        if ($st && $st->fetch()) {
+            $hasColumn = true;
+            return true;
+        }
+        $pdo->exec("ALTER TABLE `bookings` ADD COLUMN `meal_period` VARCHAR(40) DEFAULT NULL AFTER `booking_date`");
+        $hasColumn = true;
+        return true;
+    } catch (\Exception $e) {
+        error_log('bookings.meal_period check/alter skipped: ' . $e->getMessage());
+        $hasColumn = false;
+        return false;
+    }
+}
+
 // Lettura sicura eventuale payload JSON (max 128 KB)
 $rawInput = file_get_contents('php://input', false, null, 0, 131072);
 $jsonBody = !empty($rawInput) ? json_decode($rawInput, true) : null;
@@ -248,6 +271,7 @@ if ($action === 'booking') {
     $email       = dock71Truncate(dock71StripCrlf((string)filter_var((string)($inputData['email'] ?? ''), FILTER_SANITIZE_EMAIL)), 160);
     $phone       = dock71Truncate(dock71StripCrlf(strip_tags((string)($inputData['phone'] ?? ''))), 40);
     $date        = dock71Truncate(dock71StripCrlf(strip_tags((string)($inputData['booking_date'] ?? $inputData['date'] ?? date('Y-m-d')))), 20);
+    $mealPeriod  = dock71Truncate(dock71StripCrlf(strip_tags((string)($inputData['meal_period'] ?? $inputData['mealPeriod'] ?? ''))), 40);
     $timeSlot    = dock71Truncate(dock71StripCrlf(strip_tags((string)($inputData['time_slot'] ?? $inputData['timeSlot'] ?? '20:30'))), 20);
     $guests      = max(1, min(60, (int)($inputData['guests'] ?? 2)));
     $area        = dock71Truncate(dock71StripCrlf(strip_tags((string)($inputData['area'] ?? $inputData['room'] ?? 'Tavolo Standard'))), 80);
@@ -273,21 +297,42 @@ if ($action === 'booking') {
     $insertedId = 0;
     if ($pdo) {
         try {
-            $stmt = $pdo->prepare("
-                INSERT INTO `bookings` (`booking_code`, `name`, `email`, `phone`, `booking_date`, `time_slot`, `guests`, `room_area`, `notes`, `status`)
-                VALUES (:code, :name, :email, :phone, :bdate, :slot, :guests, :area, :notes, 'In Attesa')
-            ");
-            $stmt->execute([
-                ':code'   => $bookingCode,
-                ':name'   => $name,
-                ':email'  => $email,
-                ':phone'  => $phone,
-                ':bdate'  => $date,
-                ':slot'   => $timeSlot,
-                ':guests' => $guests,
-                ':area'   => $area,
-                ':notes'  => $notes,
-            ]);
+            $hasMealPeriodCol = dock71EnsureBookingsMealPeriodColumn($pdo);
+            if ($hasMealPeriodCol) {
+                $stmt = $pdo->prepare("
+                    INSERT INTO `bookings` (`booking_code`, `name`, `email`, `phone`, `booking_date`, `meal_period`, `time_slot`, `guests`, `room_area`, `notes`, `status`)
+                    VALUES (:code, :name, :email, :phone, :bdate, :meal, :slot, :guests, :area, :notes, 'In Attesa')
+                ");
+                $stmt->execute([
+                    ':code'   => $bookingCode,
+                    ':name'   => $name,
+                    ':email'  => $email,
+                    ':phone'  => $phone,
+                    ':bdate'  => $date,
+                    ':meal'   => $mealPeriod !== '' ? $mealPeriod : null,
+                    ':slot'   => $timeSlot,
+                    ':guests' => $guests,
+                    ':area'   => $area,
+                    ':notes'  => $notes,
+                ]);
+            } else {
+                $fallbackNotes = $mealPeriod !== '' ? trim("[Fascia: {$mealPeriod}] {$notes}") : $notes;
+                $stmt = $pdo->prepare("
+                    INSERT INTO `bookings` (`booking_code`, `name`, `email`, `phone`, `booking_date`, `time_slot`, `guests`, `room_area`, `notes`, `status`)
+                    VALUES (:code, :name, :email, :phone, :bdate, :slot, :guests, :area, :notes, 'In Attesa')
+                ");
+                $stmt->execute([
+                    ':code'   => $bookingCode,
+                    ':name'   => $name,
+                    ':email'  => $email,
+                    ':phone'  => $phone,
+                    ':bdate'  => $date,
+                    ':slot'   => $timeSlot,
+                    ':guests' => $guests,
+                    ':area'   => $area,
+                    ':notes'  => $fallbackNotes,
+                ]);
+            }
             $insertedId = (int)$pdo->lastInsertId();
         } catch (\Exception $e) {
             error_log('DB Booking Insert Error: ' . $e->getMessage());
@@ -298,6 +343,7 @@ if ($action === 'booking') {
     $adminSmtpError  = null;
     $transportUsed   = null;
 
+    $adminSubjectSuffix = $mealPeriod !== '' ? " • {$mealPeriod}" : '';
     $adminBookingHtml = buildDock71EmailHtml(
         'NUOVA PRENOTAZIONE TAVOLO',
         '#7B2039',
@@ -309,15 +355,17 @@ if ($action === 'booking') {
             'Cliente'             => $name,
             'Telefono / WhatsApp' => $phone,
             'Email Cliente'       => $email ?: 'Non indicata',
+            'Servizio / Fascia'   => $mealPeriod ?: 'Non specificata',
             'Data e Orario'       => $date . ' • Ore ' . $timeSlot,
             'Coperti'             => $guests . ' pax',
+            'Zona / Sala'         => $area ?: 'Tavolo Standard',
             'Note Cliente'        => $notes ?: '-',
         ]
     );
     $adminSent = processFormSendSmtp(
         COMPANY_NOTIFICATION_EMAIL,
         'Dock 71 Prenotazioni',
-        "Nuova Prenotazione [#{$bookingCode}] - {$name} ({$guests} pax - {$date} {$timeSlot})",
+        "Nuova Prenotazione [#{$bookingCode}] - {$name} ({$guests} pax - {$date} {$timeSlot}{$adminSubjectSuffix})",
         $adminBookingHtml,
         $email ?: COMPANY_NOTIFICATION_EMAIL,
         $adminSmtpError,
@@ -326,6 +374,17 @@ if ($action === 'booking') {
 
     $clientSent = false;
     if ($email !== '') {
+        $clientDetails = [
+            'Codice Prenotazione' => '#' . $bookingCode,
+        ];
+        if ($mealPeriod !== '') {
+            $clientDetails['Servizio / Fascia'] = $mealPeriod;
+        }
+        $clientDetails['Data e Orario']       = $date . ' • Ore ' . $timeSlot;
+        $clientDetails['Numero Ospiti']       = $guests . ($guests === 1 ? ' Persona' : ' Persone');
+        $clientDetails['Recapito Telefonico'] = $phone;
+        $clientDetails['Note / Richieste']    = $notes ?: 'Nessuna nota particolare';
+
         $clientBookingHtml = buildDock71EmailHtml(
             'RICHIESTA PRENOTAZIONE RICEVUTA',
             '#E0A93B',
@@ -333,13 +392,7 @@ if ($action === 'booking') {
             $name,
             "<p>Grazie per aver scelto <strong>Dock 71 Cantù</strong>! Abbiamo ricevuto la tua richiesta di prenotazione tavolo.</p>
              <p>La tua prenotazione è attualmente <strong>IN ATTESA DI CONFERMA</strong> da parte del nostro staff: riceverai a breve una seconda email di conferma definitiva.</p>",
-            [
-                'Codice Prenotazione' => '#' . $bookingCode,
-                'Data e Orario'       => $date . ' • Ore ' . $timeSlot,
-                'Numero Ospiti'       => $guests . ($guests === 1 ? ' Persona' : ' Persone'),
-                'Recapito Telefonico' => $phone,
-                'Note / Richieste'    => $notes ?: 'Nessuna nota particolare',
-            ]
+            $clientDetails
         );
         $clientSent = processFormSendSmtp(
             $email,
@@ -390,6 +443,7 @@ if ($action === 'update_booking_status') {
     $customerName  = '';
     $customerEmail = '';
     $bookingDate   = '';
+    $mealPeriod    = '';
     $timeSlot      = '';
     $guests        = 2;
 
@@ -416,6 +470,7 @@ if ($action === 'update_booking_status') {
             $customerName  = (string)$dbRow['name'];
             $customerEmail = (string)($dbRow['email'] ?? '');
             $bookingDate   = (string)$dbRow['booking_date'];
+            $mealPeriod    = (string)($dbRow['meal_period'] ?? '');
             $timeSlot      = (string)$dbRow['time_slot'];
             $guests        = (int)$dbRow['guests'];
             $bookingCode   = (string)$dbRow['booking_code'];
@@ -449,19 +504,24 @@ if ($action === 'update_booking_status') {
             $subject = "Prenotazione Confermata #{$bookingCode} - Dock 71 Cantù";
             $bodyHtml = "<p>Siamo felici di comunicarti che la tua richiesta di prenotazione tavolo presso <strong>Dock 71 Cantù</strong> è stata <strong>ACCETTATA E CONFERMATA</strong>!</p>
                          <p>Il tuo tavolo ti aspetta in <strong>Via Milano 71 a Cantù</strong>. Ti chiediamo cortesemente di avvisarci in caso di ritardo superiore ai 15 minuti.</p>";
+            $confirmDetails = [
+                'Stato Prenotazione'  => 'CONFERMATA',
+                'Codice Prenotazione' => '#' . $bookingCode,
+            ];
+            if ($mealPeriod !== '') {
+                $confirmDetails['Servizio / Fascia'] = $mealPeriod;
+            }
+            $confirmDetails['Data e Orario'] = $bookingDate . ' • Ore ' . $timeSlot;
+            $confirmDetails['Numero Ospiti'] = $guests . ($guests === 1 ? ' Persona' : ' Persone');
+            $confirmDetails['Indirizzo']     = 'Via Milano 71, 22063 Cantù (CO)';
+
             $html = buildDock71EmailHtml(
                 'PRENOTAZIONE CONFERMATA ✓',
                 '#336859',
                 'Il tuo tavolo al Dock 71 è confermato!',
                 $customerName,
                 $bodyHtml,
-                [
-                    'Stato Prenotazione'  => 'CONFERMATA',
-                    'Codice Prenotazione' => '#' . $bookingCode,
-                    'Data e Orario'       => $bookingDate . ' • Ore ' . $timeSlot,
-                    'Numero Ospiti'       => $guests . ($guests === 1 ? ' Persona' : ' Persone'),
-                    'Indirizzo'           => 'Via Milano 71, 22063 Cantù (CO)',
-                ]
+                $confirmDetails
             );
             $mailSent = processFormSendSmtp($customerEmail, $customerName, $subject, $html, COMPANY_NOTIFICATION_EMAIL, $smtpError);
         } elseif ($newStatus === 'Rifiutato' || $newStatus === 'cancelled') {
@@ -474,17 +534,22 @@ if ($action === 'update_booking_status') {
             $bodyHtml = "<p>Ti ringraziamo per aver scelto <strong>Dock 71 Cantù</strong>. Purtroppo non ci è possibile confermare la tua richiesta di prenotazione per il seguente motivo:</p>
                          <div style='padding:14px 16px;background:#FEE2E2;border-left:4px solid #7B2039;border-radius:8px;margin:14px 0;color:#7B2039;font-weight:bold;'>{$safeReason}</div>
                          <p>Saremo felici di accoglierti in un'altra fascia oraria o in un'altra serata: puoi contattarci direttamente al <strong>+39 031 712063</strong>.</p>";
+            $rejectDetails = [
+                'Codice Richiesta' => '#' . $bookingCode,
+            ];
+            if ($mealPeriod !== '') {
+                $rejectDetails['Servizio / Fascia'] = $mealPeriod;
+            }
+            $rejectDetails['Data Richiesta'] = $bookingDate . ' • Ore ' . $timeSlot;
+            $rejectDetails['Coperti']        = $guests . ($guests === 1 ? ' Persona' : ' Persone');
+
             $html = buildDock71EmailHtml(
                 'PRENOTAZIONE NON DISPONIBILE',
                 '#7B2039',
                 'Comunicazione sulla tua richiesta di prenotazione',
                 $customerName,
                 $bodyHtml,
-                [
-                    'Codice Richiesta' => '#' . $bookingCode,
-                    'Data Richiesta'   => $bookingDate . ' • Ore ' . $timeSlot,
-                    'Coperti'          => $guests . ($guests === 1 ? ' Persona' : ' Persone'),
-                ]
+                $rejectDetails
             );
             $mailSent = processFormSendSmtp($customerEmail, $customerName, $subject, $html, COMPANY_NOTIFICATION_EMAIL, $smtpError);
         }

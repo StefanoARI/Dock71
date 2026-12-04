@@ -230,7 +230,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onOpenBooking }) => {
                 <div className="flex items-center gap-4 text-right">
                   <div className="flex flex-col">
                     <span className="font-epilogue text-xs text-dock-burgundy font-bold">12:00 – 14:30</span>
-                    <span className="font-epilogue text-xs text-[#1D1C13] font-bold">18:00 – 00:00</span>
+                    <span className="font-epilogue text-xs text-[#1D1C13] font-bold">18:30 – 00:00</span>
                   </div>
                   <span className="px-2.5 py-1 rounded-lg bg-[#E0A93B]/20 border border-[#E0A93B]/40 text-[#8F6615] font-marker text-[10px] uppercase tracking-wider font-bold">
                     Cucina Attiva
@@ -249,7 +249,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onOpenBooking }) => {
                 </div>
                 <div className="flex items-center gap-4 text-right">
                   <div className="flex flex-col">
-                    <span className="font-epilogue text-xs text-dock-burgundy font-bold">18:00 – 01:00</span>
+                    <span className="font-epilogue text-xs text-dock-burgundy font-bold">18:30 – 01:00</span>
                     <span className="font-work text-xs text-[#7A7265]">Solo serale</span>
                   </div>
                   <span className="px-2.5 py-1 rounded-lg bg-dock-burgundy/10 border border-dock-burgundy/20 text-dock-burgundy font-marker text-[10px] uppercase tracking-wider font-bold">
@@ -270,7 +270,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onOpenBooking }) => {
                 <div className="flex items-center gap-4 text-right">
                   <div className="flex flex-col">
                     <span className="font-epilogue text-xs text-dock-burgundy font-bold">12:00 – 14:30</span>
-                    <span className="font-epilogue text-xs text-[#1D1C13] font-bold">18:00 – 00:00</span>
+                    <span className="font-epilogue text-xs text-[#1D1C13] font-bold">18:30 – 00:00</span>
                   </div>
                   <span className="px-2.5 py-1 rounded-lg bg-[#336859]/10 border border-[#336859]/25 text-[#336859] font-marker text-[10px] uppercase tracking-wider font-bold">
                     Pranzo &amp; Cena

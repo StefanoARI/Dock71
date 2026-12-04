@@ -46,6 +46,7 @@ CREATE TABLE IF NOT EXISTS `bookings` (
   `email` VARCHAR(150) DEFAULT NULL,
   `phone` VARCHAR(50) NOT NULL,
   `booking_date` DATE NOT NULL,
+  `meal_period` VARCHAR(40) DEFAULT NULL,
   `time_slot` VARCHAR(30) NOT NULL,
   `guests` INT UNSIGNED NOT NULL DEFAULT 2,
   `room_area` VARCHAR(80) DEFAULT 'sala-gru',

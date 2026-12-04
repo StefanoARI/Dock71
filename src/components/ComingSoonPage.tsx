@@ -2,11 +2,15 @@ import React, { useState } from 'react';
 import { PUB_IMAGES } from '../data/pubData';
 import { useSiteData } from '../context/SiteDataContext';
 import {
+  BOOKING_MOMENT_OPTIONS,
+  BookingMoment,
   WEEKLY_OPENING_HOURS,
+  getBookingMomentLabel,
   getBookingTimeSlotsForDate,
   getDefaultOpenDate,
   getValidTimeSlotForDate,
   isDateClosed,
+  isMomentAvailableOnDate,
 } from '../utils/openingHours';
 
 interface ComingSoonPageProps {
@@ -276,9 +280,8 @@ export const ComingSoonPage: React.FC<ComingSoonPageProps> = ({
 
   // Booking Form State
   const [date, setDate] = useState<string>(() => getDefaultOpenDate());
-  const [timeSlot, setTimeSlot] = useState<string>(() =>
-    getValidTimeSlotForDate(getDefaultOpenDate())
-  );
+  const [mealPeriod, setMealPeriod] = useState<BookingMoment | ''>('');
+  const [timeSlot, setTimeSlot] = useState<string>('');
   const [guests, setGuests] = useState<number>(4);
   const [name, setName] = useState<string>('');
   const [phone, setPhone] = useState<string>('');
@@ -288,12 +291,35 @@ export const ComingSoonPage: React.FC<ComingSoonPageProps> = ({
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [confirmedCode, setConfirmedCode] = useState<string | null>(null);
 
-  const availableTimeSlots = getBookingTimeSlotsForDate(date);
+  const availableTimeSlots = mealPeriod ? getBookingTimeSlotsForDate(date, mealPeriod) : [];
   const closedOnSelectedDate = isDateClosed(date);
 
   const handleDateChange = (newDate: string) => {
     setDate(newDate);
-    setTimeSlot((prev) => getValidTimeSlotForDate(newDate, prev));
+    if (isDateClosed(newDate)) {
+      setMealPeriod('');
+      setTimeSlot('');
+      return;
+    }
+    if (mealPeriod && !isMomentAvailableOnDate(newDate, mealPeriod)) {
+      setMealPeriod('');
+      setTimeSlot('');
+      return;
+    }
+    if (mealPeriod) {
+      setTimeSlot((prev) => getValidTimeSlotForDate(newDate, prev, mealPeriod));
+    }
+  };
+
+  const handleMealPeriodChange = (newMoment: BookingMoment | '') => {
+    if (!newMoment) {
+      setMealPeriod('');
+      setTimeSlot('');
+      return;
+    }
+    if (!isMomentAvailableOnDate(date, newMoment)) return;
+    setMealPeriod(newMoment);
+    setTimeSlot((prev) => getValidTimeSlotForDate(date, prev, newMoment));
   };
 
   const scrollToSection = (id: string) => {
@@ -315,8 +341,12 @@ export const ComingSoonPage: React.FC<ComingSoonPageProps> = ({
 
   const handleBookingSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (closedOnSelectedDate || !timeSlot) {
+    if (closedOnSelectedDate) {
       onShowToast('Il lunedì siamo chiusi. Seleziona un giorno dal martedì alla domenica.');
+      return;
+    }
+    if (!mealPeriod || !timeSlot) {
+      onShowToast('Seleziona se prenoti per Pranzo, Aperitivo, Cena o Dopo Cena e l\'orario.');
       return;
     }
     if (!name.trim() || !phone.trim() || !email.trim() || !gdprAccepted) {
@@ -334,6 +364,7 @@ export const ComingSoonPage: React.FC<ComingSoonPageProps> = ({
       phone: phone.trim(),
       email: email.trim(),
       date,
+      mealPeriod: getBookingMomentLabel(mealPeriod),
       timeSlot,
       guests,
       area: 'Tavolo Standard',
@@ -493,7 +524,7 @@ export const ComingSoonPage: React.FC<ComingSoonPageProps> = ({
                 <span className="material-symbols-outlined notranslate text-[18px] text-[#336859]">
                   schedule
                 </span>
-                <span>Mar–Ven &amp; Dom: 12–14:30 / 18–00 • Sab: 18–01 • Lun: Chiuso</span>
+                <span>Mar–Ven &amp; Dom: 12–14:30 / 18:30–00 • Sab: 18:30–01 • Lun: Chiuso</span>
               </div>
               <a
                 href="tel:+39031712063"
@@ -1198,7 +1229,7 @@ export const ComingSoonPage: React.FC<ComingSoonPageProps> = ({
                     </strong>
                   </p>
                   <p className="text-xs text-[#554245] max-w-md mx-auto">
-                    Abbiamo registrato la tua richiesta per <strong>{guests} ospiti</strong> il{' '}
+                    Abbiamo registrato la tua richiesta{mealPeriod ? <> per <strong>{getBookingMomentLabel(mealPeriod)}</strong></> : ''} per <strong>{guests} ospiti</strong> il{' '}
                     <strong>{date}</strong> alle ore <strong>{timeSlot}</strong>. Riceverai a breve
                     l&apos;email di conferma ufficiale.
                   </p>
@@ -1217,7 +1248,7 @@ export const ComingSoonPage: React.FC<ComingSoonPageProps> = ({
                 </div>
               ) : (
                 <form onSubmit={handleBookingSubmit} className="space-y-4">
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                       <label className="block font-epilogue text-xs font-bold uppercase text-[#1D1C13] mb-1">
                         Data *
@@ -1229,29 +1260,6 @@ export const ComingSoonPage: React.FC<ComingSoonPageProps> = ({
                         onChange={(e) => handleDateChange(e.target.value)}
                         className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#E8E2D4] text-xs font-work focus:border-dock-burgundy focus:outline-none"
                       />
-                    </div>
-
-                    <div>
-                      <label className="block font-epilogue text-xs font-bold uppercase text-[#1D1C13] mb-1">
-                        Orario *
-                      </label>
-                      <select
-                        value={timeSlot}
-                        onChange={(e) => setTimeSlot(e.target.value)}
-                        disabled={closedOnSelectedDate}
-                        required
-                        className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#E8E2D4] text-xs font-work focus:border-dock-burgundy focus:outline-none disabled:opacity-60 disabled:cursor-not-allowed"
-                      >
-                        {closedOnSelectedDate ? (
-                          <option value="">Chiuso il lunedì</option>
-                        ) : (
-                          availableTimeSlots.map((slot) => (
-                            <option key={slot} value={slot}>
-                              {slot}
-                            </option>
-                          ))
-                        )}
-                      </select>
                     </div>
 
                     <div>
@@ -1268,6 +1276,60 @@ export const ComingSoonPage: React.FC<ComingSoonPageProps> = ({
                             {n} {n === 1 ? 'Ospite' : 'Ospiti'}
                           </option>
                         ))}
+                      </select>
+                    </div>
+
+                    <div>
+                      <label className="block font-epilogue text-xs font-bold uppercase text-[#1D1C13] mb-1">
+                        Momento / Servizio *
+                      </label>
+                      <select
+                        value={mealPeriod}
+                        onChange={(e) => handleMealPeriodChange(e.target.value as BookingMoment | '')}
+                        disabled={closedOnSelectedDate}
+                        required
+                        className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#E8E2D4] text-xs font-work focus:border-dock-burgundy focus:outline-none disabled:opacity-60 disabled:cursor-not-allowed"
+                      >
+                        {closedOnSelectedDate ? (
+                          <option value="">Chiuso il lunedì</option>
+                        ) : (
+                          <>
+                            <option value="">Scegli: Pranzo, Aperitivo, Cena, Dopo Cena</option>
+                            {BOOKING_MOMENT_OPTIONS.map((opt) => {
+                              const available = isMomentAvailableOnDate(date, opt.id);
+                              return (
+                                <option key={opt.id} value={opt.id} disabled={!available}>
+                                  {opt.label} ({available ? opt.timeRangeLabel : 'Non disp. il sabato'})
+                                </option>
+                              );
+                            })}
+                          </>
+                        )}
+                      </select>
+                    </div>
+
+                    <div>
+                      <label className="block font-epilogue text-xs font-bold uppercase text-[#1D1C13] mb-1">
+                        Orario *
+                      </label>
+                      <select
+                        value={timeSlot}
+                        onChange={(e) => setTimeSlot(e.target.value)}
+                        disabled={closedOnSelectedDate || !mealPeriod}
+                        required
+                        className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#E8E2D4] text-xs font-work focus:border-dock-burgundy focus:outline-none disabled:opacity-60 disabled:cursor-not-allowed"
+                      >
+                        {closedOnSelectedDate ? (
+                          <option value="">Chiuso il lunedì</option>
+                        ) : !mealPeriod ? (
+                          <option value="">Seleziona prima il momento</option>
+                        ) : (
+                          availableTimeSlots.map((slot) => (
+                            <option key={slot} value={slot}>
+                              {slot}
+                            </option>
+                          ))
+                        )}
                       </select>
                     </div>
                   </div>
@@ -1361,7 +1423,7 @@ export const ComingSoonPage: React.FC<ComingSoonPageProps> = ({
 
                     <button
                       type="submit"
-                      disabled={isSubmitting || closedOnSelectedDate}
+                      disabled={isSubmitting || closedOnSelectedDate || !mealPeriod || !timeSlot}
                       className="w-full sm:w-auto px-8 py-4 rounded-xl bg-dock-burgundy hover:bg-dock-burgundy-dark text-white font-chunky text-sm uppercase tracking-wider shadow-lg border border-dock-burgundy-light transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                       {isSubmitting ? 'Invio in corso...' : 'CONFERMA PRENOTAZIONE TAVOLO'}
