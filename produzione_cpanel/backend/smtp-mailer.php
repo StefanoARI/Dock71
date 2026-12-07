@@ -253,7 +253,7 @@ if (!function_exists('buildDock71EmailHtml')) {
             <p style='font-size:14px;line-height:1.6;color:#1D1C13;'>Ciao <strong>{$safeName}</strong>,</p>
             <div style='font-size:14px;line-height:1.6;color:#554245;'>{$bodyHtml}</div>
             {$detailsTable}
-            <p style='font-size:12px;color:#7A7265;margin-top:22px;line-height:1.5;'>Per qualsiasi necessità puoi contattarci telefonicamente al <strong>+39 031 712063</strong> oppure rispondere direttamente a questa email (<a href='mailto:info@dock71birreria.it' style='color:#7B2039;font-weight:bold;'>info@dock71birreria.it</a>).</p>
+            <p style='font-size:12px;color:#7A7265;margin-top:22px;line-height:1.5;'>Per qualsiasi necessità puoi contattarci telefonicamente al <strong>031 4487120</strong> oppure rispondere direttamente a questa email (<a href='mailto:info@dock71birreria.it' style='color:#7B2039;font-weight:bold;'>info@dock71birreria.it</a>).</p>
         </div>
         <div style='background-color:#F3EDDF;padding:14px 24px;text-align:center;border-top:1px solid #E8E2D4;font-size:11px;color:#7A7265;'>
             © " . date('Y') . " Dock 71 Cantù • Via Milano 71, 22063 Cantù (CO)

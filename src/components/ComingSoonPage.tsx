@@ -527,11 +527,11 @@ export const ComingSoonPage: React.FC<ComingSoonPageProps> = ({
                 <span>Mar–Ven &amp; Dom: 12–14:30 / 18:30–00 • Sab: 18:30–01 • Lun: Chiuso</span>
               </div>
               <a
-                href="tel:+39031712063"
+                href="tel:0314487120"
                 className="flex items-center gap-1.5 text-[#7B2039] font-bold hover:underline cursor-pointer"
               >
                 <span className="material-symbols-outlined notranslate text-[18px]">call</span>
-                <span>+39 031 712063</span>
+                <span>031 4487120</span>
               </a>
             </div>
           </div>
@@ -1441,7 +1441,7 @@ export const ComingSoonPage: React.FC<ComingSoonPageProps> = ({
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-center gap-4 text-xs text-[#7A7265] text-center">
           <div>
             © {new Date().getFullYear()} <strong>DOCK 71 CANTÙ</strong> • Via Milano 71, 22063 Cantù
-            (CO) • Tel. +39 031 712063
+            (CO) • Tel. 031 4487120
           </div>
         </div>
       </footer>

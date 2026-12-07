@@ -83,7 +83,7 @@ const SEO_CONFIG_BY_PAGE: Record<SeoPageKey, SeoMetaConfig> = {
   contatti: {
     title: 'Contatti, Orari e Come Raggiungerci | Dock 71 Via Milano 71 Cantù',
     description:
-      'Contatta Dock 71 a Cantù in Via Milano 71: orari di apertura pranzo e cena, parcheggio dedicato, telefono +39 031 712063, WhatsApp e modulo richieste.',
+      'Contatta Dock 71 a Cantù in Via Milano 71: orari di apertura pranzo e cena, parcheggio dedicato, telefono 031 4487120, WhatsApp e modulo richieste.',
     keywords:
       'contatti Dock 71 Cantù, telefono Dock 71, indirizzo Dock 71 Via Milano 71, orari apertura pub Cantù, parcheggio Dock 71',
     robots: 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1',

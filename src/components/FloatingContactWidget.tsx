@@ -175,7 +175,7 @@ export const FloatingContactWidget: React.FC<{
     trackContactClick('phone_call');
     setIsOpen(false);
     // [INSERISCI_NUMERO_TELEFONO]
-    window.location.href = `tel:+${PHONE_NUMBER}`;
+    window.location.href = `tel:${PHONE_NUMBER}`;
   };
 
   // Azione 3: Modulo di contatto

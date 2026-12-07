@@ -248,7 +248,7 @@ function buildDock71EmailHtml(
       <p style="font-size:14px;line-height:1.6;color:#1D1C13;">Ciao <strong>${escapeHtml(customerName || 'Cliente')}</strong>,</p>
       <div style="font-size:14px;line-height:1.6;color:#554245;">${bodyHtml}</div>
       ${detailsTable}
-      <p style="font-size:12px;color:#7A7265;margin-top:22px;line-height:1.5;">Per qualsiasi necessità puoi contattarci telefonicamente al <strong>+39 031 712063</strong> oppure rispondere direttamente a questa email (<a href="mailto:info@dock71birreria.it" style="color:#7B2039;font-weight:bold;">info@dock71birreria.it</a>).</p>
+      <p style="font-size:12px;color:#7A7265;margin-top:22px;line-height:1.5;">Per qualsiasi necessità puoi contattarci telefonicamente al <strong>031 4487120</strong> oppure rispondere direttamente a questa email (<a href="mailto:info@dock71birreria.it" style="color:#7B2039;font-weight:bold;">info@dock71birreria.it</a>).</p>
     </div>
     <div style="background-color:#F3EDDF;padding:14px 24px;text-align:center;border-top:1px solid #E8E2D4;font-size:11px;color:#7A7265;">
       © ${new Date().getFullYear()} Dock 71 Cantù • Via Milano 71, 22063 Cantù (CO)
@@ -726,7 +726,7 @@ async function handleCrmPost(req: express.Request, res: express.Response) {
             customerName,
             `<p>Ti ringraziamo per aver scelto <strong>Dock 71 Cantù</strong>. Purtroppo non ci è possibile confermare la tua richiesta di prenotazione per il seguente motivo:</p>
              <div style="padding:14px 16px;background:#FEE2E2;border-left:4px solid #7B2039;border-radius:8px;margin:14px 0;color:#7B2039;font-weight:bold;">${safeReason}</div>
-             <p>Saremo felici di accoglierti in un'altra fascia oraria o in un'altra serata: puoi contattarci direttamente al <strong>+39 031 712063</strong>.</p>`,
+             <p>Saremo felici di accoglierti in un'altra fascia oraria o in un'altra serata: puoi contattarci direttamente al <strong>031 4487120</strong>.</p>`,
             {
               'Codice Richiesta': `#${bookingCode}`,
               ...(mealPeriod ? { 'Servizio / Fascia': mealPeriod } : {}),

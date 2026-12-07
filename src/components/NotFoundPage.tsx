@@ -70,7 +70,7 @@ export const NotFoundPage: React.FC<NotFoundPageProps> = ({
             {/* 1. Chiamata Diretta */}
             {/* [INSERISCI_NUMERO_TELEFONO] */}
             <a
-              href={`tel:+${PHONE_NUMBER}`}
+              href={`tel:${PHONE_NUMBER}`}
               className="flex items-center gap-3 p-3 rounded-xl bg-white border border-[#E8E2D4] hover:border-dock-burgundy transition-all group shadow-xs"
             >
               <div className="w-9 h-9 rounded-lg bg-dock-burgundy text-white flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">

@@ -533,7 +533,7 @@ if ($action === 'update_booking_status') {
             $subject = "Aggiornamento Richiesta Prenotazione #{$bookingCode} - Dock 71 Cantù";
             $bodyHtml = "<p>Ti ringraziamo per aver scelto <strong>Dock 71 Cantù</strong>. Purtroppo non ci è possibile confermare la tua richiesta di prenotazione per il seguente motivo:</p>
                          <div style='padding:14px 16px;background:#FEE2E2;border-left:4px solid #7B2039;border-radius:8px;margin:14px 0;color:#7B2039;font-weight:bold;'>{$safeReason}</div>
-                         <p>Saremo felici di accoglierti in un'altra fascia oraria o in un'altra serata: puoi contattarci direttamente al <strong>+39 031 712063</strong>.</p>";
+                         <p>Saremo felici di accoglierti in un'altra fascia oraria o in un'altra serata: puoi contattarci direttamente al <strong>031 4487120</strong>.</p>";
             $rejectDetails = [
                 'Codice Richiesta' => '#' . $bookingCode,
             ];
