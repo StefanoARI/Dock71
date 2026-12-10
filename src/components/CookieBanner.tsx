@@ -28,6 +28,8 @@ export const CookieBanner: React.FC<{
         setIsVisible(true);
       } else {
         const parsed: CookiePreferences = JSON.parse(saved);
+        setAnalyticsConsent(Boolean(parsed.analytics));
+        setMarketingConsent(Boolean(parsed.marketing));
         applyConsents(parsed, false);
       }
     } catch {
@@ -47,20 +49,19 @@ export const CookieBanner: React.FC<{
 
   // Iniezione o abilitazione dinamica degli script solo dopo il rilascio del consenso
   const applyConsents = (prefs: CookiePreferences, shouldLog: boolean = true) => {
-    // 1. Analytics (GA4)
-    if (prefs.analytics) {
-      if (typeof window !== 'undefined' && typeof (window as any).gtag === 'function') {
-        (window as any).gtag('consent', 'update', {
-          analytics_storage: 'granted'
-        });
-      }
+    // 1. Analytics (GA4 / GTM Consent Mode)
+    if (typeof window !== 'undefined' && typeof (window as any).gtag === 'function') {
+      (window as any).gtag('consent', 'update', {
+        analytics_storage: prefs.analytics ? 'granted' : 'denied',
+        ad_storage: prefs.marketing ? 'granted' : 'denied',
+        ad_user_data: prefs.marketing ? 'granted' : 'denied',
+        ad_personalization: prefs.marketing ? 'granted' : 'denied',
+      });
     }
 
     // 2. Marketing (Meta Pixel & TikTok Pixel)
-    if (prefs.marketing) {
-      if (typeof window !== 'undefined' && typeof (window as any).fbq === 'function') {
-        (window as any).fbq('consent', 'grant');
-      }
+    if (typeof window !== 'undefined' && typeof (window as any).fbq === 'function') {
+      (window as any).fbq('consent', prefs.marketing ? 'grant' : 'revoke');
     }
 
     // Salva il consenso localmente

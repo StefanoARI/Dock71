@@ -1,4 +1,5 @@
 import React from 'react';
+import { createTrackingEventId, trackFormLead } from '../utils/tracking';
 
 interface ThankYouPageProps {
   type: 'contact' | 'booking';
@@ -13,34 +14,24 @@ export const ThankYouPage: React.FC<ThankYouPageProps> = ({
   onOpenBooking,
   bookingCode
 }) => {
-  // Tracciamento Conversioni Standard "Lead" per Google Analytics, Meta Pixel e TikTok Pixel
+  // Fallback conversione Lead solo se la ThankYouPage viene raggiunta senza passare da addBooking/addContact
   React.useEffect(() => {
     try {
-      // 1. Google Analytics 4 (gtag)
-      if (typeof window !== 'undefined' && typeof (window as any).gtag === 'function') {
-        (window as any).gtag('event', 'generate_lead', {
-          event_category: 'form',
-          event_label: type === 'contact' ? 'contact_form' : 'booking_form'
-        });
+      const lastTrackedTs = typeof window !== 'undefined' ? Number((window as any).__DOCK71_LAST_LEAD_TS__ || 0) : 0;
+      if (lastTrackedTs > 0 && Date.now() - lastTrackedTs < 15000) {
+        return;
       }
-
-      // 2. Meta Pixel (fbq)
-      if (typeof window !== 'undefined' && typeof (window as any).fbq === 'function') {
-        (window as any).fbq('track', 'Lead', {
-          content_name: type === 'contact' ? 'Richiesta Contatto' : 'Richiesta Prenotazione'
-        });
-      }
-
-      // 3. TikTok Pixel (ttq)
-      if (typeof window !== 'undefined' && (window as any).ttq && typeof (window as any).ttq.track === 'function') {
-        (window as any).ttq.track('SubmitForm', {
-          description: type === 'contact' ? 'contact_lead' : 'booking_lead'
-        });
-      }
+      trackFormLead({
+        eventId: createTrackingEventId('lead_ty'),
+        formType: type === 'contact' ? 'contact' : 'booking',
+        formName: type === 'contact' ? 'Richiesta Contatto' : 'Richiesta Prenotazione',
+        source: 'ThankYouPage',
+        bookingCode,
+      });
     } catch (err) {
       console.debug('Conversion pixel tracking handled:', err);
     }
-  }, [type]);
+  }, [type, bookingCode]);
 
   const isContact = type === 'contact';
 

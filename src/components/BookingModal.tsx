@@ -10,6 +10,7 @@ import {
   isDateClosed,
   isMomentAvailableOnDate,
 } from '../utils/openingHours';
+import { trackWhatsAppClick } from '../utils/tracking';
 
 interface BookingModalProps {
   isOpen: boolean;
@@ -121,7 +122,9 @@ export const BookingModal: React.FC<BookingModalProps> = ({
       `• Sala preferita: ${selectedRoom}\n` +
       (notes ? `• Note: ${notes}` : '')
     );
-    window.location.href = `https://wa.me/390314487120?text=${text}`;
+    const waUrl = `https://wa.me/390314487120?text=${text}`;
+    trackWhatsAppClick('booking_modal', waUrl);
+    window.location.href = waUrl;
   };
 
   const resetAndClose = () => {

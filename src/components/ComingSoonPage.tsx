@@ -514,12 +514,19 @@ export const ComingSoonPage: React.FC<ComingSoonPageProps> = ({
 
             {/* Info Pill Strip */}
             <div className="pt-6 flex flex-wrap items-center justify-center gap-4 sm:gap-8 text-xs sm:text-sm text-[#554245] font-medium">
-              <div className="flex items-center gap-1.5">
+              <a
+                href="https://maps.google.com/?q=Via+Milano+71,+22063+Cantu+CO"
+                target="_blank"
+                rel="noopener noreferrer"
+                data-track-location="coming_soon_info"
+                data-track-destination="Dock 71 Cantù - Via Milano 71"
+                className="flex items-center gap-1.5 hover:text-[#7B2039] hover:underline transition-colors cursor-pointer"
+              >
                 <span className="material-symbols-outlined notranslate text-[18px] text-[#7B2039]">
                   location_on
                 </span>
                 <span>Via Milano 71, 22063 Cantù (CO)</span>
-              </div>
+              </a>
               <div className="flex items-center gap-1.5">
                 <span className="material-symbols-outlined notranslate text-[18px] text-[#336859]">
                   schedule
@@ -528,6 +535,7 @@ export const ComingSoonPage: React.FC<ComingSoonPageProps> = ({
               </div>
               <a
                 href="tel:0314487120"
+                data-track-location="coming_soon_info_phone"
                 className="flex items-center gap-1.5 text-[#7B2039] font-bold hover:underline cursor-pointer"
               >
                 <span className="material-symbols-outlined notranslate text-[18px]">call</span>

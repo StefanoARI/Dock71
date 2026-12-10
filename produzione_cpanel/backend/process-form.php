@@ -11,6 +11,7 @@
 
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/smtp-mailer.php';
+require_once __DIR__ . '/meta-capi-helper.php';
 
 @set_time_limit(60);
 
@@ -237,6 +238,27 @@ if ($action === 'contact') {
         error_log('Contact SMTP warning: ' . implode(' | ', array_filter([$adminSmtpError, $clientSmtpError])));
     }
 
+    // Meta Conversions API (Server-Side) - Evento Lead con deduplicazione 1:1
+    $metaEventId = preg_replace('/[^a-zA-Z0-9_\-.]/', '', (string)($inputData['meta_event_id'] ?? ''));
+    if (!is_string($metaEventId) || $metaEventId === '') {
+        $metaEventId = 'lead_ct_' . ($insertedId > 0 ? (string)$insertedId : bin2hex(random_bytes(6)));
+    }
+    $capiResult = dock71SendMetaCapiEvent([
+        'event_name'       => 'Lead',
+        'event_id'         => $metaEventId,
+        'event_source_url' => (string)($inputData['event_source_url'] ?? 'https://www.dock71birreria.it/contatti'),
+        'fbp'              => (string)($inputData['meta_fbp'] ?? ''),
+        'fbc'              => (string)($inputData['meta_fbc'] ?? ''),
+        'email'            => $email,
+        'phone'            => $phone,
+        'name'             => $name,
+        'custom_data'      => [
+            'content_name'     => $subject ?: 'Richiesta Contatto',
+            'content_category' => 'contact',
+            'status'           => 'submitted',
+        ],
+    ]);
+
     if ($isAjax) {
         header('Content-Type: application/json; charset=UTF-8');
         echo json_encode([
@@ -244,6 +266,10 @@ if ($action === 'contact') {
             'id'               => $insertedId,
             'client_mail_sent' => $clientSent,
             'admin_mail_sent'  => $adminSent,
+            'meta_capi'        => [
+                'sent'     => !empty($capiResult['sent']),
+                'event_id' => $capiResult['event_id'] ?? $metaEventId,
+            ],
         ]);
         exit;
     }
@@ -409,6 +435,29 @@ if ($action === 'booking') {
         error_log('Booking SMTP warning: ' . implode(' | ', array_filter([$adminSmtpError, $clientSmtpError])));
     }
 
+    // Meta Conversions API (Server-Side) - Evento Lead con deduplicazione 1:1
+    $metaEventId = preg_replace('/[^a-zA-Z0-9_\-.]/', '', (string)($inputData['meta_event_id'] ?? ''));
+    if (!is_string($metaEventId) || $metaEventId === '') {
+        $metaEventId = 'lead_bk_' . strtolower(preg_replace('/[^a-zA-Z0-9\-]/', '', $bookingCode));
+    }
+    $capiResult = dock71SendMetaCapiEvent([
+        'event_name'       => 'Lead',
+        'event_id'         => $metaEventId,
+        'event_source_url' => (string)($inputData['event_source_url'] ?? 'https://www.dock71birreria.it/prenota'),
+        'fbp'              => (string)($inputData['meta_fbp'] ?? ''),
+        'fbc'              => (string)($inputData['meta_fbc'] ?? ''),
+        'email'            => $email,
+        'phone'            => $phone,
+        'name'             => $name,
+        'custom_data'      => [
+            'content_name'     => 'Prenotazione Tavolo',
+            'content_category' => 'booking',
+            'booking_code'     => $bookingCode,
+            'num_guests'       => $guests,
+            'status'           => 'submitted',
+        ],
+    ]);
+
     if ($isAjax) {
         header('Content-Type: application/json; charset=UTF-8');
         echo json_encode([
@@ -417,6 +466,10 @@ if ($action === 'booking') {
             'booking_code'     => $bookingCode,
             'client_mail_sent' => $clientSent,
             'admin_mail_sent'  => $adminSent,
+            'meta_capi'        => [
+                'sent'     => !empty($capiResult['sent']),
+                'event_id' => $capiResult['event_id'] ?? $metaEventId,
+            ],
         ]);
         exit;
     }

@@ -22,6 +22,103 @@ const ADMIN_PASS = process.env.ADMIN_PASS || '';
 const ADMIN_TOTP_SECRET = (process.env.ADMIN_TOTP_SECRET || '').trim();
 const SESSION_SECRET = process.env.SESSION_SECRET || crypto.randomBytes(32).toString('hex');
 
+const META_PIXEL_ID = (process.env.META_PIXEL_ID || '1091351930345742').trim();
+const META_CAPI_TOKEN = (process.env.META_CAPI_TOKEN || '').trim();
+const META_CAPI_TEST_EVENT_CODE = (process.env.META_CAPI_TEST_EVENT_CODE || '').trim();
+
+function metaSha256Norm(val: string): string {
+  const clean = val.trim().toLowerCase();
+  return clean ? crypto.createHash('sha256').update(clean).digest('hex') : '';
+}
+
+function metaNormalizePhoneHash(phone: string): string {
+  let digits = phone.replace(/\D+/g, '');
+  if (!digits) return '';
+  if (digits.startsWith('00')) digits = digits.slice(2);
+  if (digits.length >= 9 && digits.length <= 11 && !digits.startsWith('39')) {
+    digits = `39${digits}`;
+  }
+  return digits.length >= 8 ? crypto.createHash('sha256').update(digits).digest('hex') : '';
+}
+
+async function sendMetaCapiEvent(params: {
+  eventName: string;
+  eventId: string;
+  eventSourceUrl?: string;
+  clientIp?: string;
+  userAgent?: string;
+  fbp?: string;
+  fbc?: string;
+  email?: string;
+  phone?: string;
+  name?: string;
+  customData?: Record<string, string | number>;
+}): Promise<{ sent: boolean; eventId: string }> {
+  const eventId = (params.eventId || `srv_${crypto.randomBytes(8).toString('hex')}`).slice(0, 128);
+  if (!META_PIXEL_ID || !META_CAPI_TOKEN) {
+    return { sent: false, eventId };
+  }
+
+  const userData: Record<string, unknown> = {};
+  if (params.clientIp && params.clientIp !== '0.0.0.0') {
+    userData.client_ip_address = params.clientIp;
+  }
+  if (params.userAgent) {
+    userData.client_user_agent = params.userAgent.slice(0, 500);
+  }
+  if (params.fbp && /^[a-zA-Z0-9._\-]{1,200}$/.test(params.fbp)) {
+    userData.fbp = params.fbp;
+  }
+  if (params.fbc && /^[a-zA-Z0-9._\-]{1,200}$/.test(params.fbc)) {
+    userData.fbc = params.fbc;
+  }
+  if (params.email) {
+    const em = metaSha256Norm(params.email);
+    if (em) userData.em = [em];
+  }
+  if (params.phone) {
+    const ph = metaNormalizePhoneHash(params.phone);
+    if (ph) userData.ph = [ph];
+  }
+  if (params.name) {
+    const parts = params.name.trim().replace(/\s+/g, ' ').split(' ');
+    const fn = metaSha256Norm(parts[0] || '');
+    const ln = metaSha256Norm(parts.slice(1).join(' '));
+    if (fn) userData.fn = [fn];
+    if (ln) userData.ln = [ln];
+  }
+
+  const eventPayload: Record<string, unknown> = {
+    event_name: params.eventName,
+    event_time: Math.floor(Date.now() / 1000),
+    event_id: eventId,
+    action_source: 'website',
+    event_source_url: (params.eventSourceUrl || 'https://www.dock71birreria.it/').slice(0, 1000),
+    user_data: userData,
+  };
+  if (params.customData && Object.keys(params.customData).length > 0) {
+    eventPayload.custom_data = params.customData;
+  }
+
+  const payload: Record<string, unknown> = { data: [eventPayload] };
+  if (META_CAPI_TEST_EVENT_CODE) {
+    payload.test_event_code = META_CAPI_TEST_EVENT_CODE;
+  }
+
+  try {
+    const endpoint = `https://graph.facebook.com/v21.0/${encodeURIComponent(META_PIXEL_ID)}/events?access_token=${encodeURIComponent(META_CAPI_TOKEN)}`;
+    const res = await fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify(payload),
+      signal: AbortSignal.timeout(3000),
+    });
+    return { sent: res.ok, eventId };
+  } catch {
+    return { sent: false, eventId };
+  }
+}
+
 const memoryBookings: Array<Record<string, unknown>> = [];
 const memoryContacts: Array<Record<string, unknown>> = [];
 const memoryConsents: Array<Record<string, unknown>> = [];
@@ -599,11 +696,33 @@ async function handleCrmPost(req: express.Request, res: express.Response) {
       email || COMPANY_NOTIFICATION_EMAIL
     );
 
+    const metaEventId = String(body.meta_event_id || `lead_bk_${bookingCode}`).replace(/[^a-zA-Z0-9_\-.]/g, '');
+    const capiRes = await sendMetaCapiEvent({
+      eventName: 'Lead',
+      eventId: metaEventId,
+      eventSourceUrl: String(body.event_source_url || 'https://www.dock71birreria.it/prenota'),
+      clientIp: ip,
+      userAgent: String(req.headers['user-agent'] || ''),
+      fbp: String(body.meta_fbp || ''),
+      fbc: String(body.meta_fbc || ''),
+      email,
+      phone,
+      name,
+      customData: {
+        content_name: 'Prenotazione Tavolo',
+        content_category: 'booking',
+        booking_code: bookingCode,
+        num_guests: guests,
+        status: 'submitted',
+      },
+    });
+
     res.json({
       success: true,
       booking_code: bookingCode,
       client_mail_sent: clientRes.sent,
       admin_mail_sent: adminRes.sent,
+      meta_capi: { sent: capiRes.sent, event_id: capiRes.eventId },
     });
     return;
   }
@@ -668,10 +787,30 @@ async function handleCrmPost(req: express.Request, res: express.Response) {
       email || COMPANY_NOTIFICATION_EMAIL
     );
 
+    const metaEventId = String(body.meta_event_id || `lead_ct_${Date.now()}`).replace(/[^a-zA-Z0-9_\-.]/g, '');
+    const capiRes = await sendMetaCapiEvent({
+      eventName: 'Lead',
+      eventId: metaEventId,
+      eventSourceUrl: String(body.event_source_url || 'https://www.dock71birreria.it/contatti'),
+      clientIp: ip,
+      userAgent: String(req.headers['user-agent'] || ''),
+      fbp: String(body.meta_fbp || ''),
+      fbc: String(body.meta_fbc || ''),
+      email,
+      phone,
+      name,
+      customData: {
+        content_name: subject || 'Richiesta Contatto',
+        content_category: 'contact',
+        status: 'submitted',
+      },
+    });
+
     res.json({
       success: true,
       client_mail_sent: clientRes.sent,
       admin_mail_sent: adminRes.sent,
+      meta_capi: { sent: capiRes.sent, event_id: capiRes.eventId },
     });
     return;
   }
@@ -842,6 +981,46 @@ async function startServer() {
   app.post('/backend/process-form.php', handleCrmPost);
   app.get('/produzione_cpanel/backend/process-form.php', handleCrmGet);
   app.post('/produzione_cpanel/backend/process-form.php', handleCrmPost);
+
+  const handleMetaCapiRelay = async (req: express.Request, res: express.Response) => {
+    const ip = getClientIp(req);
+    if (!checkRateLimit(`node_meta_capi_${ip}`, 90, 60 * 1000)) {
+      res.status(429).json({ success: false, error: 'Too many requests' });
+      return;
+    }
+    const payload = (req.body || {}) as Record<string, unknown>;
+    const allowed = new Set(['PageView', 'Contact', 'FindLocation', 'ViewContent']);
+    const eventName = String(payload.eventName || '').replace(/[^a-zA-Z0-9_]/g, '');
+    const eventId = String(payload.eventId || '').replace(/[^a-zA-Z0-9_\-.]/g, '');
+    if (!allowed.has(eventName) || !eventId) {
+      res.status(422).json({ success: false, error: 'Evento o eventId non valido.' });
+      return;
+    }
+    const customData: Record<string, string | number> = {};
+    if (payload.customData && typeof payload.customData === 'object') {
+      for (const [k, v] of Object.entries(payload.customData as Record<string, unknown>)) {
+        const cleanKey = k.replace(/[^a-zA-Z0-9_]/g, '');
+        if (cleanKey && (typeof v === 'string' || typeof v === 'number')) {
+          customData[cleanKey] = typeof v === 'string' ? v.slice(0, 160) : v;
+        }
+      }
+    }
+    const result = await sendMetaCapiEvent({
+      eventName,
+      eventId,
+      eventSourceUrl: String(payload.eventSourceUrl || ''),
+      clientIp: ip,
+      userAgent: String(req.headers['user-agent'] || ''),
+      fbp: String(payload.fbp || ''),
+      fbc: String(payload.fbc || ''),
+      customData,
+    });
+    res.json({ success: true, sent: result.sent, event_id: result.eventId });
+  };
+
+  app.post('/api/meta-capi', handleMetaCapiRelay);
+  app.post('/backend/meta-capi.php', handleMetaCapiRelay);
+  app.post('/produzione_cpanel/backend/meta-capi.php', handleMetaCapiRelay);
 
   if (process.env.NODE_ENV !== 'production') {
     const vite = await createViteServer({

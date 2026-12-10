@@ -31,6 +31,11 @@ import { AdminDashboard } from './components/AdminDashboard';
 import { ComingSoonPage } from './components/ComingSoonPage';
 import { SeoHead } from './components/SeoHead';
 import { useSiteData } from './context/SiteDataContext';
+import {
+  initGlobalLinkTracking,
+  syncInitialPageViewCapi,
+  trackSpaPageView,
+} from './utils/tracking';
 
 // Impostazione temporanea Coming Soon (impostare a false quando si vorrà pubblicare l'intero sito)
 const COMING_SOON_MODE = true;
@@ -66,6 +71,23 @@ export default function App() {
     window.addEventListener('hashchange', checkAdminRoute);
     return () => window.removeEventListener('hashchange', checkAdminRoute);
   }, []);
+
+  // Tracciamento globale conversioni: CAPI PageView iniziale + intercettazione clic tel: / Maps / WhatsApp
+  const initialViewTrackedRef = React.useRef(false);
+  React.useEffect(() => {
+    syncInitialPageViewCapi();
+    return initGlobalLinkTracking();
+  }, []);
+
+  React.useEffect(() => {
+    if (!initialViewTrackedRef.current) {
+      initialViewTrackedRef.current = true;
+      return;
+    }
+    if (currentView === 'admin') return;
+    const viewPath = currentView === 'home' ? '/' : `/${currentView}`;
+    trackSpaPageView(viewPath, document.title || `Dock 71 Cantù - ${currentView}`);
+  }, [currentView]);
 
   const showToast = (msg: string) => {
     setToastMessage(msg);

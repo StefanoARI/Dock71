@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useSiteData } from '../context/SiteDataContext';
+import { trackWhatsAppClick } from '../utils/tracking';
 
 interface ContactPageProps {
   onOpenBooking: () => void;
@@ -51,7 +52,9 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onOpenBooking }) => {
       `Motivo: ${formData.reason}\n` +
       (formData.message ? `Messaggio: ${formData.message}` : '')
     );
-    window.open(`https://wa.me/390314487120?text=${text}`, '_blank');
+    const waUrl = `https://wa.me/390314487120?text=${text}`;
+    trackWhatsAppClick('contact_page_form', waUrl);
+    window.open(waUrl, '_blank');
   };
 
   return (

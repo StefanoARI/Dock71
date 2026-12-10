@@ -9,6 +9,7 @@ import {
   GALLERY_ITEMS
 } from '../data/pubData';
 import { GALLERY_PAGE_ITEMS, GalleryItemData } from '../components/GalleryPage';
+import { createLeadTrackingContext, trackFormLead } from '../utils/tracking';
 
 export interface SeasonalMenuConfig {
   id: string;
@@ -1101,7 +1102,21 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     };
     setBookings(prev => [newBooking, ...prev]);
 
-    // Invia al backend PHP per salvataggio su MySQL + invio email di riepilogo al cliente e notifica a info@dock71birreria.it via SMTP
+    const leadCtx = createLeadTrackingContext();
+    const isPrivateEvent = booking.source === 'Eventi Privati';
+    trackFormLead({
+      eventId: leadCtx.eventId,
+      formType: isPrivateEvent ? 'private_event' : 'booking',
+      formName: isPrivateEvent ? 'Richiesta Evento Privato' : 'Prenotazione Tavolo',
+      source: booking.source,
+      bookingCode: newBooking.bookingCode,
+      guests: newBooking.guests,
+    });
+    if (typeof window !== 'undefined') {
+      (window as any).__DOCK71_LAST_LEAD_TS__ = Date.now();
+    }
+
+    // Invia al backend PHP per salvataggio su MySQL + invio email + Meta CAPI server-side (Lead deduplicato)
     void callBackendCrmApi({
       action: 'booking',
       booking_code: newBooking.bookingCode,
@@ -1113,7 +1128,11 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       time_slot: newBooking.timeSlot,
       guests: newBooking.guests,
       area: newBooking.area,
-      notes: newBooking.notes
+      notes: newBooking.notes,
+      meta_event_id: leadCtx.eventId,
+      meta_fbp: leadCtx.fbp,
+      meta_fbc: leadCtx.fbc,
+      event_source_url: leadCtx.sourceUrl,
     });
 
     // Registra anche il consenso GDPR associato al form di prenotazione
@@ -1286,14 +1305,29 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     };
     setContacts(prev => [newContact, ...prev]);
 
-    // Invia al backend PHP per salvataggio su MySQL + invio email di riepilogo al cliente e notifica a info@dock71birreria.it via SMTP
+    const leadCtx = createLeadTrackingContext();
+    trackFormLead({
+      eventId: leadCtx.eventId,
+      formType: 'contact',
+      formName: newContact.subject || 'Richiesta Contatto',
+      source: newContact.source,
+    });
+    if (typeof window !== 'undefined') {
+      (window as any).__DOCK71_LAST_LEAD_TS__ = Date.now();
+    }
+
+    // Invia al backend PHP per salvataggio su MySQL + invio email + Meta CAPI server-side (Lead deduplicato)
     void callBackendCrmApi({
       action: 'contact',
       name: newContact.name,
       email: newContact.email,
       phone: newContact.phone,
       subject: newContact.subject,
-      message: newContact.message
+      message: newContact.message,
+      meta_event_id: leadCtx.eventId,
+      meta_fbp: leadCtx.fbp,
+      meta_fbc: leadCtx.fbc,
+      event_source_url: leadCtx.sourceUrl,
     });
 
     if (contact.gdprAccepted) {

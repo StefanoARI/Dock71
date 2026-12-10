@@ -42,6 +42,11 @@ if (!defined('SMTP_FROM_EMAIL')) define('SMTP_FROM_EMAIL', getenv('SMTP_FROM_EMA
 if (!defined('SMTP_FROM_NAME')) define('SMTP_FROM_NAME', getenv('SMTP_FROM_NAME') ?: 'Dock 71 Cantù');
 if (!defined('COMPANY_NOTIFICATION_EMAIL')) define('COMPANY_NOTIFICATION_EMAIL', getenv('COMPANY_NOTIFICATION_EMAIL') ?: 'info@dock71birreria.it');
 
+// Configurazione Meta Pixel & Conversions API (Server-Side)
+if (!defined('META_PIXEL_ID')) define('META_PIXEL_ID', getenv('META_PIXEL_ID') ?: '1091351930345742');
+if (!defined('META_CAPI_TOKEN')) define('META_CAPI_TOKEN', getenv('META_CAPI_TOKEN') ?: '');
+if (!defined('META_CAPI_TEST_EVENT_CODE')) define('META_CAPI_TEST_EVENT_CODE', getenv('META_CAPI_TEST_EVENT_CODE') ?: '');
+
 if (file_exists(__DIR__ . '/security.php')) {
     require_once __DIR__ . '/security.php';
 }

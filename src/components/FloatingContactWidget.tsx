@@ -10,6 +10,7 @@ import {
   isDateClosed,
   isMomentAvailableOnDate,
 } from '../utils/openingHours';
+import { trackPhoneClick, trackWhatsAppClick } from '../utils/tracking';
 
 // ============================================================================
 // DOCK 71 CANTÙ - CONFIGURAZIONE CONTATTI RAPIDI
@@ -24,45 +25,26 @@ export const PHONE_NUMBER = '0314487120'; // [INSERISCI_NUMERO_TELEFONO]
 // Messaggio precompilato per WhatsApp
 export const WHATSAPP_DEFAULT_MESSAGE = 'Ciao Dock 71 Cantù! Vorrei maggiori informazioni sul vostro locale o prenotare un tavolo.';
 
-// Interfaccia per il tracciamento sicuro su analytics e pixel
-declare global {
-  interface Window {
-    gtag?: (...args: any[]) => void;
-    fbq?: (...args: any[]) => void;
-    ttq?: {
-      track: (event: string, params?: Record<string, any>) => void;
-    };
-  }
-}
-
 /**
- * Funzione centralizzata di tracciamento al clic sui canali di contatto.
- * Esegue controlli sicuri per evitare errori in console qualora un ad-blocker blocchi gli script.
+ * Funzione centralizzata di tracciamento al clic sui canali di contatto del widget.
  */
 export function trackContactClick(channelName: 'whatsapp' | 'phone_call' | 'contact_form' | 'booking' | 'widget_open') {
   try {
-    // 1. Google Analytics 4 (gtag)
+    if (channelName === 'phone_call') {
+      trackPhoneClick('floating_widget', `tel:${PHONE_NUMBER}`);
+      return;
+    }
+    if (channelName === 'whatsapp') {
+      trackWhatsAppClick('floating_widget', `https://wa.me/${WHATSAPP_NUMBER}`);
+      return;
+    }
+
     if (typeof window !== 'undefined' && typeof window.gtag === 'function') {
       window.gtag('event', 'contact_widget_click', {
-        method: channelName
-      });
-    }
-
-    // 2. Meta Pixel (fbq)
-    if (typeof window !== 'undefined' && typeof window.fbq === 'function') {
-      window.fbq('track', 'Contact', {
-        content_name: channelName
-      });
-    }
-
-    // 3. TikTok Pixel (ttq)
-    if (typeof window !== 'undefined' && window.ttq && typeof window.ttq.track === 'function') {
-      window.ttq.track('Contact', {
-        description: channelName
+        method: channelName,
       });
     }
   } catch (err) {
-    // Silently continue if ad-blocker interferes
     console.debug('Analytics tracking skipped or blocked:', err);
   }
 }

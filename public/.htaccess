@@ -43,7 +43,7 @@ Options -Indexes +FollowSymLinks
 
     # Blocca accesso diretto a file sensibili, config, schema SQL, librerie interne e repository Git
     RewriteRule ^(\.git|\.env|config\.php|config\.example\.php|package\.json|bun\.lock|tsconfig\.json|vite\.config\.ts|server\.ts|\.cpanel\.yml) - [F,L]
-    RewriteRule ^backend/(config|db|security|smtp-mailer)\.php$ - [F,L]
+    RewriteRule ^backend/(config|db|security|smtp-mailer|meta-capi-helper)\.php$ - [F,L]
     RewriteRule ^backend/schema\.sql$ - [F,L]
     RewriteRule ^backend/PHPMailer/ - [F,L]
 

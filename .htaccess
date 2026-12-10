@@ -31,7 +31,7 @@ Options -Indexes +FollowSymLinks
 
     # Blocca accesso a file di configurazione, SQL, sorgenti non compilati e librerie interne
     RewriteRule ^(\.git|\.env|node_modules|src|config\.php|config\.example\.php|package\.json|bun\.lock|tsconfig\.json|vite\.config\.ts|server\.ts|\.cpanel\.yml) - [F,L]
-    RewriteRule ^(produzione_cpanel/|public/)?backend/(config|db|security|smtp-mailer)\.php$ - [F,L]
+    RewriteRule ^(produzione_cpanel/|public/)?backend/(config|db|security|smtp-mailer|meta-capi-helper)\.php$ - [F,L]
     RewriteRule ^(produzione_cpanel/|public/)?backend/schema\.sql$ - [F,L]
     RewriteRule ^(produzione_cpanel/|public/)?backend/PHPMailer/ - [F,L]
 

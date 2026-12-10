@@ -10,6 +10,7 @@ import {
   isDateClosed,
   isMomentAvailableOnDate,
 } from '../utils/openingHours';
+import { trackWhatsAppClick } from '../utils/tracking';
 
 interface BookingPageProps {
   onSuccessToast?: (msg: string) => void;
@@ -107,7 +108,9 @@ export const BookingPage: React.FC<BookingPageProps> = ({ onSuccessToast }) => {
       (bookingType === 'event' ? `• Servizi: ${extraService}\n` : '') +
       (notes ? `• Note: ${notes}` : '')
     );
-    window.open(`https://wa.me/390314487120?text=${text}`, '_blank');
+    const waUrl = `https://wa.me/390314487120?text=${text}`;
+    trackWhatsAppClick('booking_page', waUrl);
+    window.open(waUrl, '_blank');
   };
 
   const resetForm = () => {
