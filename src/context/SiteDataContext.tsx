@@ -333,7 +333,7 @@ const STORAGE_KEYS = {
   SEASONAL: 'dock71_seasonal_menus_v3',
   CATEGORIES: 'dock71_custom_categories_v3',
   MATCHES: 'dock71_dynamic_matches_v3',
-  GALLERY: 'dock71_dynamic_gallery_v3',
+  GALLERY: 'dock71_dynamic_gallery_v4',
   BOOKINGS: 'dock71_crm_bookings_v1',
   CONTACTS: 'dock71_crm_contacts_v1',
   CONSENTS: 'dock71_crm_consents_v1',

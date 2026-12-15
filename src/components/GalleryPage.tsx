@@ -24,7 +24,7 @@ export const GALLERY_PAGE_ITEMS: GalleryItemData[] = [
     category: 'locale',
     cols: 'md:col-span-8',
     ribbonClass: 'checker-ribbon-secondary',
-    image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuDbHjns7VR6Rr1uJ0S5_Yi1uLWl05JYXwHcC72Y_BOYJYLZWuG_ThJaFCqHb0u5xGv9AniOlkshCx4CbFgMdcbNF5jH1R6-_5nWtaRq5PiDzVJOtMb9RpAdzE0s1nQF-dvsiKKTzu6OjqrvEZLId2J96Gwq27i2Am8v6dO4pjq1vLSozu6aTmvkyEKQ96grjQG3iiQ8lLzSCSrOyDu3pCmXsVSZduibkkcmL-gnQdCPgR42JR-MUav47A',
+    image: '/assets/photos/1web.jpg',
     badge1: 'PEZZO UNICO DEL 1912',
     badge1Color: 'bg-[#336859] text-[#FAF5EA]',
     badge2: 'SALA GRU NAVALE',
@@ -37,7 +37,7 @@ export const GALLERY_PAGE_ITEMS: GalleryItemData[] = [
     category: 'birre',
     cols: 'md:col-span-4',
     ribbonClass: 'checker-ribbon',
-    image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuCqnjiAskv6TSQWMwwPiP1NvexXsfawR13qj5Fk88Gj6mEkzQDp0Np-2wyTWPSfKDlomb3fqngmQlwRNA-V87BUD0PVcyrUNLiAgIHO2hwNuPUUcmzeU6Fn5rKBw9TIAWQL5MaBOqHTOex5sy0H-YiRUGGvuUv2slhrdF7EuAGbHZhx22_HNe1xnos-2bK1ZbnzWg6i4BsLTJxm9VVG4Qq-n56lM5dqWR5GFV83KC3e5sNuXeswjK8Eeh2pBhdpamCV-jc',
+    image: '/assets/photos/p-19web.jpg',
     badge1: '14 TAP ON BOARD',
     badge1Color: 'bg-[#ffdeaa] text-[#271900]',
     kicker: 'TAP LIST VIVA',
@@ -49,67 +49,100 @@ export const GALLERY_PAGE_ITEMS: GalleryItemData[] = [
     category: 'burger',
     cols: 'md:col-span-4',
     ribbonClass: 'checker-ribbon',
-    image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuAscAY2jW2mVE9xmZKYOhmcwKDzHuy33sE-WgeeQt7WcTH3-KvKaG2VPAEIm3RpyfYHOhK1PeNCrbwAl3O-0cajAg29hg7q-1LM0UZibIjGOljeLy7i5Kfp04DklHvguESZqS_AcBwB-HWa2GFAmMt6pLsBcNjWBpO7xOHRkdcFh0df_nUe4q305syGXuc-RTQDGuUF9UAsz1j89BSqIPOlI-asHuFiRR0go71nGlH8OJf1HpEVlAKPcZ91pKHnQALHDk4',
+    image: '/assets/photos/p-62web.jpg',
     badge1: 'GRIGLIA ROVENTE',
     badge1Color: 'bg-[#5d0624] text-[#ffffff]',
     title: 'Dockyard Double Smash Burger',
-    description: 'Carne scelta piastrata ad altissima temperatura, crosticina irresistibile e bun artigianale al burro.'
+    description: 'Doppio patty piastrato ad altissima temperatura, cheddar fuso, bacon croccante, salsa BBQ e bun artigianale.'
   },
   {
     id: 'gal-pizza-special',
     category: 'pizza',
     cols: 'md:col-span-4',
     ribbonClass: 'checker-ribbon-secondary',
-    image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuCnjef50GSVYfWN1l1lqlXfYLJa-EODPBW22VR0tqPqmy7l1lQHXyShCjLEEebRfO5trJ0AmckPNJM-et6s-W5Ncd4ZwpQ8g5mvTVNIOZSJviOw0em2Tbk2KZ51IX91ocXsbcxQpoqxPLNbnxvB2otbuOiySVxuCAR8bjqRmdymm2G2yd2NLD9ImX1qZa1ljYg7G5xeFfA24fQn-JWCq2sRNT2CknSZj4ideROjSAnOCW6mHpdrxOck-0PjCymtM9bzjJk',
+    image: '/assets/photos/52web.jpg',
     badge1: 'FARINA & BIGA',
     badge1Color: 'bg-[#336859] text-[#FAF5EA]',
     title: 'Pizza Dock 71 Special',
-    description: 'Bordo alto, alveolatura ariosa e impasto maturato 48 ore. Leggerezza senza compromessi sul sapore.'
+    description: 'Bordo alto, alveolatura ariosa e impasto maturato 48 ore con melanzane, salsiccia, ricotta salata e basilico fresco.'
   },
   {
     id: 'gal-oak-counter',
     category: 'birre',
     cols: 'md:col-span-4',
     ribbonClass: 'checker-ribbon',
-    image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuBNA_BNzG4J0CIg4rn6heFz4pIZ7sWQqAEcLaqfCe4i-qGtLWrEVbhj7fl0fITCuKio0ryTK9ximJ1QJ03vW4uIbSlMLJJM2b92YSfNngIl8A1RE3dCQJvlbhMt3pQPoAUpXyVxzni-nZ-RxSIfRpwPj_7rvQqszTJnuXc51pYbOCa9Z14da0sUKTAghPH-3naAo4e9-yGH8vwYkSkbexZoqo1_T41qZXc7X51g_s3ZLoYYloJ3PnewXQ',
-    badge1: 'ROVERE & OTTONE',
+    image: '/assets/photos/15web.jpg',
+    badge1: '14 SPINE A VISTA',
     badge1Color: 'bg-[#333027] text-[#fff9eb]',
-    title: 'Il Grande Bancone Mastodonte',
-    description: '10 metri lineari di rovere massiccio dove scambiare due chiacchiere e assaggiare le novità spillate al momento.'
+    title: 'Il Grande Bancone del Molo',
+    description: 'Il cuore della taproom tra acciaio e legno industriale dove scambiare due chiacchiere e assaggiare le novità spillate al momento.'
   },
   {
     id: 'gal-black-angus',
     category: 'burger',
     cols: 'md:col-span-6',
     ribbonClass: 'checker-ribbon',
-    image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuBHmE_s-yvO53J1M7aHv9NoKUmjLZvINm6sljgg21jifSHBadruhFTs4VAExQqOx21RRQPDV237NnaccoowcnRSAKwl5Lmi_kB3X4NvfhiqAWvWtoGS0m7JhQL5TYaY3MVGR-BUhFxaxOvQwdxpLIa5Itl9vu1s80Qr8rgw4BSv3pLlFGkskq7VYEx9-5B-eJy9chpKlXuU9UGWNO4cjnmxfLIu7ririIpuU2U3XNGz6sQ5Ms7but4xqw',
-    badge1: 'BRACERIA D\'ECCELLENZA',
+    image: '/assets/photos/p-22web.jpg',
+    badge1: 'CARNE SELEZIONATA',
     badge1Color: 'bg-[#7b2039] text-[#ffffff]',
-    title: 'Tagliata di Black Angus su Pietra Lavica',
-    description: 'Carne frollata 35 giorni, servita sfrigolante al tavolo con rucola selvatica, pomodorini confit e scaglie di Grana Padano 24 mesi.'
+    title: 'Tartare di Manzo Battuta al Coltello',
+    description: 'Carne scelta battuta al coltello, servita con tuorlo d\'uovo cremoso, capperi croccanti e gocce di senape.'
   },
   {
     id: 'gal-dehor-twilight',
     category: 'locale',
     cols: 'md:col-span-6',
     ribbonClass: 'checker-ribbon-secondary',
-    image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuCYj--Zk4j3qz-SfhW_5S2488_Vcy4_G2fEbpAL_i5ro9z44i3o9R1ygOfjVYN5pQYXAMU_rpq5ttZNQhan_Z-9mGMHvRHoLdYfI9mjGFnFDA8NNtuOM0o8-hLAx5u0a8gxbcgftcRD03JEUp-8z3yRHrBJr-gdl9nm6_XsiohrswUt7993Cq5KAhm7xVi13dHnkzG0PprUO-15ahONaOyX_gIasXktc_JJDnlppOT9fNYdeaCNjjGYHg',
-    badge1: 'ESTATE AL MOLO',
+    image: '/assets/photos/8web.jpg',
+    badge1: 'DESIGN INDUSTRIAL',
     badge1Color: 'bg-[#336859] text-[#FAF5EA]',
-    title: 'Il Dehor Estivo Sotto le Luminarie',
-    description: 'L\'aria fresca delle serate canturine, la brezza del dehor e il tintinnio dei bicchieri illuminati da lampadine vintage.'
+    title: 'La Sala delle Vetrate & Capriate',
+    description: 'Luce calda industriale, ampie vetrate colorate e tavoli accoglienti per serate in compagnia e cene di gruppo.'
+  },
+  {
+    id: 'gal-crocchette',
+    category: 'burger',
+    cols: 'md:col-span-4',
+    ribbonClass: 'checker-ribbon',
+    image: '/assets/photos/p-33web.jpg',
+    badge1: 'SFIZI DEL MOLO',
+    badge1Color: 'bg-[#5d0624] text-[#ffffff]',
+    title: 'Crocchette Panate & Salsa della Casa',
+    description: 'Dorate e croccanti fuori, morbide dentro, servite su letto di rucola fresca con salsa cremosa.'
+  },
+  {
+    id: 'gal-forno-pietra',
+    category: 'pizza',
+    cols: 'md:col-span-4',
+    ribbonClass: 'checker-ribbon-secondary',
+    image: '/assets/photos/17web.jpg',
+    badge1: 'COTTURA SU PIETRA',
+    badge1Color: 'bg-[#336859] text-[#FAF5EA]',
+    title: 'Dal Forno Diretto al Tavolo',
+    description: 'Cottura ad alta temperatura per pizze fragranti dal cornicione dorato e leggero.'
+  },
+  {
+    id: 'gal-spillatura',
+    category: 'birre',
+    cols: 'md:col-span-4',
+    ribbonClass: 'checker-ribbon',
+    image: '/assets/photos/18web.jpg',
+    badge1: 'MAESTRI SPILLATORI',
+    badge1Color: 'bg-[#ffdeaa] text-[#271900]',
+    title: 'Spillatura Diretta al Bancone',
+    description: 'Ogni pinta viene servita nel bicchiere giusto alla temperatura ideale dal nostro team.'
   },
   {
     id: 'gal-match-community',
     category: 'community',
     cols: 'md:col-span-12',
     ribbonClass: 'checker-ribbon',
-    image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuDkqHsVzsi8x5trgc1saBzEcpDq3SSfAYC6u-R3L8PsvWgjI1VShuIwNQajk7080A9WmkojAp6zdkOsdyxr1gTtakoJQbqWegiijbLF8JlWE3AeabvpyPGGTGpvgM6jWDCgZbuRdKvum9dOytu-IH3LcwyJTbgz53EGpfWFj19ebNZUwMOeXvNLgE0J16xM7YSNi9MhE3w_NH0aJqH1yr75qXIQiVuevESkOnRRskWejxKsW6LObFwKBQ',
+    image: '/assets/photos/58web.jpg',
     badge1: 'SKY SPORT MATCH NIGHT',
     badge1Color: 'bg-[#ffdeaa] text-[#271900]',
     kicker: 'EMOZIONI IN DIRETTA',
     title: 'Maxischermi Sky Sport & Convivialità',
-    description: 'Non c\'è niente di meglio di un burger colante, una pinta gelata e i novanta minuti più tesi della settimana con gli amici di sempre. Trasmettiamo tutti i big match di Serie A, Champions League, Rugby Sei Nazioni e Formula 1.',
+    description: 'Non c\'è niente di meglio di una pizza fumante, una pinta gelata e i novanta minuti più tesi della settimana con gli amici di sempre. Trasmettiamo tutti i big match di Serie A, Champions League, Rugby Sei Nazioni e Formula 1.',
     extraBadges: ['Audio Immersivo', 'Tavolate Numerose', 'Prenotazione Consigliata']
   }
 ];
@@ -117,28 +150,28 @@ export const GALLERY_PAGE_ITEMS: GalleryItemData[] = [
 export const POLAROID_ITEMS = [
   {
     id: 'pol-1',
-    image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuCCK9DqGPF2iry3qBle1f_L8aKWKi5iw2VyoS78rOEBfC4yTGcy5jN8Z-c1a3FZ7gl4Va59t2lC2xm8AZs50MYAWBZqRT0meJi2vOUwjSrYzRXWarL3QWaGQ7HpUOnNlC5fnEX784gk6eK8wjGTBoghtkbv7w0dN54JGksBmyEo04fb5ebiQhltNW1VdJg83xcJL3LxzcaVRXhY8jL_amAyuuwRZ1WULFJdNATqaplTkv00B6SSKOaV-Q',
+    image: '/assets/photos/26web.jpg',
     handle: '@marco_beerhunter',
     caption: 'Venerdì Sera 🔥',
     rotation: '-rotate-2'
   },
   {
     id: 'pol-2',
-    image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuCKcPTROsm2pMcXC9slytVtprFO5evrZtdwU4Ao5tXSdCZsMT9X3Um2NcOlLhGmKR5O5uQ1vMVhUN1vMlDzZPl815IHOoKktfOuWRwdHkZCZU5WzeROva7YaFAlpsBdeWtEa0mwABQJ-6ShXrJE8urD6ZXrHOQ45D7ub128amiGhpye0eG1_qBrqi_ic9scbfsowreBwdcYN9G8ixk_yYAOXxLKSVVJEIuzLzl-zc1dOueegBijdo_UGg',
+    image: '/assets/photos/63web.jpg',
     handle: '@giulia_foodlover',
     caption: 'Bite of Heaven 🍔',
     rotation: 'rotate-2'
   },
   {
     id: 'pol-3',
-    image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuBafS-_rlQPo7J64oh98Fc9xwFaHVjwuSoAEulocqvbxeem2UIxgvPzxD1fy-FmX6UoJbdYbnwxmyax6RKTTk5h0bT1n_mYA_L8G80_1hAF9-iHOI7G9ebzx53sJUmKh5yGOaYYHNhkl3SNDqNp9tXG9AHmZR71mjTY5HvoBbndFuNOGwUURR63KssSHw4Vjx3m8k8pcWUTe-bvl05iCfYXwoqzzkI3uSh2dCfaxpco2q-1xIuLTKDW7A',
+    image: '/assets/photos/51web.jpg',
     handle: '@la_ciurma_cantu',
     caption: 'Tavolata Storica ⚓',
     rotation: '-rotate-1'
   },
   {
     id: 'pol-4',
-    image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuAn2bx6fH1mTR70aDO-7DuIu-QS-7FhZv21qv_k3fOKw4rkpYLT6H0qptvvJRgt6ZdiSDsq6F6dV4fwIyS4luQunjj10iMAAstJ_XhswEY7vh9VVzSnpASkZ5NMoa3WY3CbehfWkrqXcX_zbdXnsBRopMCw3_Tlb76TlGvr_wFRWT-6AyH3l6vZgkF2jOUrmrBNOzLV8lDyWsvF8k-MaaaPWpOYiOXdkWK7lBPmXN63bCCXiAGjDmXg4w',
+    image: '/assets/photos/p-55web.jpg',
     handle: '@alessio_taster',
     caption: '48h Biga Lover 🍕',
     rotation: 'rotate-3'
@@ -337,7 +370,7 @@ export const GalleryPage: React.FC<GalleryPageProps> = ({
                 >
                   <div className="relative w-full md:w-1/2 h-[280px] overflow-hidden rounded bg-[#f3eddf] shrink-0">
                     <img
-                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                      className="w-full h-full object-cover object-[center_35%] transition-transform duration-500 group-hover:scale-105"
                       src={item.image}
                       alt={item.title}
                     />

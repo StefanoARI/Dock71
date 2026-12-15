@@ -639,7 +639,7 @@ export const BookingPage: React.FC<BookingPageProps> = ({ onSuccessToast }) => {
                 <div
                   className="w-full h-full bg-cover bg-center"
                   style={{
-                    backgroundImage: `url('https://lh3.googleusercontent.com/aida-public/AB6AXuDN4zpjOUoHCRSSCdw8NMwIknNh06AVhnUeuYa1LkhIvqES-Mna8_nWGvdQ5uqe08xHMyugcLT5zt8Xv7CFy04rWmAgywDHCrqXbA87qsvLH5WnoVI_rC-GkrWRFFeuTAwDl9s3s6EU42VM4nGdzkU-8EANqbPVkhv-kQaTvZKwX9II4YlOOO75lVXqi8o5sjuYl4WvRsjVJmUlQTlHhK-lgSE8ZmLm9UO-c_CjkwvZNKIEx2TQCRfdkQ')`
+                    backgroundImage: `url('/assets/photos/8web.jpg')`
                   }}
                 ></div>
                 <div className="absolute inset-0 bg-gradient-to-t from-stone-900/90 via-stone-900/40 to-transparent flex items-end p-5">

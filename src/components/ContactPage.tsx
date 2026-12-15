@@ -305,7 +305,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onOpenBooking }) => {
               <img
                 className="w-full h-full object-cover"
                 alt="Ambiente accogliente di Dock 71 a Cantù"
-                src="https://lh3.googleusercontent.com/aida-public/AB6AXuA59VnQsyNkrXy2ULVyfj0GCz5ACX26RK3rOoNPdX8n2mCaNGz01jnh9zGkWCe4nbkPff68aicyTJ3tET6VRWIMhbySmKZ7e1TaRaSrQa4f_0YbqT8ge6s4lFzKzudwLqd4MY2rJ0aVWMXT6Szw0wWKXqeu5rO1lhpyibna_je9F1EnYCXmt_O1H9aL9K59BqjyipMdXVw0zAhFUqfX5bYAmd32q6-a-HUN9tA8J2S4aFqVme_onl_dxg"
+                src="/assets/photos/4web.jpg"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent flex flex-col justify-end p-6 text-white">
                 <span className="font-marker text-[11px] uppercase tracking-widest text-dock-mustard">

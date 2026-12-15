@@ -37,18 +37,18 @@ export interface GalleryImage {
 
 export const PUB_IMAGES = {
   logo: '/logo-dock71.png',
-  craneHero: 'https://lh3.googleusercontent.com/aida/AEtjO1XxupyxkfMGHwtotjZ4IXSxhNJWBT0dNQMuDHHo-vcmJsTlYqwsVzDGEIrmhCfSVYACanJUq54A9QxP7WCYzXkj7RAx1Hbu8v5o9DW_8C4OJevohNdrk26W4c_cnRq8dX9x-rBvkdHV0utMfnPJSVN6v53E3YCPDlZc3di1GZBrdT8zsn3rY0L2PhorRTrDJJTaugFrg791cggiJiyPsbAEgzWg4nWfZ4S5QPuCZpjwd_gy4PsFMGD0b1uN',
-  pizza: 'https://lh3.googleusercontent.com/aida-public/AB6AXuD9ZyFsk0CAlmIJ-mpx_wcEHWiqPW5Rl-MVFVvU2pSkKBZ9mH2KMDXbMiZxsmJUbep3xzuhuZF-CY8AUlHlmqVVvJ97q0uTEF30Xus2HYuXjZq0gAcWQKnaYxJhSkpqwACovVLp5v1cyVK0I31xE2m3faHmZeO7Ti80Zsirk-_-HSAjNKzfHf8wSzN55Kp4ThHJ-I64SN00iDXPw6wyJiN-JfLKPQ5OMtbCTHEFtjU83cbgX02_EUhB9n_FTrm6aVKX82I',
-  burger: 'https://lh3.googleusercontent.com/aida-public/AB6AXuCM8L475a42ztnNLblYPinK5TI7vzGhlQaj6beNyBRWGwzrKKk7nkXya_FmbrTzO1GiqfmEZle-JY9MLKTXW2GhOjDx1rg44cGqevm6dj0HKZweSadh4gf3WAk4MPmYcrQo2kUU3g08mQl0z0_nQ4tNOAtBrrLcTHi0P0FybqZNunfCKTIIP4cKhsWJrC9GAPi84inzv68kzDj0Hs1hd-kwP7CFwYPTkpE9FK7ULcndZfYhBUp1czaRrh_gDfiHjWNC9W4',
-  beerGlass: 'https://lh3.googleusercontent.com/aida-public/AB6AXuBkhWndZScHkbPn1j2F-_56ws8ZdxZ0zcD8N4WFY6cvbCJ4GjjUzQmxDJurx5_1AbB7WUNi-i5SGiKzeAoKjbBMXs2PQ67TthMRpbKMFsosA0xrmVHWc1qEpIuwgIyf5qNRrQdgkOAxZbweC0gz6UVl6NRdTltFJvxue_yk08f16zOHZics2oCKfxOTRXkrYtQK865LQ0G4Ru_phte7ppM4r-O3RY2KMLHyvieB7uDWiJjfwbvkROJa6YdFjGULHyzwRA4',
-  salaGru: 'https://lh3.googleusercontent.com/aida-public/AB6AXuD3goL5wftOE1Q0Jn3XW9wepLmafYnoLK6DG0YjeA4uu79aNRofuY5m6iNcrj7J8OJy0Rqnq9OiRlkMGV0DjgH2RuZ14npQyjdr3UG23hu3NuOZ2iB-bSlqPXf3DE7bTgQM4SpGr8wPmU01RDROxrJ8oYgCFT86iadh1A78x8cUAlHhanqcwYU1QFoMVuw_iB1_ch2Ys_hbzebLTtAkpK6sIrYifMIGkOw627Wts1p_6dxvqs9779JP_Q',
-  bancone: 'https://lh3.googleusercontent.com/aida-public/AB6AXuCshzopm2dyKZ8PdefKFqR9ZBGUEoyzGv2R7vGEG-8kbFVANGRA9mniz0XHX0R9PGjwciUfYqv8bU5IPxUr_tcONfT_mN7wiB0WMJIkfrSFaPRaRecsg0NM6noOmDFo28o5U5SuIAS7-iWvIkklfFscHsr9baK5kHJE0v5QRzhNNRtwYnBx4sl1HdW5myzqqP6fKxw0g-XeKUZOha0PKLRdDgzLBl3URQS1o800hmeELATtZOJWQkNzGA',
-  terrazza: 'https://lh3.googleusercontent.com/aida-public/AB6AXuBdJCypoTXPCd2SHPvIppJP3_l3VpigEe2vEHsZnpVYx7A_ndDjeDjkGZCYi2KFLY--jaCMMJH2q7ini7mHTUSh8iknaRHJzHKpqH5ggjVTmcrlSNYonTBnbgelp4sxaUVg1s5hHjXZlx1Gf1P5WbAjEKWaertF2YkO7uR6xQcpyZG00Ep0RMp1wZUPCw-4WhCNNUIjKXbPrWcjZCXfKJerw86CoHmanym5aj4sCw4LSaaELlEmQ2Y6PQ',
-  tagliata: 'https://lh3.googleusercontent.com/aida-public/AB6AXuBI4a2J_hEgXqx9tWC1Y_TCI-U_Su4rKR1aXxThUwzEBco1V8WDFmc7Nkv_ZCgqPugR_1p0BWoVL7xHeH1NoTf0QLUVFfyVqcMYNTrDrGGVq_6WL3B1g8XdjLqyHXByZCjmf9gXfsCEJOfut8oNUJfzSkfr_hya7tua-Tml1ExesYI81m2fSyjaL1yWrfqVXCn11eHgpBEqmqA1P9YOGfwUxMbzH01Hi6PjZtXBrk7EB02u6eQg3R8lsU64h33vciahARo',
-  brindisi: 'https://lh3.googleusercontent.com/aida-public/AB6AXuBFMk-u6y6gcaJAUNWnf1miWU_7qoHEL6mvrtpgLccl1y_s-rFZUQvmVMoiZLMwlV-AIOK8-KKvTanFlMKvBNUo-a1tqQydUPqWEpyqhsTuUSkISVShG44leGMAeTPilS-Xt5iDXquUAV5UnCIL95kZDT7rSts3E11xrwS3Nv3fOHlIOhEFM2nH-jcK5pmlha8EZyaDT2E72q-65VIqAbooHaPY5dHbFCtPGEjaaET2HKWWpkf-dMS7yQ',
-  parking: 'https://lh3.googleusercontent.com/aida-public/AB6AXuB3vZX5e3ezCGJYX1SBAVjxi42efKQMEc7i4LIkCF7rbWkQQySwlNrmzsENT6Xa3TYjRHtm-yFfkMn_sFtgrM1GVzDo2VCzByIZIR5Rhydsm-Ui7IFnCLow7mQvvl7eimXksDa_gMvJ74sGD5KkCby15fi9edF_lv9JHKmqZwpgJIfTNCmkQWd0WnxG0O1txTwrhOUMS5G16gryTBLBeecE7_U6nLgWHOSQdLzSTO4pEM95BnpmaTCubQ',
-  entrance: 'https://lh3.googleusercontent.com/aida-public/AB6AXuDAlc_iwTQyiGKMKuni_t3s_P6cCfUkQCWWax2Om4xmZo-S1LilaWg907tKLao9TCrH7NLl99KNBgUW2WsMa2Ml8coBscVHlegeI5TDrh7dYAHCwx7-iU5Oo0FQJAUHl38aoSCIeIhiWBpEktjg7aTgS1b9rj3w8usvKyb31N9FqLPZDChFpozDdpIkiCH9yyFlSaCBZmW-WJTWDOVpvN7nPZ8kNoJEZ_9_zagTFKDWz8LpxTwUlxIXqg',
-  map: 'https://lh3.googleusercontent.com/aida-public/AB6AXuCDlKVmcV3DshijIyVKKD-VmyXPbk5IoDnh7z69nD6nk_THcQZCSx1tRjgaLoYUfzkFoWmbCymaeA-6FJAxi4CtXoVObXVpg2VSXRAkUKfFDFkVwllNQWylyzfgtnN2UFUQLWmzCkslDawiK7o2fnhkIzXV_clXM0xOB5oaupRy5jwhQbW_Qe9cL9hpH_O9SORT7b4SnvwT41hmyS2tXhOn_raBoYzuflF67dFLRtT0PKzcK9rTzHfZ8g',
+  craneHero: '/assets/photos/1web.jpg',
+  pizza: '/assets/photos/59web.jpg',
+  burger: '/assets/photos/p-62web.jpg',
+  beerGlass: '/assets/photos/p-19web.jpg',
+  salaGru: '/assets/photos/p-2web.jpg',
+  bancone: '/assets/photos/15web.jpg',
+  salaVetrate: '/assets/photos/8web.jpg',
+  tartare: '/assets/photos/p-35web.jpg',
+  brindisi: '/assets/photos/51web.jpg',
+  salaPrincipale: '/assets/photos/4web.jpg',
+  angoloOfficina: '/assets/photos/6web.jpg',
+  map: '/assets/photos/mappa-cantu.png',
 };
 
 export const BEER_TAPS: MenuItem[] = [
@@ -502,27 +502,27 @@ export const MATCHES_SCHEDULE: MatchEvent[] = [
 export const GALLERY_ITEMS: GalleryImage[] = [
   {
     id: 'gal-1',
-    url: PUB_IMAGES.tagliata,
-    title: 'Tagliata alla Griglia & Birra Scura',
+    url: PUB_IMAGES.tartare,
+    title: 'Tartare di Manzo & Birra alla Spina',
     category: 'cucina',
     badge: 'VIENI DI GUSTO!',
-    caption: 'Manzo Black Angus cotto a pietra lavica e pinta spillata a regola d’arte.'
+    caption: 'Carne battuta al coltello con tuorlo d’uovo, capperi, senape e pinta spillata a regola d’arte.'
   },
   {
     id: 'gal-2',
     url: PUB_IMAGES.pizza,
-    title: 'Margherita Verace 48 Ore',
+    title: 'Pizza Gourmet Lievitata 48 Ore',
     category: 'cucina',
     badge: 'IL PIACERE È TUTTO VOSTRO',
-    caption: 'Farine a pietra macinate con cura e cornicione alveolato ad alta digeribilità.'
+    caption: 'Farine macinate a pietra, cornicione alveolato e ingredienti selezionati ad alta digeribilità.'
   },
   {
     id: 'gal-3',
     url: PUB_IMAGES.burger,
-    title: 'Bacon Cheese Supreme',
+    title: 'Double Smash Bacon & Cheddar',
     category: 'cucina',
     badge: 'NON TI BASTA MAI!',
-    caption: 'Cheddar cremoso fuso, bacon artigianale croccante e patty battuto al coltello.'
+    caption: 'Doppio patty piastrato, cheddar fuso, bacon artigianale croccante e salsa BBQ della casa.'
   },
   {
     id: 'gal-4',
@@ -543,18 +543,18 @@ export const GALLERY_ITEMS: GalleryImage[] = [
   {
     id: 'gal-6',
     url: PUB_IMAGES.bancone,
-    title: 'Il Grande Bancone in Ottone',
+    title: 'Il Grande Bancone del Molo',
     category: 'birre',
     badge: '14 BRASS TAPS',
-    caption: 'Atmosfera autentica da pub britannico con 30 comode sedute per la degustazione.'
+    caption: 'Atmosfera autentica da pub industriale con le nostre spine a vista e comode sedute per la degustazione.'
   },
   {
     id: 'gal-7',
-    url: PUB_IMAGES.terrazza,
-    title: 'La Terrazza Estiva Sotto le Stelle',
-    category: 'terrazza',
-    badge: 'DEHORS ESTIVO',
-    caption: '40 posti all’aperto illuminati da luci vintage con servizio al tavolo puntuale.'
+    url: PUB_IMAGES.salaVetrate,
+    title: 'La Sala delle Vetrate & Capriate',
+    category: 'locale',
+    badge: 'DESIGN INDUSTRIAL',
+    caption: 'Ampia sala luminosa con vetrate colorate, luci calde vintage e tavoli per ogni compagnia.'
   },
   {
     id: 'gal-8',
@@ -566,11 +566,11 @@ export const GALLERY_ITEMS: GalleryImage[] = [
   },
   {
     id: 'gal-9',
-    url: PUB_IMAGES.parking,
-    title: 'Parcheggio Riservato Gratuito 50+ Posti',
+    url: PUB_IMAGES.salaPrincipale,
+    title: 'La Sala Principale & Tavoli del Molo',
     category: 'locale',
-    badge: 'PARKING FREE',
-    caption: 'Ampio piazzale illuminato e videosorvegliato di fronte e sul retro del locale.'
+    badge: 'VIA MILANO 71',
+    caption: 'Spazi ampi e accoglienti con parcheggio privato gratuito di fronte al locale.'
   }
 ];
 
@@ -592,20 +592,20 @@ export const PUB_ROOMS = [
     tag: 'BAY 02 • 30 SEDUTE',
     featureBadge: '14 BRASS TAPS',
     icon: 'sports_bar',
-    description: 'Autentica atmosfera pub d’oltremanica. Sgabelli comodi in cuoio, dialogo continuo con i nostri mastri spillatori, spine lucenti in ottone e pinte spillate secondo il disciplinare di ogni birrificio.',
+    description: 'Autentica atmosfera pub industriale. Sgabelli comodi, dialogo continuo con i nostri mastri spillatori, spine a vista e pinte spillate secondo il disciplinare di ogni birrificio.',
     spec1: '14 Spine Artigianali a Rotazione',
     spec2: 'Beer Tasting & Chiacchiera',
     image: PUB_IMAGES.bancone
   },
   {
-    id: 'terrazza',
-    name: 'La Terrazza Estiva',
-    tag: 'BAY 03 • 40 POSTI',
-    featureBadge: 'DEHORS ESTIVO',
-    icon: 'deck',
-    description: 'Il dehors perfetto per le tiepide serate estive e primaverili. Luci vintage a filari, servizio al tavolo celere e rilassante brezza estiva sotto il cielo di Cantù lontano dal caos cittadino.',
-    spec1: 'All’Aperto & Zona Riservata',
-    spec2: 'Open Air Vibes',
-    image: PUB_IMAGES.terrazza
+    id: 'sala-vetrate',
+    name: 'La Sala Vetrate & Tavoli',
+    tag: 'BAY 03 • ZONA CONVIVIALE',
+    featureBadge: 'LUCI & DESIGN',
+    icon: 'restaurant',
+    description: 'Un ambiente caldo e spazioso caratterizzato da grandi vetrate colorate e illuminazione industriale vintage, perfetto per cene di gruppo, famiglie e serate in compagnia (con dehors estivo attivo nella bella stagione).',
+    spec1: 'Tavoli Comodi & Ampi Spazi',
+    spec2: 'Atmosfera Industrial Chic',
+    image: PUB_IMAGES.salaVetrate
   }
 ];

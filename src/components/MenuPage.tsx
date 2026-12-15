@@ -724,8 +724,8 @@ export const MenuPage: React.FC<MenuPageProps> = ({ onOpenBooking, initialCatego
                 <div className="rounded-2xl overflow-hidden bg-white border border-[#E5DDD0] shadow-sm">
                   <img
                     className="w-full h-64 object-cover"
-                    alt="Pizza artigianale a lievitazione naturale Dock 71"
-                    src="https://lh3.googleusercontent.com/aida-public/AB6AXuClfXkIPMjS5no7al7VbrPKkn03Tcp9vlhCZYOJy_tptUfvVlNsEEuAfsuH9HPqgktFL4DkgdEgTWbZrbqUcRBJCHw_IertIJMNnRgFgp5GUQxSiSiu8wTGwNTGvUZ3UxrC4DskRBKp04eiGVadJjZMOkdpwkinD4JZ7J3OJA7QPB7GA_U-IfGhbAQkZxZFzV1YqpfXVvPb9S7dHaIiU59XdRJAvTVbaqZZnqnZeaX-hvLvW1P86hQq-Q"
+                    alt="Pizza artigianale a lievitazione naturale nel forno a pietra Dock 71"
+                    src="/assets/photos/17web.jpg"
                   />
                   <div className="p-6 flex flex-col gap-2">
                     <span className="font-marker text-[10px] text-dock-burgundy uppercase tracking-widest font-bold">

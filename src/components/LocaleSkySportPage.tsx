@@ -84,7 +84,7 @@ export const LocaleSkySportPage: React.FC<LocaleSkySportPageProps> = ({ onOpenBo
                   <img
                     className="w-full h-full object-cover"
                     alt="Sala Gru con la storica gru navale di Dock 71 a Cantù"
-                    src="https://lh3.googleusercontent.com/aida-public/AB6AXuDifMM2_bhGsST2K9g2OxXzfru67BVtG1AprdrfzFsIjPb26rG9g4cx_ghnFYIu8PRyjTuo_fgOyFJ4PY13KawJWJOWxAbtdfzNAfLoroWb6bdgPdszZwbfOEaWhl8wRi30Q7hRth1pCVIm6wuHKRnMBt9Y2mP-Ajew7fFx3bNRO2Da-aGqxbhDjV-VeklDxir3UVA1iplgIk9sHqE18gjwwj7KvyQSMNODy0PMCOk5mohF3AAz0auiGg"
+                    src="/assets/photos/1web.jpg"
                   />
                   <div className="absolute bottom-3 left-3 bg-white/95 backdrop-blur-sm px-3.5 py-1.5 rounded-xl text-xs font-mono-tech text-[#1D1C13] font-bold shadow-sm border border-[#E8E2D4]">
                     Focus Architettonico: Gru Centrale &amp; Capriate
@@ -201,9 +201,9 @@ export const LocaleSkySportPage: React.FC<LocaleSkySportPageProps> = ({ onOpenBo
             <div className="bg-white rounded-3xl p-6 shadow-sm border border-[#E8E2D4] flex flex-col gap-4">
               <div className="relative w-full h-80 rounded-2xl overflow-hidden bg-[#EBE5DB]">
                 <img
-                  className="w-full h-full object-cover"
+                  className="w-full h-full object-cover object-[center_35%]"
                   alt="Tifosi e atmosfera live match a Dock 71 Cantù"
-                  src="https://lh3.googleusercontent.com/aida-public/AB6AXuAyy1KIifygbdZBfYAWdQpPY3XYbm0jOCwMRupCn2OH5iURhOU0HRxbVSYubYviqW34pYBNrCQ7XYx4kV_jcFZn7sNVCRaC28O-b_3xfG_-pLsMxL9eW9QcaqKtpXQdu582RN_iShQCCH5Vxxqq_yExrIa1zhM1WlRf8ECDOiHXl09GgEMItoV1cMhCHNThorpnLQux71af6JEfrLbzMJY7uzvmZfmD8UKyR3CT7ffpC3dAsPHjut99iA"
+                  src="/assets/photos/58web.jpg"
                 />
                 <div className="absolute top-4 right-4 bg-dock-burgundy text-white px-3 py-1.5 rounded-xl font-mono-tech text-xs font-bold uppercase tracking-widest shadow-md flex items-center gap-2">
                   <span className="w-2 h-2 rounded-full bg-dock-mustard animate-pulse"></span>
@@ -334,12 +334,12 @@ export const LocaleSkySportPage: React.FC<LocaleSkySportPageProps> = ({ onOpenBo
             <div className="relative rounded-2xl overflow-hidden shadow-sm h-64 lg:h-72 bg-[#EBE5DB] border border-[#E8E2D4]">
               <img
                 className="w-full h-full object-cover"
-                alt="Nachos del Pontile e birre artigianali a Dock 71 Cantù"
-                src="https://lh3.googleusercontent.com/aida-public/AB6AXuAs1tAWX6ZSFaUqyi1a-3ReF1AMQGlvCYmFwZLLN2txUNE13mz6n2eBnVh1XkBbt7DDgLQd_b5EISiIi5bDwsES9Ne3rmCWWZxjpt54cu6vOpG-vtGQPwxw0Odt3Muqu9hxgWMEB4XxcXiTrNn_ntfFkPsre_g-QZNGlDRkxXgXM4U8nXv2TTvwrK4H7iR7nl1ZsbwTe110qG7WWeQAnQbVAZznn9UVOmsk-7bcbBkXYA9c5e8hf3Z3Aw"
+                alt="Brindisi del Terzo Tempo con birre artigianali e pizze al Dock 71 Cantù"
+                src="/assets/photos/51web.jpg"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent flex items-end p-6">
                 <p className="text-white font-work text-xs sm:text-sm">
-                  Il Piatto Iconico: "Nachos del Pontile" con salsa calda al cheddar e pulled pork nostrano.
+                  Rito del Post-Partita: pinte spillate al momento, pizze fumanti e brindisi in compagnia al Molo.
                 </p>
               </div>
             </div>

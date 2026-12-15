@@ -1264,15 +1264,15 @@ export default function App() {
 
             {/* Bento Grid with Authentic Social Visuals */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-5">
-              {/* Photo 1: Bistecca & Birra */}
+              {/* Photo 1: Tartare di Manzo & Birra */}
               <div
                 onClick={() => setSelectedGalleryImg(GALLERY_ITEMS[0])}
                 className="sm:col-span-2 lg:col-span-6 group relative h-80 lg:h-96 rounded-2xl overflow-hidden border-3 border-dock-carbon shadow-[6px_6px_0px_#191B1A] bg-black cursor-pointer"
               >
                 <img
-                  alt="Bistecca alla brace e birra artigianale Dock 71"
+                  alt="Tartare di manzo battuta al coltello e birra artigianale Dock 71"
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
-                  src={PUB_IMAGES.tagliata}
+                  src={PUB_IMAGES.tartare}
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-transparent to-transparent"></div>
                 <div className="absolute top-4 left-4">
@@ -1282,8 +1282,8 @@ export default function App() {
                 </div>
                 <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between text-white">
                   <div>
-                    <span className="font-marker text-xs text-dock-mustard uppercase block">BRACE &amp; CASK BEER</span>
-                    <h4 className="font-chunky text-lg text-white">Tagliata alla Griglia e Birra Scura</h4>
+                    <span className="font-marker text-xs text-dock-mustard uppercase block">CUCINA &amp; CRAFT BEER</span>
+                    <h4 className="font-chunky text-lg text-white">Tartare di Manzo &amp; Birra alla Spina</h4>
                   </div>
                   <span className="p-2 rounded-full bg-white/20 text-white backdrop-blur-sm group-hover:bg-dock-burgundy transition-colors">
                     <span className="material-symbols-outlined notranslate text-[20px]">zoom_in</span>
@@ -1291,7 +1291,7 @@ export default function App() {
                 </div>
               </div>
 
-              {/* Photo 2: Pizza Napoletana 48h */}
+              {/* Photo 2: Pizza Gourmet 48h */}
               <div
                 onClick={() => setSelectedGalleryImg(GALLERY_ITEMS[1])}
                 className="sm:col-span-1 lg:col-span-6 group relative h-80 lg:h-96 rounded-2xl overflow-hidden border-3 border-dock-carbon shadow-[6px_6px_0px_#191B1A] bg-black cursor-pointer"
@@ -1310,7 +1310,7 @@ export default function App() {
                 <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between text-white">
                   <div>
                     <span className="font-marker text-xs text-dock-mustard uppercase block">FORNO A PIETRA</span>
-                    <h4 className="font-chunky text-lg text-white">Margherita Verace 48 Ore</h4>
+                    <h4 className="font-chunky text-lg text-white">Pizza Gourmet Lievitata 48 Ore</h4>
                   </div>
                   <span className="p-2 rounded-full bg-white/20 text-white backdrop-blur-sm group-hover:bg-dock-burgundy transition-colors">
                     <span className="material-symbols-outlined notranslate text-[20px]">zoom_in</span>
@@ -1324,14 +1324,14 @@ export default function App() {
                 className="lg:col-span-4 group relative h-72 rounded-2xl overflow-hidden border-3 border-dock-carbon shadow-[6px_6px_0px_#191B1A] bg-black cursor-pointer"
               >
                 <img
-                  alt="Burger succoso Dock 71"
+                  alt="Double Smash Burger succoso Dock 71"
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
                   src={PUB_IMAGES.burger}
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-transparent to-transparent"></div>
                 <div className="absolute bottom-4 left-4 right-4 text-white">
                   <span className="font-marker text-[11px] text-dock-mustard uppercase block">NON TI BASTA MAI!</span>
-                  <h4 className="font-chunky text-base text-white">Bacon Cheese Supreme</h4>
+                  <h4 className="font-chunky text-base text-white">Double Smash Bacon &amp; Cheddar</h4>
                 </div>
               </div>
 
@@ -1646,51 +1646,51 @@ export default function App() {
                   </div>
                 </a>
 
-                {/* Two Exterior Photos */}
+                {/* Two Interior Photos */}
                 <div className="grid grid-cols-2 gap-4">
                   <div
                     onClick={() => {
                       setSelectedGalleryImg({
-                        id: 'parking-ext',
-                        url: PUB_IMAGES.parking,
-                        title: 'Parcheggio Riservato Dock 71',
+                        id: 'sala-principale-ext',
+                        url: PUB_IMAGES.salaPrincipale,
+                        title: 'La Sala Principale Dock 71',
                         category: 'locale',
-                        badge: '> 50 POSTI AUTO',
-                        caption: 'Ampio piazzale illuminato e videosorvegliato per sostare in totale comodità.'
+                        badge: 'VIA MILANO 71',
+                        caption: 'Spazi ampi e accoglienti al piano terra con parcheggio privato gratuito davanti al locale.'
                       });
                     }}
                     className="h-44 rounded-xl overflow-hidden relative border-2 border-[#E8E2D4] shadow-sm group cursor-pointer"
                   >
                     <img
-                      alt="Parcheggio privato illuminato Dock 71"
+                      alt="Sala principale e tavoli di Dock 71 a Cantù"
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 filter brightness-95"
-                      src={PUB_IMAGES.parking}
+                      src={PUB_IMAGES.salaPrincipale}
                     />
                     <div className="absolute bottom-2 left-2 px-2 py-0.5 bg-white/95 text-[#1D1C13] font-marker text-[10px] uppercase border border-[#E8E2D4] shadow">
-                      AMPIO PARCHEGGIO RISERVATO
+                      SALA PRINCIPALE DEL DOCK
                     </div>
                   </div>
 
                   <div
                     onClick={() => {
                       setSelectedGalleryImg({
-                        id: 'entrance-ext',
-                        url: PUB_IMAGES.entrance,
-                        title: 'Ingresso Principale Dock 71',
+                        id: 'officina-corner-ext',
+                        url: PUB_IMAGES.angoloOfficina,
+                        title: 'Angolo Industriale Dock 71',
                         category: 'locale',
                         badge: 'BENVENUTI AL MOLO',
-                        caption: 'L’atmosfera calda e accogliente del porto ti aspetta in Via Milano 71.'
+                        caption: 'Dettagli industriali tra acciaio, legno e design portuale in Via Milano 71.'
                       });
                     }}
                     className="h-44 rounded-xl overflow-hidden relative border-2 border-[#E8E2D4] shadow-sm group cursor-pointer"
                   >
                     <img
-                      alt="Ingresso accogliente Dock 71 serale"
+                      alt="Dettaglio tavolo e scala industriale al Dock 71"
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 filter brightness-95"
-                      src={PUB_IMAGES.entrance}
+                      src={PUB_IMAGES.angoloOfficina}
                     />
                     <div className="absolute bottom-2 left-2 px-2 py-0.5 bg-dock-burgundy text-white font-marker text-[10px] uppercase border border-white shadow">
-                      INGRESSO PRINCIPALE DOCK
+                      ATMOSFERA INDUSTRIALE DOCK
                     </div>
                   </div>
                 </div>

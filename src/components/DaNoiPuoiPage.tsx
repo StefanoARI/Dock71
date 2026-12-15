@@ -341,8 +341,8 @@ export const DaNoiPuoiPage: React.FC<DaNoiPuoiPageProps> = ({
           <div className="w-full lg:w-1/2 flex flex-col gap-3">
             <div className="relative w-full h-72 sm:h-84 lg:h-96 rounded-2xl overflow-hidden shadow-lg border-2 border-white">
               <img
-                src="https://lh3.googleusercontent.com/aida-public/AB6AXuAc4FYbvnateXHP87Jto-WB0CCg7BV__qXoa6eBouiGT45tHJljvYrntrHBCC3naIOmDjgm0hhrwCc3cj8GG9WXzvUW0UMf6l2o0Syh-4enlC_5euUIk-Ynr7Kr6QRTYwOrvk3OAyYvsqG5qDqxYUa5vioANphgtwH6VUL-_sSilYyM7qS8DTQ_WAWva9zGzmemnWE1SjnBlIA31sQWroyTn1_5J88VeDciVxW18PUkqEaHlKkPxXtvHQ"
-                alt="Pizza artigianale a lenta lievitazione e tagliata al Dock 71 Cantù"
+                src="/assets/photos/p-62web.jpg"
+                alt="Double Smash Burger del Molo e cucina espressa al Dock 71 Cantù"
                 className="w-full h-full object-cover"
               />
               <div className="absolute bottom-4 left-4 bg-[#191B1A]/90 text-white px-3.5 py-2 rounded-xl backdrop-blur-sm flex items-center gap-2 shadow-md border border-[#E0A93B]">
@@ -363,7 +363,7 @@ export const DaNoiPuoiPage: React.FC<DaNoiPuoiPageProps> = ({
           <div className="w-full lg:w-1/2 flex flex-col gap-3">
             <div className="relative w-full h-72 sm:h-84 lg:h-96 rounded-2xl overflow-hidden shadow-lg border-2 border-white">
               <img
-                src="https://lh3.googleusercontent.com/aida-public/AB6AXuBszDT_2df3ukOx8xg1jN4DcDt4CZr8pv63Jo2fzabFxAlrlc-ku5qjx-kEWIe6Bo6XH-hJJqMFtLfIr72r8KDShiu0qjfRNBdqHWNDk0Mu61iv38DoMiQJz72LgaNNIP8EOoeZmh9IrS08N-RRvBJ48fr8bPN24EPex2w1FL9A5ELR65sN68khOAhci1uEF_VT6SJndyECOuSGgnFZI0Mxs9HnJQKDYuC_5xXS-xYa-WTZcsiX9EwhmA"
+                src="/assets/photos/15web.jpg"
                 alt="14 Vie di Birra Artigianale al bancone Dock 71"
                 className="w-full h-full object-cover"
               />
@@ -490,9 +490,9 @@ export const DaNoiPuoiPage: React.FC<DaNoiPuoiPageProps> = ({
           <div className="w-full lg:w-1/2 flex flex-col gap-3">
             <div className="relative w-full h-72 sm:h-84 lg:h-96 rounded-2xl overflow-hidden shadow-2xl border-2 border-[#333836]">
               <img
-                src="https://lh3.googleusercontent.com/aida-public/AB6AXuD0OxtOgHB8N8cwGl4RIXQZvsx81xyZDuB-yArCGJ1K-8M1wOF3GlkgQ2agAAB2duWhC_61eg8wOtAokjQEmn9XEfTqCoIbwz4XwO3GS-kMw9zu_Rjtwo2PewMeDUgfltNLZXL7qwX71qDCkOpNDIAGdJ7iPrn2cxgAHN_jvwkqicc1GN6LdVnajJklHf9BD_afkYzfuE_XYG3d7HmZB9cPVWezjA1jZ1EfKPK4WfXP6V5w-FSBkpvKXA"
+                src="/assets/photos/58web.jpg"
                 alt="Sky Sport Live Schermi al Dock 71"
-                className="w-full h-full object-cover"
+                className="w-full h-full object-cover object-[center_35%]"
               />
               <div className="absolute bottom-4 right-4 bg-[#7B2039] text-white px-3.5 py-2 rounded-xl shadow-md text-xs uppercase font-black flex items-center gap-2 border border-white">
                 <span className="w-2.5 h-2.5 rounded-full bg-[#E0A93B] animate-ping"></span>
