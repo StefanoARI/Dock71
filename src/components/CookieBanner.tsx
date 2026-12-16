@@ -78,28 +78,7 @@ export const CookieBanner: React.FC<{
         analyticsAccepted: prefs.analytics,
         marketingAccepted: prefs.marketing
       });
-      logConsentToBackend(prefs);
     }
-  };
-
-  // Proof of Consent (Log conformità GDPR per database)
-  const logConsentToBackend = (prefs: CookiePreferences) => {
-    const consentPayload = {
-      consent_id: crypto.randomUUID ? crypto.randomUUID() : `cid_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`,
-      timestamp: new Date().toISOString(),
-      consents_given: prefs,
-      user_agent: navigator.userAgent
-    };
-
-    try {
-      if (typeof fetch !== 'undefined') {
-        fetch('/api/save-consent', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(consentPayload)
-        }).catch(() => {});
-      }
-    } catch {}
   };
 
   // Azione: Accetta Tutti

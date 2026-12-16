@@ -30,7 +30,6 @@ export const BookingModal: React.FC<BookingModalProps> = ({
   const [mealPeriod, setMealPeriod] = useState<BookingMoment | ''>('');
   const [time, setTime] = useState('');
   const [guests, setGuests] = useState('4');
-  const [room, setRoom] = useState('gru');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
@@ -72,13 +71,6 @@ export const BookingModal: React.FC<BookingModalProps> = ({
     setTime((prev) => getValidTimeSlotForDate(date, prev, newMoment));
   };
 
-  const roomNames: Record<string, string> = {
-    gru: 'Sala Gru',
-    schermi: 'Zona Maxischermo Sky Sport',
-    bancone: 'Il Grande Bancone Spine',
-    terrazza: 'La Terrazza Estiva (Meteo permettendo)'
-  };
-
   const handleBooking = (e: React.FormEvent) => {
     e.preventDefault();
     if (closedOnSelectedDate || !mealPeriod || !time || !name.trim() || !phone.trim() || !gdprAccepted) {
@@ -98,7 +90,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
         email: email.trim(),
         phone,
         guests: parseInt(guests, 10) || 4,
-        area: roomNames[room] || room,
+        area: 'Tavolo Standard',
         notes,
         source: 'Modale Rapido',
         gdprAccepted: true
@@ -109,7 +101,6 @@ export const BookingModal: React.FC<BookingModalProps> = ({
   };
 
   const sendWhatsApp = () => {
-    const selectedRoom = roomNames[room] || room;
     const mealLabel = getBookingMomentLabel(mealPeriod);
     const text = encodeURIComponent(
       `Ciao Dock 71 Cantù! 🍺 Vorrei prenotare un tavolo:\n` +
@@ -119,7 +110,6 @@ export const BookingModal: React.FC<BookingModalProps> = ({
       (mealLabel ? `• Fascia: ${mealLabel}\n` : '') +
       `• Orario: ${time}\n` +
       `• Numero Persone: ${guests}\n` +
-      `• Sala preferita: ${selectedRoom}\n` +
       (notes ? `• Note: ${notes}` : '')
     );
     const waUrl = `https://wa.me/390314487120?text=${text}`;

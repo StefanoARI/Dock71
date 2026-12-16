@@ -23,7 +23,6 @@ export const BookingPage: React.FC<BookingPageProps> = ({ onSuccessToast }) => {
   const [date, setDate] = useState(() => getDefaultOpenDate());
   const [mealPeriod, setMealPeriod] = useState<BookingMoment | ''>('');
   const [slot, setSlot] = useState<string>('');
-  const [area, setArea] = useState<string>('sala-gru');
   const [occasion, setOccasion] = useState<string>('Festa di Compleanno');
   const [extraService, setExtraService] = useState<string>('Menu Pizza & Birra concordato');
   const [name, setName] = useState<string>('');
@@ -33,13 +32,6 @@ export const BookingPage: React.FC<BookingPageProps> = ({ onSuccessToast }) => {
   const [gdprAccepted, setGdprAccepted] = useState<boolean>(false);
   const [isSuccess, setIsSuccess] = useState<boolean>(false);
   const [confirmationCode, setConfirmationCode] = useState<string>('');
-
-  const areaLabels: Record<string, string> = {
-    'sala-gru': 'Sala Gru',
-    bancone: 'Grande Bancone Spine',
-    terrazza: 'Terrazza Esterna',
-    nessuna: 'Qualsiasi Tavolo'
-  };
 
   const availableSlots = mealPeriod ? getBookingTimeSlotsForDate(date, mealPeriod) : [];
   const closedOnSelectedDate = isDateClosed(date);
@@ -81,7 +73,7 @@ export const BookingPage: React.FC<BookingPageProps> = ({ onSuccessToast }) => {
       email: email.trim(),
       phone,
       guests: typeof guests === 'number' ? guests : 20,
-      area: areaLabels[area] || area,
+      area: 'Tavolo Standard',
       notes: bookingType === 'event' ? `[${occasion} - ${extraService}] ${notes}`.trim() : notes,
       source: 'Pagina Prenota',
       gdprAccepted: true
@@ -104,7 +96,6 @@ export const BookingPage: React.FC<BookingPageProps> = ({ onSuccessToast }) => {
       (mealLabel ? `• Fascia: ${mealLabel}\n` : '') +
       `• Orario: ${slot}\n` +
       `• Persone: ${guests}\n` +
-      `• Area: ${area}\n` +
       (bookingType === 'event' ? `• Servizi: ${extraService}\n` : '') +
       (notes ? `• Note: ${notes}` : '')
     );
@@ -317,44 +308,6 @@ export const BookingPage: React.FC<BookingPageProps> = ({ onSuccessToast }) => {
                       Il lunedì il locale è chiuso. Seleziona un giorno dal martedì alla domenica.
                     </p>
                   )}
-                </div>
-
-                {/* Area Preference */}
-                <div className="flex flex-col gap-2">
-                  <label className="font-epilogue text-xs uppercase tracking-wider text-[#1C1917] font-bold flex items-center gap-1.5">
-                    <span className="material-symbols-outlined notranslate text-[18px] text-dock-burgundy">meeting_room</span>
-                    Preferenza Area (Informativa)
-                  </label>
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                    {[
-                      { id: 'sala-gru', title: 'Sala Gru', desc: 'Cuore del pub' },
-                      { id: 'bancone', title: 'Bancone', desc: 'Vicino alle spine' },
-                      { id: 'terrazza', title: 'Terrazza', desc: 'Esterna (40 posti)' },
-                      { id: 'nessuna', title: 'Qualsiasi', desc: 'Primo tavolo libero' }
-                    ].map((item) => (
-                      <button
-                        key={item.id}
-                        type="button"
-                        onClick={() => setArea(item.id)}
-                        className={`flex flex-col p-3 rounded-2xl border transition-all text-center ${
-                          area === item.id
-                            ? 'bg-white border-2 border-dock-burgundy shadow-sm'
-                            : 'bg-[#FAF7F2] border-[#DFD5C6] hover:border-dock-burgundy hover:bg-white'
-                        }`}
-                      >
-                        <span
-                          className={`font-chunky text-base mb-1 block ${
-                            area === item.id ? 'text-dock-burgundy' : 'text-[#1C1917]'
-                          }`}
-                        >
-                          {item.title}
-                        </span>
-                        <span className="font-work text-xs text-[#57534E]">
-                          {item.desc}
-                        </span>
-                      </button>
-                    ))}
-                  </div>
                 </div>
 
                 {/* Event Special Section */}

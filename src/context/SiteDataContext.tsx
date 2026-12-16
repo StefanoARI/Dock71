@@ -102,6 +102,7 @@ export interface ContactRecord {
 
 export interface ConsentRecord {
   id: string;
+  consentCode?: string;
   ip: string;
   timestamp: string;
   purposes: string[];
@@ -931,6 +932,58 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
               return [...dbContacts, ...localOnly];
             });
           }
+
+          if (Array.isArray(data.consents) && data.consents.length > 0) {
+            const dbConsents: ConsentRecord[] = data.consents.map((row: Record<string, unknown>) => {
+              let parsedConsents: Record<string, unknown> = {};
+              try {
+                parsedConsents =
+                  typeof row.consents_given === 'string'
+                    ? JSON.parse(row.consents_given)
+                    : (row.consents_given as Record<string, unknown>) || {};
+              } catch {
+                parsedConsents = {};
+              }
+              const analyticsAccepted = Boolean(parsedConsents.analytics);
+              const marketingAccepted = Boolean(parsedConsents.marketing);
+              const rawSource = String(parsedConsents.source || 'Cookie Banner');
+              const source: ConsentRecord['source'] =
+                rawSource === 'Form Prenotazione' || rawSource === 'Form Contatti'
+                  ? rawSource
+                  : 'Cookie Banner';
+              const purposes: string[] = Array.isArray(parsedConsents.purposes)
+                ? parsedConsents.purposes.map(String)
+                : [
+                    'Tecnici',
+                    ...(source === 'Cookie Banner' ? ['Preferenze'] : [source === 'Form Prenotazione' ? 'GDPR Form Prenotazione' : 'GDPR Form Contatti']),
+                    ...(analyticsAccepted ? ['Analitici'] : []),
+                    ...(marketingAccepted ? ['Marketing'] : []),
+                  ];
+
+              const consentCode = String(row.consent_id || `CONSENT-${row.id}`);
+              return {
+                id: `db-cn-${row.id}`,
+                consentCode,
+                ip: String(row.ip_address || 'Anonimo'),
+                timestamp: String(row.timestamp || row.created_at || formatNowTimestamp()),
+                purposes,
+                userAgent: String(row.user_agent || 'Browser Client'),
+                source,
+                analyticsAccepted,
+                marketingAccepted,
+              };
+            });
+
+            setConsents((prev) => {
+              const dbCodes = new Set(dbConsents.map((c) => c.consentCode).filter(Boolean));
+              const localOnly = prev.filter(
+                (c) =>
+                  !c.id.startsWith('db-cn-') &&
+                  !dbCodes.has(c.consentCode || c.id)
+              );
+              return [...dbConsents, ...localOnly];
+            });
+          }
           break;
         }
       } catch {
@@ -1137,12 +1190,24 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
     // Registra anche il consenso GDPR associato al form di prenotazione
     if (booking.gdprAccepted) {
+      let analyticsAccepted = false;
+      let marketingAccepted = false;
+      try {
+        const cookieSaved = localStorage.getItem('dock71_cookie_consent');
+        if (cookieSaved) {
+          const parsedCookie = JSON.parse(cookieSaved) as { analytics?: boolean; marketing?: boolean };
+          analyticsAccepted = Boolean(parsedCookie.analytics);
+          marketingAccepted = Boolean(parsedCookie.marketing);
+        }
+      } catch {
+        // fallback defaults
+      }
       addConsentLog({
         purposes: ['Tecnici', 'GDPR Form Prenotazione'],
         userAgent: typeof navigator !== 'undefined' ? navigator.userAgent : 'Browser Client',
         source: 'Form Prenotazione',
-        analyticsAccepted: true,
-        marketingAccepted: false
+        analyticsAccepted,
+        marketingAccepted,
       });
     }
     return newBooking;
@@ -1331,12 +1396,24 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     });
 
     if (contact.gdprAccepted) {
+      let analyticsAccepted = false;
+      let marketingAccepted = false;
+      try {
+        const cookieSaved = localStorage.getItem('dock71_cookie_consent');
+        if (cookieSaved) {
+          const parsedCookie = JSON.parse(cookieSaved) as { analytics?: boolean; marketing?: boolean };
+          analyticsAccepted = Boolean(parsedCookie.analytics);
+          marketingAccepted = Boolean(parsedCookie.marketing);
+        }
+      } catch {
+        // fallback defaults
+      }
       addConsentLog({
         purposes: ['Tecnici', 'GDPR Form Contatti'],
         userAgent: typeof navigator !== 'undefined' ? navigator.userAgent : 'Browser Client',
         source: 'Form Contatti',
-        analyticsAccepted: true,
-        marketingAccepted: false
+        analyticsAccepted,
+        marketingAccepted,
       });
     }
     return newContact;
@@ -1438,24 +1515,95 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     }
   };
 
+  const persistConsentToBackend = async (
+    consentId: string,
+    consent: Omit<ConsentRecord, 'id' | 'timestamp' | 'ip'>
+  ) => {
+    const endpoints = [
+      '/backend/save-consent.php',
+      '/produzione_cpanel/backend/save-consent.php',
+      '/api/save-consent',
+    ];
+    const body = JSON.stringify({
+      consent_id: consentId,
+      consents_given: {
+        necessary: true,
+        analytics: consent.analyticsAccepted,
+        marketing: consent.marketingAccepted,
+      },
+      source: consent.source,
+      purposes: consent.purposes,
+      user_agent: consent.userAgent,
+    });
+
+    for (const url of endpoints) {
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: {
+            'Content-Type': 'application/json',
+            Accept: 'application/json',
+          },
+          body,
+        });
+        const ct = res.headers.get('content-type') || '';
+        if (res.ok && ct.includes('application/json')) {
+          const json = await res.json().catch(() => null);
+          if (json && json.success) return;
+        }
+      } catch {
+        // try next endpoint
+      }
+    }
+  };
+
   const addConsentLog = (consent: Omit<ConsentRecord, 'id' | 'timestamp' | 'ip'>) => {
     const nowStr = formatNowTimestamp();
+    const generatedId =
+      typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+        ? `CONSENT-${crypto.randomUUID().slice(0, 12)}`
+        : `CONSENT-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
+
     const newConsent: ConsentRecord = {
       ...consent,
-      id: `CONSENT-${Math.random().toString(16).substring(2, 11)}`,
+      id: generatedId,
+      consentCode: generatedId,
       timestamp: nowStr,
-      ip: `93.42.${Math.floor(10 + Math.random() * 220)}.${Math.floor(10 + Math.random() * 240)}`
+      ip: 'Anonimizzato (Server)',
     };
     setConsents(prev => [newConsent, ...prev]);
+    void persistConsentToBackend(generatedId, consent);
   };
 
   const deleteConsentLog = (id: string) => {
     setConsents(prev => prev.filter(c => c.id !== id));
+    if (id.startsWith('db-cn-')) {
+      const numericId = Number(id.replace('db-cn-', ''));
+      if (numericId > 0) {
+        void callBackendCrmApi({
+          action: 'delete_records',
+          target_table: 'consents',
+          ids: [numericId],
+        });
+      }
+    }
   };
 
   const deleteConsentLogsBulk = (ids: string[]) => {
     const idSet = new Set(ids);
     setConsents(prev => prev.filter(c => !idSet.has(c.id)));
+    const dbIds = ids
+      .filter((i) => i.startsWith('db-cn-'))
+      .map((i) => Number(i.replace('db-cn-', '')))
+      .filter((n) => n > 0);
+    if (dbIds.length > 0) {
+      void callBackendCrmApi({
+        action: 'delete_records',
+        target_table: 'consents',
+        ids: dbIds,
+      });
+    }
   };
 
   const resetToDefaults = () => {

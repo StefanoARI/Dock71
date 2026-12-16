@@ -52,10 +52,28 @@ if (filter_var($rawIp, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4)) {
     }
 }
 
+$allowedSources = ['Cookie Banner', 'Form Prenotazione', 'Form Contatti'];
+$sourceRaw = isset($data['source']) && is_string($data['source']) ? trim($data['source']) : '';
+$source = in_array($sourceRaw, $allowedSources, true) ? $sourceRaw : 'Cookie Banner';
+
+$purposes = [];
+if (isset($data['purposes']) && is_array($data['purposes'])) {
+    foreach (array_slice($data['purposes'], 0, 8) as $p) {
+        if (is_string($p)) {
+            $cleanP = substr(trim($p), 0, 60);
+            if ($cleanP !== '') {
+                $purposes[] = $cleanP;
+            }
+        }
+    }
+}
+
 $sanitizedConsents = [
     'necessary' => (bool)($data['consents_given']['necessary'] ?? true),
     'analytics' => (bool)($data['consents_given']['analytics'] ?? false),
     'marketing' => (bool)($data['consents_given']['marketing'] ?? false),
+    'source'    => $source,
+    ...(!empty($purposes) ? ['purposes' => $purposes] : []),
 ];
 
 $userAgent = substr((string)($_SERVER['HTTP_USER_AGENT'] ?? 'Unknown'), 0, 500);

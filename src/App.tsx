@@ -1782,8 +1782,24 @@ export default function App() {
             </div>
           </div>
 
+          {/* Statutory Company Info (ex art. 2250 c.c.) */}
+          <div className="pt-6 border-t border-[#E8E2D4] text-center font-work text-[11px] sm:text-xs text-[#554245] leading-relaxed space-y-1">
+            <p className="font-semibold text-[#1D1C13]">
+              SVILUPPO ATTIVITA&apos; S.R.L. • Sede Legale: Via Lambro 50, 20846 Macherio (MB) • Sede Operativa: Via Milano 71, 22063 Cantù (CO)
+            </p>
+            <p>
+              P.IVA 09130940969 • Registro delle Imprese di Milano Monza Brianza Lodi n. 09130940969 • REA MB - 1902438 (Provincia di Monza e della Brianza) • Capitale Sociale € 10.000,00 i.v. (interamente versato) • PEC:{' '}
+              <a
+                href="mailto:sviluppoattivitasrl@legalmail.it"
+                className="text-dock-burgundy font-semibold hover:underline"
+              >
+                sviluppoattivitasrl@legalmail.it
+              </a>
+            </p>
+          </div>
+
           {/* Copyright Bottom Bar */}
-          <div className="pt-8 border-t border-[#E8E2D4] grid grid-cols-1 lg:grid-cols-3 items-center gap-4 font-mono-tech text-[11px] text-[#7A7265]">
+          <div className="pt-5 mt-5 border-t border-[#E8E2D4] grid grid-cols-1 lg:grid-cols-3 items-center gap-4 font-mono-tech text-[11px] text-[#7A7265]">
             <span className="text-center lg:text-left">
               © {new Date().getFullYear()} DOCK 71 CANTÙ • BIRRERIA, GRIGLIA &amp; PIZZERIA.
             </span>
