@@ -329,9 +329,9 @@ interface SiteDataContextType {
 }
 
 const STORAGE_KEYS = {
-  MENU: 'dock71_dynamic_menu_v3',
+  MENU: 'dock71_dynamic_menu_v4',
   SEASONAL: 'dock71_seasonal_menus_v3',
-  CATEGORIES: 'dock71_custom_categories_v3',
+  CATEGORIES: 'dock71_custom_categories_v4',
   MATCHES: 'dock71_dynamic_matches_v3',
   GALLERY: 'dock71_dynamic_gallery_v4',
   BOOKINGS: 'dock71_crm_bookings_v1',
@@ -341,12 +341,12 @@ const STORAGE_KEYS = {
 };
 
 const DEFAULT_CATEGORIES: CustomCategory[] = [
-  { id: 'cat-birre', name: '14 Spine & Birre Artigianali', slug: 'birre', orderIndex: 1, icon: 'sports_bar' },
-  { id: 'cat-pizze', name: 'Pizze Lievitate 48h', slug: 'pizze', orderIndex: 2, icon: 'local_pizza' },
-  { id: 'cat-burger', name: 'Burger & Griglia', slug: 'burger', orderIndex: 3, icon: 'lunch_dining' },
-  { id: 'cat-sfizi', name: 'Sfizi Portuali & Fritti', slug: 'sfizi', orderIndex: 4, icon: 'tapas' },
+  { id: 'cat-birre', name: 'Birre alla Spina & Craft', slug: 'birre', orderIndex: 1, icon: 'sports_bar' },
+  { id: 'cat-pizze', name: 'Pizze Classiche & Speciali', slug: 'pizze', orderIndex: 2, icon: 'local_pizza' },
+  { id: 'cat-burger', name: 'Panini del Docklands & Griglia', slug: 'burger', orderIndex: 3, icon: 'lunch_dining' },
+  { id: 'cat-sfizi', name: 'Stuzzicherie & Tartare', slug: 'sfizi', orderIndex: 4, icon: 'tapas' },
   { id: 'cat-lunch', name: 'Lunch', slug: 'lunch', orderIndex: 5, icon: 'restaurant', description: 'Menù Lunch dal Martedì al Venerdì (12:00 - 14:30) con acqua, pane artigianale, caffè e coperto inclusi.' },
-  { id: 'cat-dolci', name: 'Dolci Artigianali', slug: 'dolci', orderIndex: 6, icon: 'cake' }
+  { id: 'cat-dolci', name: 'I Dolci Firmati Dock71', slug: 'dolci', orderIndex: 6, icon: 'cake' }
 ];
 
 const DEFAULT_SEASONAL_MENUS: SeasonalMenuConfig[] = [

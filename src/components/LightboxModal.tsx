@@ -81,7 +81,7 @@ export const LightboxModal: React.FC<LightboxModalProps> = ({
             {image.caption}
           </p>
           <span className="font-marker text-[11px] text-dock-mustard uppercase shrink-0">
-            @DOCK71_CANTU
+            @DOCK71BIRRERIA
           </span>
         </div>
       </div>

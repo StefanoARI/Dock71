@@ -121,12 +121,12 @@ export const LocaleSkySportPage: React.FC<LocaleSkySportPageProps> = ({ onOpenBo
                   </div>
                   <h3 className="font-chunky text-xl text-[#1D1C13]">Il Grande Bancone &amp; Spine</h3>
                   <p className="font-work text-xs sm:text-sm text-[#554245] leading-relaxed">
-                    Una campata di oltre 12 metri in rovere massello curvato e piastre di rame spazzolato. Ospita le 14 vie di spillatura artigianale a vista con manometri nautici in ottone, ideali per una pinta rapida godendosi le qualifiche motorsport o il post-partita in piedi.
+                    Il cuore della taproom tra legno e acciaio industriale con le nostre spine a vista (Bud, Goose IPA, Hoegaarden, Leffe Rouge, Guinness, Rurale e Menaresta), ideale per una pinta godendosi il match o il post-partita.
                   </p>
                 </div>
                 <div className="mt-4 pt-4 border-t border-[#E8E2D4] flex items-center justify-between text-xs font-work text-[#7A7265]">
                   <span className="inline-flex items-center gap-1.5 text-dock-burgundy font-bold">
-                    <span className="material-symbols-outlined notranslate text-[16px]">check_circle</span> 14 Spine Artigianali
+                    <span className="material-symbols-outlined notranslate text-[16px]">check_circle</span> Spine &amp; Craft Selection
                   </span>
                   <span className="font-medium text-[#1D1C13]">Sedute Alte in Cuoio</span>
                 </div>

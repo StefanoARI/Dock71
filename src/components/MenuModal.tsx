@@ -66,7 +66,7 @@ export const MenuModal: React.FC<MenuModalProps> = ({
               </span>
             </div>
             <h3 className="font-chunky text-2xl sm:text-3xl text-[#1D1C13] uppercase tracking-tight">
-              Menù Completo &amp; 14 Birre alla Spina
+              Menù Completo &amp; Birre alla Spina
             </h3>
           </div>
 
@@ -145,13 +145,13 @@ export const MenuModal: React.FC<MenuModalProps> = ({
           {/* Navigation Category Tabs */}
           <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none pb-1">
             {[
-              { id: 'birre', label: '14 Spine Birra', icon: 'sports_bar' },
-              { id: 'pizze', label: 'Pizze 48h', icon: 'local_pizza' },
-              { id: 'burger', label: 'Burger Gourmet', icon: 'lunch_dining' },
-              { id: 'griglia', label: 'Griglia & Tagliate', icon: 'skillet' },
-              { id: 'sfizi', label: 'Sfiziosità & Street', icon: 'tapas' },
-              { id: 'dolci', label: 'Dolci del Pub', icon: 'cake' },
-              { id: 'pranzo', label: 'Pranzo Business', icon: 'work' },
+              { id: 'birre', label: 'Spine & Birre Craft', icon: 'sports_bar' },
+              { id: 'pizze', label: 'Pizze', icon: 'local_pizza' },
+              { id: 'burger', label: 'Panini Docklands', icon: 'lunch_dining' },
+              { id: 'griglia', label: 'Griglia & Tartare', icon: 'skillet' },
+              { id: 'sfizi', label: 'Stuzzicherie', icon: 'tapas' },
+              { id: 'dolci', label: 'Dolci Dock71', icon: 'cake' },
+              { id: 'pranzo', label: 'Menù Lunch', icon: 'work' },
               { id: 'tutte', label: 'Tutto il Menù', icon: 'menu_book' }
             ].map((tab) => (
               <button
@@ -183,10 +183,10 @@ export const MenuModal: React.FC<MenuModalProps> = ({
                 <span className="material-symbols-outlined notranslate text-dock-mustard text-3xl">sports_bar</span>
                 <div>
                   <h4 className="font-chunky text-base text-white uppercase">
-                    14 Spine Attive a Rotazione Continua
+                    Birre alla Spina &amp; Craft Selection
                   </h4>
                   <p className="font-work text-xs text-emerald-100 mt-0.5">
-                    Spillatura su impianti refrigerati dedicati. Cask inglesi a pompa meccanica, IPA artigianali brianzole e trappiste belghe.
+                    Bud, Goose IPA, Hoegaarden, Leffe Rouge, Guinness, le artigianali alla spina di Rurale e Menaresta (anche Gluten Free) e 16+ etichette in bottiglia.
                   </p>
                 </div>
               </div>
@@ -318,7 +318,7 @@ export const MenuModal: React.FC<MenuModalProps> = ({
         {/* Modal Footer */}
         <div className="p-4 bg-[#F3EDDF] border-t border-[#E8E2D4] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#554245] shrink-0 font-work">
           <div className="flex items-center gap-3">
-            <span>Coperto: € 2.00 (incluso nei menu pranzo)</span>
+            <span>Coperto: € 1.00 (incluso nei menu pranzo)</span>
             <span>•</span>
             <span className="text-dock-burgundy font-semibold">Tutti i prezzi sono iva inclusa</span>
           </div>

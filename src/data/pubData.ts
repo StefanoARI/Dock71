@@ -54,397 +54,460 @@ export const PUB_IMAGES = {
 export const BEER_TAPS: MenuItem[] = [
   {
     id: 'tap-01',
-    name: 'Dock Crane Pilsner',
+    name: 'Bud (Spina)',
     category: 'birre',
-    price: '€ 6.00',
-    description: 'La nostra bionda di punta. Bassa fermentazione, corpo limpido, note erbacee di luppolo nobile Saaz e finale secco dissetante.',
-    specs: 'SPINA 01 • LAGER',
+    price: '€ 5.00',
+    description: 'Lager chiara leggera e dissetante. Note floreali e fruttate molto leggere, aroma sfumato di luppolo e finale pulito.',
+    specs: 'SPINA • LAGER (0.40L / 0.20L €3)',
     abv: '5.0%',
-    ibu: '32',
-    beerStyle: 'German Pilsner',
-    beerOrigin: 'Germania / Italia',
-    tags: ['Best Seller', 'Pinta da Sete']
+    ibu: '12',
+    beerStyle: 'American Lager',
+    beerOrigin: 'USA',
+    tags: ['Leggera', 'Dissetante']
   },
   {
     id: 'tap-02',
-    name: 'Harbor Fog West Coast IPA',
+    name: 'Goose IPA (Spina)',
     category: 'birre',
-    price: '€ 7.00',
-    description: 'Un’esplosione di agrumi, resina di pino e pompelmo rosa. Amaro deciso e persistente, bilanciato da un leggero malto caramello.',
-    specs: 'SPINA 02 • IPA',
-    abv: '6.5%',
-    ibu: '58',
-    beerStyle: 'West Coast IPA',
-    beerOrigin: 'Artigianale Brianza',
+    price: '€ 6.00',
+    description: 'Interpretazione americana di un classico inglese. Sentori luppolati e fruttati di pompelmo e pesca con schiuma bianca cremosa e duratura.',
+    specs: 'SPINA • IPA (0.40L / 0.20L €4)',
+    abv: '6.6%',
+    ibu: '55',
+    beerStyle: 'American IPA',
+    beerOrigin: 'USA',
     tags: ['Luppolata', 'Iconica']
   },
   {
     id: 'tap-03',
-    name: '1912 Industrial Stout (Cask Pump)',
+    name: 'Hoegaarden (Spina)',
     category: 'birre',
-    price: '€ 6.50',
-    description: 'Spillata a pompa tradizionale inglese. Schiuma compatta color cappuccino, aromi tostati di caffè d’orzo, cioccolato amaro e malto affumicato.',
-    specs: 'SPINA 03 • STOUT',
-    abv: '4.8%',
-    ibu: '38',
-    beerStyle: 'Dry Irish Stout',
-    beerOrigin: 'Regno Unito',
-    tags: ['Pompa Tradizionale', 'Corposa']
-  },
-  {
-    id: 'tap-04',
-    name: 'Abbazia di Molo Tripel',
-    category: 'birre',
-    price: '€ 7.50',
-    description: 'Belga dorata ad alta gradazione. Note speziate di coriandolo, frutta a pasta gialla matura e un calore avvolgente con chiusura asciutta.',
-    specs: 'SPINA 04 • TRIPEL',
-    abv: '8.5%',
-    ibu: '26',
-    beerStyle: 'Belgian Tripel',
-    beerOrigin: 'Belgio',
-    tags: ['Ad Alta Gradazione', 'Da Meditazione']
-  },
-  {
-    id: 'tap-05',
-    name: 'Red Quay Amber Ale',
-    category: 'birre',
-    price: '€ 6.50',
-    description: 'Rossa d’ispirazione scozzese. Malti tostati, toffee, biscotto croccante e lieve luppolatura terrosa. Ideale con i nostri burger.',
-    specs: 'SPINA 05 • RED ALE',
-    abv: '5.4%',
-    ibu: '24',
-    beerStyle: 'Irish Red Ale',
-    beerOrigin: 'Irlanda',
-    tags: ['Maltata', 'Equilibrata']
-  },
-  {
-    id: 'tap-06',
-    name: 'Bavarian Dock Weizen',
-    category: 'birre',
-    price: '€ 6.50',
-    description: 'Birra di frumento naturalmente torbida. Schiuma monumentale, sentori caratteristici di banana matura e chiodi di garofano.',
-    specs: 'SPINA 06 • WEISS',
-    abv: '5.3%',
-    ibu: '14',
-    beerStyle: 'Hefeweizen',
-    beerOrigin: 'Baviera',
-    tags: ['Fresca', 'Frumento']
-  },
-  {
-    id: 'tap-07',
-    name: 'Riveted Double IPA',
-    category: 'birre',
-    price: '€ 8.00',
-    description: 'Luppolatura mastodontica a freddo (Dry Hopping Citra & Mosaic). Sentori di mango, papaya e resina con amaro tagliente e pulito.',
-    specs: 'SPINA 07 • DIPA',
-    abv: '8.0%',
-    ibu: '75',
-    beerStyle: 'Double IPA',
-    beerOrigin: 'Artigianale Craft',
-    tags: ['Rock Puro', 'Intensa']
-  },
-  {
-    id: 'tap-08',
-    name: 'Cantù Session Pale Ale',
-    category: 'birre',
-    price: '€ 6.00',
-    description: 'Session birra da bere a litri. Leggera nella gradazione ma ricca di profumi estivi, mandarino e melone bianco.',
-    specs: 'SPINA 08 • SESSION',
-    abv: '4.2%',
-    ibu: '30',
-    beerStyle: 'Session IPA',
-    beerOrigin: 'Italia',
-    tags: ['Facile Beva', 'Dissetante']
-  },
-  {
-    id: 'tap-09',
-    name: 'Bruxelles Sour Cherry Kriek',
-    category: 'birre',
-    price: '€ 7.50',
-    description: 'Fermentazione spontanea con vere ciliegie morette. Gusto piacevolmente acidulo, fruttato e tagliente.',
-    specs: 'SPINA 09 • SOUR',
-    abv: '5.8%',
-    ibu: '10',
-    beerStyle: 'Fruit Lambic / Kriek',
-    beerOrigin: 'Belgio',
-    tags: ['Acida', 'Gourmet']
-  },
-  {
-    id: 'tap-10',
-    name: 'Dockside Blanche Agrumi & Coriandolo',
-    category: 'birre',
-    price: '€ 6.00',
-    description: 'Birra bianca al frumento e avena non maltata. Arricchita con scorze di arancia amara di Sicilia e coriandolo pestato al mortaio.',
-    specs: 'SPINA 10 • BLANCHE',
+    price: '€ 7.00',
+    description: 'Classica Blanche belga non filtrata a base di frumento con coriandolo e scorze d’arancia. Fresca, speziata e con un delicato sfondo di miele.',
+    specs: 'SPINA • BLANCHE (0.50L / 0.25L €4)',
     abv: '4.9%',
     ibu: '15',
     beerStyle: 'Belgian Witbier',
     beerOrigin: 'Belgio',
-    tags: ['Agrumata', 'Estiva']
+    tags: ['Agrumata', 'Non Filtrata']
+  },
+  {
+    id: 'tap-04',
+    name: 'Leffe Rouge (Spina)',
+    category: 'birre',
+    price: '€ 6.00',
+    description: 'Autentica birra rossa d’abbazia dall’aroma intenso di malto con note di caffè tostato, agrumi canditi e un retrogusto erbaceo fresco.',
+    specs: 'SPINA • ABBEY RED (0.33L)',
+    abv: '6.6%',
+    ibu: '22',
+    beerStyle: 'Belgian Abbey Ale',
+    beerOrigin: 'Belgio',
+    tags: ['Maltata', 'D’Abbazia']
+  },
+  {
+    id: 'tap-05',
+    name: 'Modern Bitter – Birrificio Rurale (Spina)',
+    category: 'birre',
+    price: '€ 6.50',
+    description: 'Birra artigianale ambrata in stile inglese contemporaneo: note di biscotto e caramello bilanciate dal luppolo Crystal. Secca e molto beverina.',
+    specs: 'SPINA ARTIGIANALE • BITTER (0.40L / 0.20L €4.50)',
+    abv: '4.5%',
+    ibu: '28',
+    beerStyle: 'English Bitter',
+    beerOrigin: 'Birrificio Rurale (Italia)',
+    tags: ['Artigianale', 'Best Seller']
+  },
+  {
+    id: 'tap-06',
+    name: 'Golosa – Birrificio Menaresta (Spina)',
+    category: 'birre',
+    price: '€ 6.00',
+    description: 'Birra artigianale Gluten Free in stile American Red Ale con luppoli americani delicatamente dosati, note floreali e frutta esotica.',
+    specs: 'SPINA ARTIGIANALE • GLUTEN FREE (0.40L / 0.20L €4)',
+    abv: '5.5%',
+    ibu: '30',
+    beerStyle: 'American Red Ale',
+    beerOrigin: 'Birrificio Menaresta (Italia)',
+    tags: ['Gluten Free', 'Artigianale']
+  },
+  {
+    id: 'tap-07',
+    name: 'Guinness (Spina)',
+    category: 'birre',
+    price: '€ 8.50',
+    description: 'Emblema delle Stout irlandesi: colore scuro intenso, schiuma compatta color crema e gusto tostato con note di caffè e cacao.',
+    specs: 'SPINA • DRY STOUT (0.50L)',
+    abv: '4.2%',
+    ibu: '45',
+    beerStyle: 'Irish Dry Stout',
+    beerOrigin: 'Irlanda',
+    tags: ['Corposa', 'Tostata']
+  },
+  {
+    id: 'tap-08',
+    name: 'Grigna – Birrificio Lariano (Bottiglia)',
+    category: 'birre',
+    price: '€ 7.00',
+    description: 'Pils chiara artigianale a bassa fermentazione, bouquet erbaceo da luppoli cechi e tedeschi con amaro moderato e pulito.',
+    specs: 'BOTTIGLIA 33CL • PILS ARTIGIANALE',
+    abv: '4.6%',
+    ibu: '28',
+    beerStyle: 'Pilsner',
+    beerOrigin: 'Birrificio Lariano (Italia)',
+    tags: ['Artigianale', 'Locale']
+  },
+  {
+    id: 'tap-09',
+    name: 'Railroad Zlatan (Bottiglia)',
+    category: 'birre',
+    price: '€ 8.00',
+    description: 'IPA artigianale ambrata dai luppoli americani e del Pacifico con note tropicali di mango e maracuja, secca e decisa.',
+    specs: 'BOTTIGLIA 33CL • DOUBLE IPA',
+    abv: '8.3%',
+    ibu: '65',
+    beerStyle: 'Imperial / Double IPA',
+    beerOrigin: 'Railroad Brewing (Italia)',
+    tags: ['Artigianale', 'Intensa']
+  },
+  {
+    id: 'tap-10',
+    name: 'Vetra Pale (Bottiglia)',
+    category: 'birre',
+    price: '€ 8.00',
+    description: 'Pils fresca e profumata dai sentori esotici, certificata Gluten Free. Perfetta in abbinamento con burger e fritture.',
+    specs: 'BOTTIGLIA 33CL • GLUTEN FREE',
+    abv: '5.4%',
+    ibu: '25',
+    beerStyle: 'Pale Pils',
+    beerOrigin: 'Vetra (Italia)',
+    tags: ['Gluten Free', 'Artigianale']
   },
   {
     id: 'tap-11',
-    name: 'Smoked Porter del Molo',
+    name: 'Rurale Reset (Bottiglia)',
     category: 'birre',
-    price: '€ 7.00',
-    description: 'Malti affumicati su legno di faggio. Note di cioccolato fondente 80% e sentori legnosi che sposano le nostre costine glassate.',
-    specs: 'SPINA 11 • PORTER',
-    abv: '6.2%',
+    price: '€ 8.00',
+    description: 'American Amber Ale dal gusto e profumo intensi con vibranti note agrumate e tropicali, ideale con pizze e carni alla brace.',
+    specs: 'BOTTIGLIA 33CL • AMBER ALE',
+    abv: '5.6%',
     ibu: '35',
-    beerStyle: 'Smoked Porter',
-    beerOrigin: 'Artigianale',
-    tags: ['Affumicata', 'Da Griglia']
+    beerStyle: 'American Amber Ale',
+    beerOrigin: 'Birrificio Rurale (Italia)',
+    tags: ['Artigianale', 'Maltata']
   },
   {
     id: 'tap-12',
-    name: 'Hell Cantù Unfiltered',
+    name: 'Bayreuther Hell (Bottiglia)',
     category: 'birre',
-    price: '€ 5.50',
-    description: 'Bavarese rustica non filtrata. Vellutata al palato, profumo di cereale appena mietuto e crosta di pane dorata.',
-    specs: 'SPINA 12 • KELLER',
-    abv: '5.1%',
-    ibu: '20',
-    beerStyle: 'Kellerbier',
-    beerOrigin: 'Franconia',
-    tags: ['Non Filtrata', 'Tradizionale']
+    price: '€ 6.00',
+    description: 'Classica Helles bavarese dall’aroma fresco e floreale con note di miele, limone e cereale. Facile beva e grande equilibrio.',
+    specs: 'BOTTIGLIA 50CL • BAVARIAN HELLES',
+    abv: '4.9%',
+    ibu: '18',
+    beerStyle: 'Munich Helles',
+    beerOrigin: 'Baviera',
+    tags: ['Tradizionale', 'Dissetante']
   },
   {
     id: 'tap-13',
-    name: 'Black IPA Cantiere Notturno',
+    name: 'Rodenbach Grand Cru (Bottiglia)',
     category: 'birre',
-    price: '€ 7.50',
-    description: 'Il colore di una stout, il cuore selvaggio di una IPA. Luppoli americani Simcoe e Cascade su base di malto Carafa III decorticato.',
-    specs: 'SPINA 13 • BLACK IPA',
-    abv: '6.8%',
-    ibu: '65',
-    beerStyle: 'Cascadian Dark Ale',
-    beerOrigin: 'Craft Selection',
-    tags: ['Oscura & Luppolata', 'Edizione Limitata']
+    price: '€ 7.00',
+    description: 'Rossa fiamminga complessa con profumi vinosi di ciliegia matura, caramello e vaniglia, dall’equilibrio agrodolce unico.',
+    specs: 'BOTTIGLIA 33CL • FLANDERS RED',
+    abv: '6.0%',
+    ibu: '12',
+    beerStyle: 'Flanders Red Ale',
+    beerOrigin: 'Belgio',
+    tags: ['Gourmet', 'Acida']
   },
   {
     id: 'tap-14',
-    name: 'Hard Cider Mele Brianza & Normandia',
+    name: 'Maisel Urban IPA Analcolica',
     category: 'birre',
     price: '€ 6.00',
-    description: 'Sidro naturale di mele selezionate. Secco, frizzante, profumato e completamente Gluten Free.',
-    specs: 'SPINA 14 • SIDRO',
-    abv: '5.0%',
-    ibu: '0',
-    beerStyle: 'Craft Apple Cider',
-    beerOrigin: 'Gluten Free',
-    tags: ['Gluten Free', 'Dissetante']
+    description: 'Tutto il carattere luppolato e agrumato di una IPA artigianale tedesca in versione 0.0% alcool.',
+    specs: 'LATTINA 33CL • ANALCOLICA 0.0%',
+    abv: '0.0%',
+    ibu: '30',
+    beerStyle: 'Non-Alcoholic IPA',
+    beerOrigin: 'Germania',
+    tags: ['Analcolica 0.0%', 'Luppolata']
   }
 ];
 
 export const FOOD_MENU: MenuItem[] = [
-  // PIZZE 48H
+  // PIZZE CLASSICHE & SPECIALI DEL PORTO
   {
     id: 'pz-01',
-    name: 'Margherita Verace del Molo',
+    name: 'Margherita',
     category: 'pizze',
-    price: '€ 8.50',
-    description: 'Pomodoro San Marzano DOP, fior di latte fresco a km zero, basilico fresco del nostro orto e olio EVO pugliese a crudo.',
-    specs: 'LIEVITAZIONE 48H',
+    price: '€ 7.00',
+    description: 'Pomodoro Frulloro, mozzarella fior di latte e basilico fresco.',
+    specs: 'PIZZA CLASSICA',
     tags: ['Classico', 'Vegetariano']
   },
   {
     id: 'pz-02',
-    name: 'La Canturina (Speciale Dock 71)',
+    name: 'Diavola',
     category: 'pizze',
-    price: '€ 12.00',
-    description: 'Mozzarella, salsiccia nostrana di Cantù sgranata a mano, friarielli saltati al peperoncino, crema di caciocavallo silano e tarallo sbriciolato.',
-    specs: 'FARINA A PIETRA',
-    tags: ['Specialità della Casa', 'Piccante Leggero']
+    price: '€ 9.00',
+    description: 'Pomodoro Frulloro, mozzarella fior di latte e spianata calabra.',
+    specs: 'PIZZA CLASSICA',
+    tags: ['Piccante']
   },
   {
     id: 'pz-03',
-    name: 'Diavola Rock & Chili',
+    name: 'Salsiccia e Friarielli',
     category: 'pizze',
-    price: '€ 10.50',
-    description: 'Pomodoro San Marzano, fior di latte, ventricina calabra piccante, nduja di Spilinga e gocce di miele millefiori piccante.',
-    specs: 'ROCK VIBES',
-    tags: ['Piccante']
+    price: '€ 12.00',
+    description: 'Mozzarella fior di latte, salsiccia sgranata e friarielli.',
+    specs: 'PIZZA CLASSICA',
+    tags: ['Tradizionale']
   },
   {
     id: 'pz-04',
-    name: 'Fumè & Noci del Cantiere',
+    name: 'Dock71 (Speciale del Porto)',
     category: 'pizze',
-    price: '€ 12.50',
-    description: 'Fior di latte, provola affumicata campana, speck trentino IGP croccante, gherigli di noci tostate e crema di gorgonzola dolce DOP.',
-    specs: 'CORPOSA',
-    tags: ['Malt Pairing: Amber Ale']
+    price: '€ 15.00',
+    description: 'Pomodoro Frulloro, mozzarella fior di latte, melanzane, funghi, carciofi, acciughe e olive.',
+    specs: 'SPECIALE DEL PORTO',
+    tags: ['Specialità della Casa', 'Best Seller']
   },
   {
     id: 'pz-05',
-    name: 'Bufala & Pomodorini Confit',
+    name: 'Cazza la Randa',
     category: 'pizze',
-    price: '€ 11.50',
-    description: 'Base bianca con pomodorini datterini confit cotti lentamente a bassa temperatura, mozzarella di bufala campana DOP a crudo e pesto di basilico.',
-    specs: 'FRESCA',
-    tags: ['Vegetariano']
-  },
-  {
-    id: 'pz-06',
-    name: 'Calzone Fritto o al Forno "Gru 1912"',
-    category: 'pizze',
-    price: '€ 11.00',
-    description: 'Ripieno di ricotta fresca mantecata al pepe nero, provola affumicata, salame Napoli a fette spesse e pomodoro.',
-    specs: 'MAXI CALZONE',
-    tags: ['Ricco']
-  },
-
-  // BURGER GOURMET
-  {
-    id: 'bg-01',
-    name: 'Bacon Cheese Supreme 200g',
-    category: 'burger',
-    price: '€ 14.50',
-    description: 'Patty di manzo 100% selezionato da pascolo italiano, triplo cheddar stagionato fuso, quadruplo bacon artigianale croccante, cipolla caramellata alla birra Stout e salsa Dock segreta. Servito con patate rustiche.',
-    specs: 'BEEF 200G',
-    tags: ['Campione di Incassi', 'Con Patate']
-  },
-  {
-    id: 'bg-02',
-    name: 'The Dock Monster 300g (Doppio Smash)',
-    category: 'burger',
-    price: '€ 17.50',
-    description: 'Doppio patty da 150g battuto al coltello alla piastra, doppio bacon, scamorza affumicata fusa, anelli di cipolla dorati, salsa BBQ home-made.',
-    specs: 'NON TI BASTA MAI!',
-    tags: ['Super Energetico', 'Con Patate']
-  },
-  {
-    id: 'bg-03',
-    name: 'Pulled Pork Brianza Smoke',
-    category: 'burger',
-    price: '€ 13.50',
-    description: 'Spalla di maiale marinata per 18 ore con rub speziato e affumicata lentamente con legno di melo, coleslaw di cavolo cappuccio fresco e salsa barbecue alla mela.',
-    specs: 'LOW & SLOW 14H',
-    tags: ['Affumicato a Legno', 'Con Patate']
-  },
-  {
-    id: 'bg-04',
-    name: 'Green Dock Vegan Burger',
-    category: 'burger',
-    price: '€ 13.00',
-    description: 'Patty vegetale artigianale di ceci, funghi porcini e barbabietola, maionese vegana al lime, fette di pomodoro cuore di bue e rucola selvatica.',
-    specs: '100% VEGAN',
-    tags: ['Vegan', 'Con Patate']
-  },
-
-  // GRIGLIA & CARNI ALLA BRACE
-  {
-    id: 'gr-01',
-    name: 'Tagliata di Manzo Black Angus alla Brace (300g)',
-    category: 'griglia',
-    price: '€ 21.00',
-    description: 'Cotta su griglia a pietra lavica ad altissima temperatura. Servita con sale grosso Maldon affumicato, olio al rosmarino e patate al forno dorate.',
-    specs: 'BLACK ANGUS',
-    tags: ['Cottura al Sangue o Media', 'Top Quality']
-  },
-  {
-    id: 'gr-02',
-    name: 'Costine di Maiale BBQ Glassate al Miele (500g)',
-    category: 'griglia',
-    price: '€ 16.50',
-    description: 'Cottura lenta fino a quando la carne si stacca dall’osso con una forchetta. Glassatura brillante al miele di castagno e salsa chili affumicata.',
-    specs: 'FALL OFF THE BONE',
-    tags: ['Da Mangiare con le Mani']
-  },
-  {
-    id: 'gr-03',
-    name: 'Grigliata Mista del Molo (x2 Persone)',
-    category: 'griglia',
-    price: '€ 38.00',
-    description: 'Tagliata di manzo, costine di maiale glassate, salamella di Cantù alla brace e spiedini rustici di pollo marinato al limone ed erbe.',
-    specs: 'PER 2 PERSONE',
-    tags: ['Condivisione', 'Best Value']
-  },
-
-  // SFIZI DA CONDIVIDERE
-  {
-    id: 'sf-01',
-    name: 'Alette di Pollo Rock Piccanti (8pz)',
-    category: 'sfizi',
-    price: '€ 8.50',
-    description: 'Marinate con salsa hot Louisiana e cotte al forno fino a perfetta croccantezza. Servite con salsa al blue cheese rinfrescante.',
-    specs: 'SHARING',
+    price: '€ 14.00',
+    description: 'Pomodoro Frulloro, mozzarella fior di latte, salame piccante, gorgonzola DOP e cipolla caramellata.',
+    specs: 'SPECIALE DEL PORTO',
     tags: ['Piccante']
   },
   {
-    id: 'sf-02',
-    name: 'Patate Rustiche al Cartoccio con Buccia',
+    id: 'pz-06',
+    name: 'Fumo di Stiva',
+    category: 'pizze',
+    price: '€ 16.00',
+    description: 'Mozzarella fior di latte, scamorza affumicata, pasta di salame, patate al forno profumate al rosmarino e riduzione di birra IPA.',
+    specs: 'SPECIALE DEL PORTO',
+    tags: ['Gourmet']
+  },
+  {
+    id: 'pz-07',
+    name: 'Fiume in Piena',
+    category: 'pizze',
+    price: '€ 13.00',
+    description: 'Pomodoro Frulloro, mozzarella fior di latte, melanzane, salsiccia, basilico e ricotta salata.',
+    specs: 'SPECIALE DEL PORTO',
+    tags: ['Saporita']
+  },
+  {
+    id: 'pz-08',
+    name: 'Porchettara',
+    category: 'pizze',
+    price: '€ 13.00',
+    description: 'Mozzarella fior di latte, scamorza affumicata, porchetta e patate al forno.',
+    specs: 'SPECIALE DEL PORTO',
+    tags: ['Corposa']
+  },
+
+  // PANINI DEL DOCKLANDS (SERVITI CON PATATE DEL MOZZO E SALSA DOCK)
+  {
+    id: 'bg-01',
+    name: 'Il 71 (Smash Burger 180g)',
+    category: 'burger',
+    price: '€ 14.50',
+    description: 'Pane "potato roll", smash burger di manzo 180g, cheddar fuso, bacon croccante, cipolla caramellata, maionese e salsa BBQ. Servito con patate del mozzo e salsa Dock.',
+    specs: 'PANINI DEL DOCKLANDS',
+    tags: ['Best Seller', 'Con Patate']
+  },
+  {
+    id: 'bg-02',
+    name: 'Il Rimorchiatore (Crispy Chicken)',
+    category: 'burger',
+    price: '€ 12.00',
+    description: 'Pane "potato roll", petto di pollo crispy, bacon croccante, pomodoro, lattuga e maionese. Servito con patate del mozzo e salsa Dock.',
+    specs: 'PANINI DEL DOCKLANDS',
+    tags: ['Crispy', 'Con Patate']
+  },
+  {
+    id: 'bg-03',
+    name: 'Armatore dei Docks',
+    category: 'burger',
+    price: '€ 15.00',
+    description: 'Pane "potato roll", scottona 200g, gorgonzola piccante, pere saltate e noci. Servito con patate del mozzo e salsa Dock.',
+    specs: 'PANINI DEL DOCKLANDS',
+    tags: ['Gourmet', 'Con Patate']
+  },
+  {
+    id: 'bg-04',
+    name: 'Il Panino del Capitano',
+    category: 'burger',
+    price: '€ 13.50',
+    description: 'Pane "potato roll", porchetta alla piastra, patate al forno, scamorza e maionese. Servito con patate del mozzo e salsa Dock.',
+    specs: 'PANINI DEL DOCKLANDS',
+    tags: ['Con Patate']
+  },
+  {
+    id: 'bg-05',
+    name: 'Stiva Piena (Pulled Pork)',
+    category: 'burger',
+    price: '€ 12.00',
+    description: 'Pane "gourmet potato roll", pulled pork sfilacciato e coleslaw fresco. Servito con patate del mozzo e salsa Dock.',
+    specs: 'PANINI DEL DOCKLANDS',
+    tags: ['Affumicato', 'Con Patate']
+  },
+  {
+    id: 'bg-06',
+    name: 'La Nebbia sul Dock (Veg)',
+    category: 'burger',
+    price: '€ 10.00',
+    description: 'Pane "potato roll", burger di patate e melanzane, pomodoro ramato, salsa al basilico, insalata e cetriolo. Servito con patate del mozzo e salsa Dock.',
+    specs: 'PANINI DEL DOCKLANDS',
+    tags: ['Vegetariano', 'Con Patate']
+  },
+
+  // DAI FUOCHI... ALLA GRIGLIA, TARTARE & TOP SELLER
+  {
+    id: 'gr-01',
+    name: 'Tagliata di Manzo (250g)',
+    category: 'griglia',
+    price: '€ 18.00',
+    description: '250g di tagliata di manzo alla griglia servita con rucola fresca e pomodorini.',
+    specs: 'ALLA GRIGLIA',
+    tags: ['Top Quality']
+  },
+  {
+    id: 'gr-02',
+    name: 'Ribs di Maiale BBQ',
+    category: 'griglia',
+    price: '€ 19.00',
+    description: 'Costine di maiale cotte a bassa temperatura con salsa BBQ e crauti.',
+    specs: 'COTTURA LENTA',
+    tags: ['BBQ']
+  },
+  {
+    id: 'gr-03',
+    name: 'Gran Grigliata del Porto',
+    category: 'griglia',
+    price: '€ 25.00',
+    description: 'Tagliata di manzo, alette di pollo, arrosticini e salsiccia arrotolata, servita con verdure grigliate e patate del mozzo.',
+    specs: 'GRIGLIATA MISTA',
+    tags: ['Best Seller']
+  },
+  {
+    id: 'gr-04',
+    name: 'Tartare del Primo Ufficiale',
+    category: 'griglia',
+    price: '€ 12.00',
+    description: '120g di Scottona battuta condita con frutto del cappero, trito di acciughe, senape in grani e tuorlo d’uovo cbt. Servita con crostini caserecci.',
+    specs: 'TARTARE DEL MOLO',
+    tags: ['Battuta al Coltello']
+  },
+  {
+    id: 'gr-05',
+    name: 'Il Fish and Chips del Vecchio Molo',
+    category: 'griglia',
+    price: '€ 21.00',
+    description: 'Filetto generoso di merluzzo bianco fresco in pastella croccante alla birra Ale bionda ghiacciata, con patate del mozzo e salsa tartara.',
+    specs: 'DOCK TOP SELLER',
+    tags: ['Best Seller']
+  },
+  {
+    id: 'gr-06',
+    name: 'London Beef Pie',
+    category: 'griglia',
+    price: '€ 18.00',
+    description: 'Pasticcio di carne di manzo cotto lentamente alla birra scura sotto crosta di pasta sfoglia dorata, servito con purè e salsa gravy.',
+    specs: 'DOCK TOP SELLER',
+    tags: ['Tradizionale UK']
+  },
+
+  // STUZZICHERIE
+  {
+    id: 'sf-01',
+    name: 'Polpette di Pulled Pork Sfilacciato (6pz)',
     category: 'sfizi',
-    price: '€ 5.50',
-    description: 'Spicchi dorati serviti caldissimi con trio di salse della casa: maionese all’aglio dolce, ketchup speziato e salsa Dock.',
-    specs: 'SHARING',
+    price: '€ 7.00',
+    description: 'Cotte a bassa temperatura con cuore fondente di scamorza affumicata (6 pz).',
+    specs: 'STUZZICHERIE',
+    tags: ['Best Seller']
+  },
+  {
+    id: 'sf-02',
+    name: 'Patate del Mozzo',
+    category: 'sfizi',
+    price: '€ 4.50',
+    description: 'Patate fritte croccanti a buccia spessa.',
+    specs: 'STUZZICHERIE',
     tags: ['Vegetariano']
   },
   {
     id: 'sf-03',
-    name: 'Anelli di Cipolla Dorati alla Birra Pilsner',
+    name: 'Anelli di Cipolla alla IPA',
     category: 'sfizi',
-    price: '€ 6.50',
-    description: 'Cipolle dolci tagliate spesse, passate in pastella croccante preparata con la nostra Pilsner alla spina.',
-    specs: 'CRUNCHY',
+    price: '€ 7.00',
+    description: 'In pastella alla birra IPA, croccanti e dorati, serviti con salsa tartara.',
+    specs: 'STUZZICHERIE',
     tags: ['Vegetariano']
   },
+  {
+    id: 'sf-04',
+    name: 'Tagliere del Porto',
+    category: 'sfizi',
+    price: '€ 15.00',
+    description: 'Prosciutto crudo, salame filzetta, coppa e gnocco fritto caldo.',
+    specs: 'DA CONDIVIDERE',
+    tags: ['Sharing']
+  },
 
-  // DOLCI PUB
+  // I DOLCI FIRMATI DOCK71
   {
     id: 'dl-01',
-    name: 'Birramisù Artigianale alla Stout',
+    name: 'Birramisù',
     category: 'dolci',
     price: '€ 6.00',
-    description: 'Savoiardi artigianali bagnati nella nostra 1912 Industrial Stout spillata a pompa, crema al mascarpone montata soffice e cacao amaro 100%.',
-    specs: 'SPECIALITÀ DOCK',
+    description: 'Il nostro tiramisù artigianale firmato Dock 71 con note di birra scura.',
+    specs: 'DOLCI DOCK 71',
     tags: ['Fatto in Casa']
   },
   {
     id: 'dl-02',
-    name: 'Cheesecake al Forno con Coulis ai Frutti di Bosco',
+    name: 'Panna Cotta con Topping',
     category: 'dolci',
     price: '€ 6.00',
-    description: 'Ricetta newyorkese con base biscottata croccante e coulis fresca acidula di lamponi e mirtilli della Brianza.',
-    specs: 'HOMEMADE',
+    description: 'Panna cotta artigianale servita con topping a scelta.',
+    specs: 'DOLCI DOCK 71',
     tags: ['Fatto in Casa']
   },
 
-  // MENÙ LUNCH (PRANZO DI LAVORO MAR-VEN)
+  // MENÙ LUNCH (PRANZO MAR-VEN 12:00-14:30)
   {
     id: 'pr-01',
-    name: 'Formula Lunch Pizza & Spina',
+    name: 'Formula Lunch Pizza & Bevanda',
     category: 'lunch',
     price: '€ 12.00',
-    description: 'Qualsiasi pizza classica o speciale del giorno a scelta + bevanda (o birra piccola alla spina) + acqua microfiltrata + caffè espresso + coperto incluso.',
+    description: 'Pizza classica o speciale del giorno a scelta + bevanda (o birra piccola alla spina) + acqua + caffè espresso + coperto incluso.',
     specs: 'MENÙ LUNCH • MAR-VEN 12:00-14:30',
     tags: ['Tutto Incluso', 'Servizio Rapido']
   },
   {
     id: 'pr-02',
-    name: 'Formula Lunch Burger & Griglia',
+    name: 'Formula Lunch Panino o Griglia',
     category: 'lunch',
     price: '€ 14.00',
-    description: 'Burger artigianale con patate rustiche o tagliata di pollo/manzo alla brace con contorno del giorno + bibita/birra piccola + acqua + caffè + coperto.',
+    description: 'Panino del Docklands con patate del mozzo o piatto alla griglia del giorno + bibita/birra piccola + acqua + caffè + coperto.',
     specs: 'MENÙ LUNCH • MAR-VEN 12:00-14:30',
     tags: ['Piatto Unico', 'Completo']
   },
   {
     id: 'pr-03',
-    name: 'Formula Lunch Primo & Secondo del Molo',
+    name: 'Formula Lunch Primo & Secondo',
     category: 'lunch',
     price: '€ 13.00',
-    description: 'Primo piatto espresso della cucina + secondo del giorno con contorno fresco di stagione + pane artigianale, acqua microfiltrata e caffè.',
+    description: 'Primo piatto espresso della cucina + secondo del giorno con contorno fresco di stagione + pane artigianale, acqua e caffè.',
     specs: 'MENÙ LUNCH • MAR-VEN 12:00-14:30',
     tags: ['Cucina Espressa', 'Equilibrato']
-  },
-  {
-    id: 'pr-04',
-    name: 'Insalatona Portuale Fit & Leggera',
-    category: 'lunch',
-    price: '€ 11.00',
-    description: 'Maxi insalata con straccetti di pollo grigliato o tonno, scaglie di Grana, crostini al rosmarino, pomodorini confit + acqua + caffè + focaccia.',
-    specs: 'MENÙ LUNCH • MAR-VEN 12:00-14:30',
-    tags: ['Light', 'Sano']
   }
 ];
 
@@ -503,34 +566,34 @@ export const GALLERY_ITEMS: GalleryImage[] = [
   {
     id: 'gal-1',
     url: PUB_IMAGES.tartare,
-    title: 'Tartare di Manzo & Birra alla Spina',
+    title: 'Tartare del Primo Ufficiale & Birra alla Spina',
     category: 'cucina',
     badge: 'VIENI DI GUSTO!',
-    caption: 'Carne battuta al coltello con tuorlo d’uovo, capperi, senape e pinta spillata a regola d’arte.'
+    caption: 'Scottona battuta condita con capperi, acciughe, senape in grani e tuorlo d’uovo cbt, abbinata a una pinta spillata al momento.'
   },
   {
     id: 'gal-2',
     url: PUB_IMAGES.pizza,
-    title: 'Pizza Gourmet Lievitata 48 Ore',
+    title: 'Pizza Diavola & Impasto a Lenta Lievitazione',
     category: 'cucina',
     badge: 'IL PIACERE È TUTTO VOSTRO',
-    caption: 'Farine macinate a pietra, cornicione alveolato e ingredienti selezionati ad alta digeribilità.'
+    caption: 'Pomodoro Frulloro, fior di latte e spianata calabra su impasto ad alta digeribilità.'
   },
   {
     id: 'gal-3',
     url: PUB_IMAGES.burger,
-    title: 'Double Smash Bacon & Cheddar',
+    title: 'Panino Il 71 (Smash Burger)',
     category: 'cucina',
     badge: 'NON TI BASTA MAI!',
-    caption: 'Doppio patty piastrato, cheddar fuso, bacon artigianale croccante e salsa BBQ della casa.'
+    caption: 'Potato roll, smash burger di manzo 180g, cheddar fuso, bacon croccante, cipolla caramellata, maionese e salsa BBQ.'
   },
   {
     id: 'gal-4',
     url: PUB_IMAGES.beerGlass,
-    title: 'Pinta Artigianale alla Spina',
+    title: 'Birra alla Spina & Selezione Craft',
     category: 'birre',
     badge: 'NON È PER TUTTI!',
-    caption: '14 spine attive a rotazione continua tra cask inglesi, IPA e belghe d’abbazia.'
+    caption: 'Spine selezionate tra classici internazionali, Birrificio Rurale e Menaresta (anche Gluten Free), oltre alle bottiglie artigianali.'
   },
   {
     id: 'gal-5',
@@ -545,7 +608,7 @@ export const GALLERY_ITEMS: GalleryImage[] = [
     url: PUB_IMAGES.bancone,
     title: 'Il Grande Bancone del Molo',
     category: 'birre',
-    badge: '14 BRASS TAPS',
+    badge: 'SPINE & CRAFT',
     caption: 'Atmosfera autentica da pub industriale con le nostre spine a vista e comode sedute per la degustazione.'
   },
   {
@@ -590,10 +653,10 @@ export const PUB_ROOMS = [
     id: 'bancone',
     name: 'Il Grande Bancone',
     tag: 'BAY 02 • 30 SEDUTE',
-    featureBadge: '14 BRASS TAPS',
+    featureBadge: 'SPINE & CRAFT',
     icon: 'sports_bar',
-    description: 'Autentica atmosfera pub industriale. Sgabelli comodi, dialogo continuo con i nostri mastri spillatori, spine a vista e pinte spillate secondo il disciplinare di ogni birrificio.',
-    spec1: '14 Spine Artigianali a Rotazione',
+    description: 'Autentica atmosfera pub industriale. Sgabelli comodi, dialogo continuo con i nostri spillatori, birre alla spina e selezioni artigianali di Rurale, Menaresta, Lariano e Railroad.',
+    spec1: 'Spine & Birre Artigianali',
     spec2: 'Beer Tasting & Chiacchiera',
     image: PUB_IMAGES.bancone
   },

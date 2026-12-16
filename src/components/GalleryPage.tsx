@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { GalleryImage } from '../data/pubData';
 import { useSiteData } from '../context/SiteDataContext';
+import { SocialLinks, SOCIAL_URLS } from './SocialLinks';
 
 export interface GalleryItemData {
   id: string;
@@ -38,11 +39,11 @@ export const GALLERY_PAGE_ITEMS: GalleryItemData[] = [
     cols: 'md:col-span-4',
     ribbonClass: 'checker-ribbon',
     image: '/assets/photos/p-19web.jpg',
-    badge1: '14 TAP ON BOARD',
+    badge1: 'SPINE & CRAFT',
     badge1Color: 'bg-[#ffdeaa] text-[#271900]',
     kicker: 'TAP LIST VIVA',
     title: 'Pinte Fresche & Schiuma Perfetta',
-    description: 'Dalle luppolate IPA ai sentori tostati di Stout e Lager non filtrate da mastri birrai locali e internazionali.'
+    description: 'Da Goose IPA a Guinness, da Hoegaarden a Rurale e Menaresta (anche Gluten Free) e selezioni craft in bottiglia.'
   },
   {
     id: 'gal-smash-burger',
@@ -52,8 +53,8 @@ export const GALLERY_PAGE_ITEMS: GalleryItemData[] = [
     image: '/assets/photos/p-62web.jpg',
     badge1: 'GRIGLIA ROVENTE',
     badge1Color: 'bg-[#5d0624] text-[#ffffff]',
-    title: 'Dockyard Double Smash Burger',
-    description: 'Doppio patty piastrato ad altissima temperatura, cheddar fuso, bacon croccante, salsa BBQ e bun artigianale.'
+    title: 'Panino Il 71 (Smash Burger)',
+    description: 'Pane potato roll, smash burger di manzo 180g, cheddar fuso, bacon croccante, cipolla caramellata e salsa BBQ.'
   },
   {
     id: 'gal-pizza-special',
@@ -61,10 +62,10 @@ export const GALLERY_PAGE_ITEMS: GalleryItemData[] = [
     cols: 'md:col-span-4',
     ribbonClass: 'checker-ribbon-secondary',
     image: '/assets/photos/52web.jpg',
-    badge1: 'FARINA & BIGA',
+    badge1: 'SPECIALE DEL PORTO',
     badge1Color: 'bg-[#336859] text-[#FAF5EA]',
-    title: 'Pizza Dock 71 Special',
-    description: 'Bordo alto, alveolatura ariosa e impasto maturato 48 ore con melanzane, salsiccia, ricotta salata e basilico fresco.'
+    title: 'Pizza Fiume in Piena',
+    description: 'Pomodoro Frulloro, mozzarella fior di latte, melanzane, salsiccia, basilico e ricotta salata.'
   },
   {
     id: 'gal-oak-counter',
@@ -72,10 +73,10 @@ export const GALLERY_PAGE_ITEMS: GalleryItemData[] = [
     cols: 'md:col-span-4',
     ribbonClass: 'checker-ribbon',
     image: '/assets/photos/15web.jpg',
-    badge1: '14 SPINE A VISTA',
+    badge1: 'SPINE A VISTA',
     badge1Color: 'bg-[#333027] text-[#fff9eb]',
     title: 'Il Grande Bancone del Molo',
-    description: 'Il cuore della taproom tra acciaio e legno industriale dove scambiare due chiacchiere e assaggiare le novità spillate al momento.'
+    description: 'Il cuore della taproom tra acciaio e legno industriale dove ordinare una pinta alla spina o una birra craft in bottiglia.'
   },
   {
     id: 'gal-black-angus',
@@ -83,10 +84,10 @@ export const GALLERY_PAGE_ITEMS: GalleryItemData[] = [
     cols: 'md:col-span-6',
     ribbonClass: 'checker-ribbon',
     image: '/assets/photos/p-22web.jpg',
-    badge1: 'CARNE SELEZIONATA',
+    badge1: 'TARTARE DEL MOLO',
     badge1Color: 'bg-[#7b2039] text-[#ffffff]',
-    title: 'Tartare di Manzo Battuta al Coltello',
-    description: 'Carne scelta battuta al coltello, servita con tuorlo d\'uovo cremoso, capperi croccanti e gocce di senape.'
+    title: 'Tartare del Primo Ufficiale',
+    description: '120g di Scottona battuta condita con frutto del cappero, trito di acciughe, senape in grani e tuorlo d’uovo cbt.'
   },
   {
     id: 'gal-dehor-twilight',
@@ -267,9 +268,9 @@ export const GalleryPage: React.FC<GalleryPageProps> = ({
             </div>
             <div className="flex flex-col">
               <span className="font-epilogue font-extrabold text-xs sm:text-sm text-[#5d0624] uppercase">
-                14 VIE A SPINA
+                SPINE &amp; BIRRE CRAFT
               </span>
-              <span className="font-work text-[11px] text-[#554245]">Rotazione continua craft</span>
+              <span className="font-work text-[11px] text-[#554245]">Spina + 16 etichette craft</span>
             </div>
           </div>
 
@@ -478,10 +479,10 @@ export const GalleryPage: React.FC<GalleryPageProps> = ({
             LA CIURMA DEL MOLO
           </span>
           <h2 className="font-chunky text-3xl sm:text-4xl md:text-5xl text-[#5d0624] uppercase mt-1">
-            #DOCK71CANTU
+            #DOCK71BIRRERIA
           </h2>
           <p className="font-work text-sm sm:text-base text-[#554245] max-w-xl mt-2 leading-relaxed">
-            Tagga <strong className="text-[#5d0624]">@dock71_cantu</strong> nei tuoi post e reel su Instagram. Ogni weekend le foto più energiche e rock'n'roll vengono proiettate sui maxischermi del locale!
+            Tagga <strong className="text-[#5d0624]">@dock71birreria</strong> nei tuoi post, reel e video su Instagram, TikTok e Facebook!
           </p>
 
           {/* Polaroid Mosaic */}
@@ -495,7 +496,7 @@ export const GalleryPage: React.FC<GalleryPageProps> = ({
                     url: pol.image,
                     title: pol.handle,
                     category: 'locale',
-                    badge: '#DOCK71CANTU',
+                    badge: '#DOCK71BIRRERIA',
                     caption: pol.caption
                   })
                 }
@@ -516,16 +517,19 @@ export const GalleryPage: React.FC<GalleryPageProps> = ({
             ))}
           </div>
 
-          {/* Action Button to Instagram */}
-          <a
-            className="mt-10 inline-flex items-center gap-3 px-6 py-3 bg-[#333027] text-white font-epilogue font-bold text-xs uppercase tracking-wider rounded shadow-[3px_3px_0px_#1d1c13] hover:translate-x-[1px] hover:translate-y-[1px] transition-all"
-            href="https://instagram.com"
-            rel="noopener noreferrer"
-            target="_blank"
-          >
-            <span className="material-symbols-outlined notranslate text-[20px]">photo_camera</span>
-            SEGUI @DOCK71_CANTU SU INSTAGRAM
-          </a>
+          {/* Action Buttons to Official Social Profiles */}
+          <div className="mt-10 flex flex-col items-center gap-4">
+            <a
+              className="inline-flex items-center gap-3 px-6 py-3 bg-[#333027] text-white font-epilogue font-bold text-xs uppercase tracking-wider rounded shadow-[3px_3px_0px_#1d1c13] hover:translate-x-[1px] hover:translate-y-[1px] transition-all"
+              href={SOCIAL_URLS.instagram}
+              rel="noopener noreferrer"
+              target="_blank"
+            >
+              <span className="material-symbols-outlined notranslate text-[20px]">photo_camera</span>
+              SEGUI @DOCK71BIRRERIA SU INSTAGRAM
+            </a>
+            <SocialLinks showLabels />
+          </div>
         </div>
       </section>
 

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useSiteData } from '../context/SiteDataContext';
 import { trackWhatsAppClick } from '../utils/tracking';
+import { SocialLinks } from './SocialLinks';
 
 interface ContactPageProps {
   onOpenBooking: () => void;
@@ -643,6 +644,12 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onOpenBooking }) => {
                 <span className="material-symbols-outlined notranslate text-[20px] text-dock-mustard">chat</span>
                 Chatta con Dock 71 su WhatsApp
               </a>
+              <div className="pt-2 border-t border-[#E8E2D4]">
+                <span className="font-marker text-[10px] uppercase tracking-wider text-[#7A7265] font-bold block mb-2">
+                  Seguici sui Social (@dock71birreria)
+                </span>
+                <SocialLinks showLabels showGoogleReviews />
+              </div>
             </div>
           </div>
         </div>

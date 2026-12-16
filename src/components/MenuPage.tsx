@@ -106,11 +106,31 @@ export const MenuPage: React.FC<MenuPageProps> = ({ onOpenBooking, initialCatego
               <div className="flex flex-col gap-3">
                 <h1 className="text-3xl sm:text-4xl lg:text-5xl text-[#1D1C13] leading-[1.15] font-chunky uppercase tracking-tight">
                   Il Listino Del Molo:{' '}
-                  <span className="text-dock-burgundy italic">Birre, Pizze</span> &amp; Carni Di Carattere
+                  <span className="text-dock-burgundy italic">Birre, Pizze</span> &amp; Cucina Di Carattere
                 </h1>
                 <p className="font-work text-base sm:text-lg text-[#554245] max-w-2xl leading-relaxed mt-1">
-                  Ingredienti genuini da filiera corta, impasti a lenta lievitazione (48h) altamente digeribili, tagli selezionati di Black Angus cotti sulla piastra e un impianto spina a rotazione continua.
+                  Dalle Pizze Speciali del Porto ai Panini del Docklands in potato roll, passando per Tartare di Scottona, Griglia, Fish &amp; Chips e birre alla spina e craft selezionate.
                 </p>
+                <div className="flex flex-wrap items-center gap-2.5 pt-1">
+                  <a
+                    href="/assets/aistudio/Dock71_-_menu_per_sito_7172863f.pdf"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-dock-burgundy hover:bg-dock-burgundy-dark text-white font-epilogue font-bold text-xs uppercase tracking-wider shadow-xs transition-all"
+                  >
+                    <span className="material-symbols-outlined notranslate text-[16px]">download</span>
+                    Scarica Menù Cucina PDF
+                  </a>
+                  <a
+                    href="/assets/aistudio/RB_Menu_DOCK71_copia_8d78ba02.pdf"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#336859] hover:bg-emerald-900 text-white font-epilogue font-bold text-xs uppercase tracking-wider shadow-xs transition-all"
+                  >
+                    <span className="material-symbols-outlined notranslate text-[16px]">sports_bar</span>
+                    Scarica Carta Beverage PDF
+                  </a>
+                </div>
               </div>
             </div>
 
@@ -341,14 +361,14 @@ export const MenuPage: React.FC<MenuPageProps> = ({ onOpenBooking, initialCatego
                 <div className="flex items-center gap-2">
                   <span className="w-3 h-3 rounded-full bg-dock-burgundy animate-pulse"></span>
                   <span className="font-mono-tech text-xs uppercase tracking-widest text-dock-burgundy font-bold">
-                    14 Spine Attive • Rotazione Settimanale
+                    Spine Ufficiali &amp; Craft Selection
                   </span>
                 </div>
                 <h2 className="font-chunky text-2xl sm:text-3xl text-[#1D1C13]">
-                  Le Birre: Spine Inglesi &amp; Craft Selezionate
+                  Le Birre: Alla Spina &amp; Artigianali in Bottiglia
                 </h2>
                 <p className="font-work text-sm text-[#554245]">
-                  Dalla tradizionale pompa a caraffa inglese fino alle IPA moderne. Servite nei bicchieri dedicati alla temperatura ideale.
+                  Bud, Goose IPA, Hoegaarden, Leffe Rouge, Guinness, le artigianali alla spina di Birrificio Rurale e Menaresta (Gluten Free) e la selezione craft in bottiglia.
                 </p>
               </div>
 
@@ -361,246 +381,220 @@ export const MenuPage: React.FC<MenuPageProps> = ({ onOpenBooking, initialCatego
                 <span className="text-[#B3A799]">•</span>
                 <div className="flex items-center gap-1.5 font-epilogue text-xs text-[#1D1C13] font-semibold">
                   <span className="material-symbols-outlined notranslate text-[20px] text-dock-burgundy">sports_bar</span>
-                  <span>Media 0.4L</span>
+                  <span>Media 0.4L / 0.5L</span>
                 </div>
                 <span className="text-[#B3A799]">•</span>
                 <div className="flex items-center gap-1.5 font-epilogue text-xs text-[#1D1C13] font-semibold">
                   <span className="material-symbols-outlined notranslate text-[22px] text-dock-burgundy">liquor</span>
-                  <span>Caraffa 1.5L</span>
+                  <span>Craft 33cl / 50cl</span>
                 </div>
               </div>
             </div>
 
             {/* Beer Cards Grid */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {/* Beer 1: Thames Porter */}
-              <div className="p-6 rounded-2xl bg-white flex flex-col justify-between border border-[#E5DDD0] shadow-sm hover:shadow-md transition-all relative overflow-hidden group">
-                <div className="absolute top-0 left-0 w-2 h-full bg-dock-burgundy"></div>
-                <div>
-                  <div className="flex items-start justify-between gap-3 mb-2">
-                    <div>
-                      <span className="font-marker text-[10px] text-dock-burgundy font-bold uppercase tracking-widest block mb-0.5">
-                        Spina #1 • Dark Malts
-                      </span>
-                      <h3 className="font-chunky text-xl text-[#1D1C13]">Thames Porter</h3>
-                    </div>
-                    <span className="px-2.5 py-1 rounded-full bg-[#F3EDE2] border border-[#E2D8C9] font-mono-tech text-[11px] text-[#554245] font-bold">
-                      Inghilterra
-                    </span>
-                  </div>
-                  <p className="font-work text-xs sm:text-sm text-[#554245] mb-4 leading-relaxed">
-                    Scura impenetrabile dal profilo avvolgente, brassata con malti d’orzo tostati, accenni caldi di cacao amaro, chicchi di caffè torrefatto e finale secco.
-                  </p>
-                  <div className="flex flex-wrap items-center gap-2 mb-6">
-                    <span className="px-2 py-0.5 rounded bg-dock-burgundy/10 text-dock-burgundy font-mono-tech text-xs font-bold border border-dock-burgundy/20">
-                      5.8% ABV
-                    </span>
-                    <span className="px-2 py-0.5 rounded bg-[#F3EDE2] text-[#554245] font-mono-tech text-xs border border-[#E5DDD0]">
-                      38 IBU
-                    </span>
-                    <span className="px-2 py-0.5 rounded bg-[#F3EDE2] text-[#554245] font-work text-xs border border-[#E5DDD0]">
-                      Calice Pinta
-                    </span>
-                  </div>
-                </div>
-                <div className="pt-4 flex items-center justify-between bg-[#FAF7F2] border-t border-[#EAE3D6] -mx-6 -mb-6 px-6 py-3">
-                  <span className="font-marker text-[10px] uppercase tracking-wider text-[#706764]">Prezzi formato</span>
-                  <div className="flex items-center gap-2 font-mono-tech text-xs text-[#1D1C13] font-bold">
-                    <span>0.2L <strong className="text-dock-burgundy">€3.50</strong></span>
-                    <span className="text-[#C2B7A8]">/</span>
-                    <span>0.4L <strong className="text-dock-burgundy">€6.00</strong></span>
-                    <span className="text-[#C2B7A8]">/</span>
-                    <span>1.5L <strong className="text-dock-burgundy">€18.00</strong></span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Beer 2: London Pride Bitter */}
-              <div className="p-6 rounded-2xl bg-white flex flex-col justify-between border border-[#E5DDD0] shadow-sm hover:shadow-md transition-all relative overflow-hidden group">
-                <div className="absolute top-0 left-0 w-2 h-full bg-[#A85829]"></div>
-                <div>
-                  <div className="flex items-start justify-between gap-3 mb-2">
-                    <div>
-                      <span className="font-marker text-[10px] text-[#A85829] font-bold uppercase tracking-widest block mb-0.5">
-                        Spina #2 • Traditional Cask
-                      </span>
-                      <h3 className="font-chunky text-xl text-[#1D1C13]">London Pride Bitter</h3>
-                    </div>
-                    <span className="px-2.5 py-1 rounded-full bg-[#F3EDE2] border border-[#E2D8C9] font-mono-tech text-[11px] text-[#554245] font-bold">
-                      London UK
-                    </span>
-                  </div>
-                  <p className="font-work text-xs sm:text-sm text-[#554245] mb-4 leading-relaxed">
-                    Iconica ale ambrata britannica. Caramello tostato, biscottata e con una sottile luppolatura terrosa di Target e Goldings. Equilibrio pub impeccabile.
-                  </p>
-                  <div className="flex flex-wrap items-center gap-2 mb-6">
-                    <span className="px-2 py-0.5 rounded bg-[#FBEFE6] text-[#A85829] font-mono-tech text-xs font-bold border border-[#F5DAC7]">
-                      4.7% ABV
-                    </span>
-                    <span className="px-2 py-0.5 rounded bg-[#F3EDE2] text-[#554245] font-mono-tech text-xs border border-[#E5DDD0]">
-                      30 IBU
-                    </span>
-                    <span className="px-2 py-0.5 rounded bg-[#F3EDE2] text-[#554245] font-work text-xs border border-[#E5DDD0]">
-                      Nonic Pint
-                    </span>
-                  </div>
-                </div>
-                <div className="pt-4 flex items-center justify-between bg-[#FAF7F2] border-t border-[#EAE3D6] -mx-6 -mb-6 px-6 py-3">
-                  <span className="font-marker text-[10px] uppercase tracking-wider text-[#706764]">Prezzi formato</span>
-                  <div className="flex items-center gap-2 font-mono-tech text-xs text-[#1D1C13] font-bold">
-                    <span>0.2L <strong className="text-dock-burgundy">€3.50</strong></span>
-                    <span className="text-[#C2B7A8]">/</span>
-                    <span>0.4L <strong className="text-dock-burgundy">€5.50</strong></span>
-                    <span className="text-[#C2B7A8]">/</span>
-                    <span>1.5L <strong className="text-dock-burgundy">€17.00</strong></span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Beer 3: Dock 71 Hazy IPA */}
+              {/* Beer 1: Goose IPA */}
               <div className="p-6 rounded-2xl bg-white flex flex-col justify-between border border-[#E5DDD0] shadow-sm hover:shadow-md transition-all relative overflow-hidden group">
                 <div className="absolute top-0 left-0 w-2 h-full bg-[#BF6C1E]"></div>
                 <div>
                   <div className="flex items-start justify-between gap-3 mb-2">
                     <div>
                       <span className="font-marker text-[10px] text-[#BF6C1E] font-bold uppercase tracking-widest block mb-0.5">
-                        Spina #3 • Special Craft
+                        Spina • American IPA
                       </span>
-                      <h3 className="font-chunky text-xl text-[#1D1C13]">Dock 71 Hazy IPA</h3>
+                      <h3 className="font-chunky text-xl text-[#1D1C13]">Goose IPA</h3>
                     </div>
                     <span className="px-2.5 py-1 rounded-full bg-[#F3EDE2] border border-[#E2D8C9] font-mono-tech text-[11px] text-[#554245] font-bold">
-                      House Special
+                      USA
                     </span>
                   </div>
                   <p className="font-work text-xs sm:text-sm text-[#554245] mb-4 leading-relaxed">
-                    Doppio dry-hopping con luppoli Citra e Mosaic. Aspetto torbido dorato, aroma esplosivo di mango, maracuja e pompelmo rosa. Corpo setoso d'avena.
+                    Sentori luppolati e fruttati di pompelmo e pesca. Colore arancione ramato leggermente opalescente con schiuma bianca cremosa e duratura.
                   </p>
                   <div className="flex flex-wrap items-center gap-2 mb-6">
                     <span className="px-2 py-0.5 rounded bg-[#FDF3E7] text-[#BF6C1E] font-mono-tech text-xs font-bold border border-[#FBE3C6]">
-                      6.2% ABV
-                    </span>
-                    <span className="px-2 py-0.5 rounded bg-[#F3EDE2] text-[#554245] font-mono-tech text-xs border border-[#E5DDD0]">
-                      45 IBU
+                      6.6% ABV
                     </span>
                     <span className="px-2 py-0.5 rounded bg-[#F3EDE2] text-[#554245] font-work text-xs border border-[#E5DDD0]">
-                      Teku Glass
+                      Alla Spina
                     </span>
                   </div>
                 </div>
                 <div className="pt-4 flex items-center justify-between bg-[#FAF7F2] border-t border-[#EAE3D6] -mx-6 -mb-6 px-6 py-3">
                   <span className="font-marker text-[10px] uppercase tracking-wider text-[#706764]">Prezzi formato</span>
                   <div className="flex items-center gap-2 font-mono-tech text-xs text-[#1D1C13] font-bold">
-                    <span>0.2L <strong className="text-dock-burgundy">€4.00</strong></span>
+                    <span>0.20L <strong className="text-dock-burgundy">€4.00</strong></span>
                     <span className="text-[#C2B7A8]">/</span>
-                    <span>0.4L <strong className="text-dock-burgundy">€6.50</strong></span>
-                    <span className="text-[#C2B7A8]">/</span>
-                    <span>1.5L <strong className="text-dock-burgundy">€19.00</strong></span>
+                    <span>0.40L <strong className="text-dock-burgundy">€6.00</strong></span>
                   </div>
                 </div>
               </div>
 
-              {/* Beer 4: Harbor Pilsner */}
+              {/* Beer 2: Modern Bitter */}
               <div className="p-6 rounded-2xl bg-white flex flex-col justify-between border border-[#E5DDD0] shadow-sm hover:shadow-md transition-all relative overflow-hidden group">
-                <div className="absolute top-0 left-0 w-2 h-full bg-[#336859]"></div>
+                <div className="absolute top-0 left-0 w-2 h-full bg-[#A85829]"></div>
                 <div>
                   <div className="flex items-start justify-between gap-3 mb-2">
                     <div>
-                      <span className="font-marker text-[10px] text-[#336859] font-bold uppercase tracking-widest block mb-0.5">
-                        Spina #4 • Crisp &amp; Clean
+                      <span className="font-marker text-[10px] text-[#A85829] font-bold uppercase tracking-widest block mb-0.5">
+                        Spina Artigianale • Rurale
                       </span>
-                      <h3 className="font-chunky text-xl text-[#1D1C13]">Harbor Pilsner</h3>
+                      <h3 className="font-chunky text-xl text-[#1D1C13]">Modern Bitter</h3>
                     </div>
                     <span className="px-2.5 py-1 rounded-full bg-[#F3EDE2] border border-[#E2D8C9] font-mono-tech text-[11px] text-[#554245] font-bold">
-                      Boemia / Germania
+                      Birrificio Rurale
                     </span>
                   </div>
                   <p className="font-work text-xs sm:text-sm text-[#554245] mb-4 leading-relaxed">
-                    Bionda dorata cristallina, bassa fermentazione con luppolo nobile Saaz. Schiuma compatta, fresca, note erbacee e chiusura pulita e dissetante.
+                    Interpretazione contemporanea dello stile inglese. Ambrata con note di biscotto e caramello bilanciate dal luppolo Crystal. Secca, leggera e molto beverina.
                   </p>
                   <div className="flex flex-wrap items-center gap-2 mb-6">
-                    <span className="px-2 py-0.5 rounded bg-[#F3EDE2] text-[#336859] font-mono-tech text-xs font-bold border border-[#E2D8C9]">
-                      5.0% ABV
-                    </span>
-                    <span className="px-2 py-0.5 rounded bg-[#F3EDE2] text-[#554245] font-mono-tech text-xs border border-[#E5DDD0]">
-                      28 IBU
+                    <span className="px-2 py-0.5 rounded bg-[#FBEFE6] text-[#A85829] font-mono-tech text-xs font-bold border border-[#F5DAC7]">
+                      4.5% ABV
                     </span>
                     <span className="px-2 py-0.5 rounded bg-[#F3EDE2] text-[#554245] font-work text-xs border border-[#E5DDD0]">
-                      Willi Becher
+                      Artigianale
                     </span>
                   </div>
                 </div>
                 <div className="pt-4 flex items-center justify-between bg-[#FAF7F2] border-t border-[#EAE3D6] -mx-6 -mb-6 px-6 py-3">
                   <span className="font-marker text-[10px] uppercase tracking-wider text-[#706764]">Prezzi formato</span>
                   <div className="flex items-center gap-2 font-mono-tech text-xs text-[#1D1C13] font-bold">
-                    <span>0.2L <strong className="text-dock-burgundy">€3.00</strong></span>
+                    <span>0.20L <strong className="text-dock-burgundy">€4.50</strong></span>
                     <span className="text-[#C2B7A8]">/</span>
-                    <span>0.4L <strong className="text-dock-burgundy">€5.00</strong></span>
-                    <span className="text-[#C2B7A8]">/</span>
-                    <span>1.5L <strong className="text-dock-burgundy">€15.00</strong></span>
+                    <span>0.40L <strong className="text-dock-burgundy">€6.50</strong></span>
                   </div>
                 </div>
               </div>
 
-              {/* Beer 5: Irish Red & Hand Pump */}
+              {/* Beer 3: Golosa Menaresta Gluten Free */}
               <div className="p-6 rounded-2xl bg-white flex flex-col justify-between border border-[#E5DDD0] shadow-sm hover:shadow-md transition-all relative overflow-hidden group">
                 <div className="absolute top-0 left-0 w-2 h-full bg-dock-burgundy"></div>
                 <div>
                   <div className="flex items-start justify-between gap-3 mb-2">
                     <div>
                       <span className="font-marker text-[10px] text-dock-burgundy font-bold uppercase tracking-widest block mb-0.5">
-                        Pompa Tradizionale #5
+                        Spina • Gluten Free
                       </span>
-                      <h3 className="font-chunky text-xl text-[#1D1C13]">Irish Red &amp; Stout</h3>
+                      <h3 className="font-chunky text-xl text-[#1D1C13]">Golosa (Menaresta)</h3>
                     </div>
-                    <span className="px-2.5 py-1 rounded-full bg-[#F3EDE2] border border-[#E2D8C9] font-mono-tech text-[11px] text-[#554245] font-bold">
-                      Carbo Naturale
+                    <span className="px-2.5 py-1 rounded-full bg-[#E6F4EF] border border-[#B4EBD8] font-mono-tech text-[11px] text-[#336859] font-bold">
+                      Gluten Free
                     </span>
                   </div>
                   <p className="font-work text-xs sm:text-sm text-[#554245] mb-4 leading-relaxed">
-                    Spillata a caduta o con motore a pompa manuale senza anidride carbonica forzata. Schiuma cremosa e vellutata, note tostate, caramellate e liquirizia.
+                    American Red Ale artigianale con luppoli americani delicatamente dosati, equilibrio tra malto e note floreali ed esotiche.
                   </p>
                   <div className="flex flex-wrap items-center gap-2 mb-6">
                     <span className="px-2 py-0.5 rounded bg-dock-burgundy/10 text-dock-burgundy font-mono-tech text-xs font-bold border border-dock-burgundy/20">
-                      4.4% - 5.2% ABV
+                      5.5% ABV
                     </span>
                     <span className="px-2 py-0.5 rounded bg-[#F3EDE2] text-[#554245] font-work text-xs border border-[#E5DDD0]">
-                      Spina Pump
+                      Birrificio Menaresta
                     </span>
                   </div>
                 </div>
                 <div className="pt-4 flex items-center justify-between bg-[#FAF7F2] border-t border-[#EAE3D6] -mx-6 -mb-6 px-6 py-3">
                   <span className="font-marker text-[10px] uppercase tracking-wider text-[#706764]">Prezzi formato</span>
                   <div className="flex items-center gap-2 font-mono-tech text-xs text-[#1D1C13] font-bold">
-                    <span>0.2L <strong className="text-dock-burgundy">€3.50</strong></span>
+                    <span>0.20L <strong className="text-dock-burgundy">€4.00</strong></span>
                     <span className="text-[#C2B7A8]">/</span>
-                    <span>0.4L <strong className="text-dock-burgundy">€6.00</strong></span>
-                    <span className="text-[#C2B7A8]">/</span>
-                    <span>1.5L <strong className="text-dock-burgundy">€18.00</strong></span>
+                    <span>0.40L <strong className="text-dock-burgundy">€6.00</strong></span>
                   </div>
                 </div>
               </div>
 
-              {/* Craft Beer Tasting Flight Promo */}
+              {/* Beer 4: Bud & Hoegaarden */}
+              <div className="p-6 rounded-2xl bg-white flex flex-col justify-between border border-[#E5DDD0] shadow-sm hover:shadow-md transition-all relative overflow-hidden group">
+                <div className="absolute top-0 left-0 w-2 h-full bg-[#336859]"></div>
+                <div>
+                  <div className="flex items-start justify-between gap-3 mb-2">
+                    <div>
+                      <span className="font-marker text-[10px] text-[#336859] font-bold uppercase tracking-widest block mb-0.5">
+                        Spina • Lager &amp; Blanche
+                      </span>
+                      <h3 className="font-chunky text-xl text-[#1D1C13]">Bud &amp; Hoegaarden</h3>
+                    </div>
+                    <span className="px-2.5 py-1 rounded-full bg-[#F3EDE2] border border-[#E2D8C9] font-mono-tech text-[11px] text-[#554245] font-bold">
+                      USA / Belgio
+                    </span>
+                  </div>
+                  <p className="font-work text-xs sm:text-sm text-[#554245] mb-4 leading-relaxed">
+                    Bud lager chiara leggera e dissetante (5,0%), affiancata dalla Blanche belga non filtrata Hoegaarden con coriandolo e scorze d’arancia.
+                  </p>
+                  <div className="flex flex-wrap items-center gap-2 mb-6">
+                    <span className="px-2 py-0.5 rounded bg-[#F3EDE2] text-[#336859] font-mono-tech text-xs font-bold border border-[#E2D8C9]">
+                      Bud €3 / €5
+                    </span>
+                    <span className="px-2 py-0.5 rounded bg-[#F3EDE2] text-[#554245] font-mono-tech text-xs border border-[#E5DDD0]">
+                      Hoegaarden €4 / €7
+                    </span>
+                  </div>
+                </div>
+                <div className="pt-4 flex items-center justify-between bg-[#FAF7F2] border-t border-[#EAE3D6] -mx-6 -mb-6 px-6 py-3">
+                  <span className="font-marker text-[10px] uppercase tracking-wider text-[#706764]">Alla Spina</span>
+                  <div className="font-mono-tech text-xs text-[#1D1C13] font-bold">
+                    0.20L–0.25L / 0.40L–0.50L
+                  </div>
+                </div>
+              </div>
+
+              {/* Beer 5: Guinness & Leffe Rouge */}
+              <div className="p-6 rounded-2xl bg-white flex flex-col justify-between border border-[#E5DDD0] shadow-sm hover:shadow-md transition-all relative overflow-hidden group">
+                <div className="absolute top-0 left-0 w-2 h-full bg-dock-burgundy"></div>
+                <div>
+                  <div className="flex items-start justify-between gap-3 mb-2">
+                    <div>
+                      <span className="font-marker text-[10px] text-dock-burgundy font-bold uppercase tracking-widest block mb-0.5">
+                        Spina • Stout &amp; D’Abbazia
+                      </span>
+                      <h3 className="font-chunky text-xl text-[#1D1C13]">Guinness &amp; Leffe Rouge</h3>
+                    </div>
+                    <span className="px-2.5 py-1 rounded-full bg-[#F3EDE2] border border-[#E2D8C9] font-mono-tech text-[11px] text-[#554245] font-bold">
+                      Irlanda / Belgio
+                    </span>
+                  </div>
+                  <p className="font-work text-xs sm:text-sm text-[#554245] mb-4 leading-relaxed">
+                    Guinness Stout irlandese dal gusto tostato di caffè e cacao (0.50L €8.50) e Leffe Rouge d’abbazia con note di malto e agrumi canditi (0.33L €6.00).
+                  </p>
+                  <div className="flex flex-wrap items-center gap-2 mb-6">
+                    <span className="px-2 py-0.5 rounded bg-dock-burgundy/10 text-dock-burgundy font-mono-tech text-xs font-bold border border-dock-burgundy/20">
+                      Guinness €8.50
+                    </span>
+                    <span className="px-2 py-0.5 rounded bg-[#F3EDE2] text-[#554245] font-mono-tech text-xs border border-[#E5DDD0]">
+                      Leffe Rouge €6.00
+                    </span>
+                  </div>
+                </div>
+                <div className="pt-4 flex items-center justify-between bg-[#FAF7F2] border-t border-[#EAE3D6] -mx-6 -mb-6 px-6 py-3">
+                  <span className="font-marker text-[10px] uppercase tracking-wider text-[#706764]">Formato unico</span>
+                  <div className="font-mono-tech text-xs text-[#1D1C13] font-bold">
+                    0.50L / 0.33L
+                  </div>
+                </div>
+              </div>
+
+              {/* Craft Beer Bottles */}
               <div className="p-6 rounded-2xl bg-[#F6F1E7] border border-[#E2D8C9] flex flex-col justify-between shadow-sm relative overflow-hidden group">
                 <div>
                   <div className="flex items-center gap-2 mb-2">
-                    <span className="material-symbols-outlined notranslate text-dock-burgundy text-[20px]">flight</span>
+                    <span className="material-symbols-outlined notranslate text-dock-burgundy text-[20px]">liquor</span>
                     <span className="font-marker text-[10px] uppercase tracking-widest text-dock-burgundy font-bold">
-                      Degustazione Molo
+                      Bottiglie &amp; Lattine Craft
                     </span>
                   </div>
                   <h3 className="font-chunky text-xl text-[#1D1C13] mb-2">
-                    Il Giro delle Spine
+                    Birrifici Artigianali &amp; Analcoliche
                   </h3>
                   <p className="font-work text-xs sm:text-sm text-[#554245] mb-4 leading-relaxed">
-                    Non sai quale scegliere? Prova la tavolozza di degustazione con 4 assaggi da 0.15L servita su tagliere in legno marchiato a fuoco Dock 71.
+                    Selezione in bottiglia da Birrificio Lariano (Grigna), Railroad (Aristoteles, Rauch, Zlatan), Rurale (Orange Bock, Reset), Vetra Pale Gluten Free, Bayreuther Hell, Rodenbach Grand Cru e Maisel 0.0%.
                   </p>
                 </div>
                 <div className="flex items-center justify-between pt-3 border-t border-[#E5DDD0]">
                   <span className="font-epilogue text-xs text-[#554245] uppercase tracking-wider font-semibold">
-                    4 Bicchieri a scelta
+                    16+ Etichette in carta
                   </span>
-                  <span className="font-chunky text-xl text-dock-burgundy font-bold">€11.00</span>
+                  <span className="font-chunky text-lg text-dock-burgundy font-bold">da €5.00</span>
                 </div>
               </div>
             </div>
@@ -634,87 +628,83 @@ export const MenuPage: React.FC<MenuPageProps> = ({ onOpenBooking, initialCatego
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
               {/* Left 8 cols: Pizza Items List */}
               <div className="lg:col-span-8 flex flex-col gap-4">
-                {/* Pizza 1: Dock 71 Special */}
+                {/* Pizza 1: Dock71 Speciale del Porto */}
                 <div className="p-6 rounded-2xl bg-white border border-[#E5DDD0] shadow-sm hover:shadow-md transition-all">
                   <div className="flex items-start justify-between gap-4 mb-2">
                     <div className="flex items-center gap-2">
                       <span className="px-2.5 py-0.5 rounded-lg bg-dock-burgundy text-white font-marker text-[10px] font-bold uppercase tracking-wider">
                         Firma
                       </span>
-                      <h3 className="font-chunky text-xl text-[#1D1C13]">Dock 71 Special</h3>
+                      <h3 className="font-chunky text-xl text-[#1D1C13]">Dock71</h3>
                     </div>
-                    <span className="font-chunky text-xl text-dock-burgundy font-bold">€13.50</span>
+                    <span className="font-chunky text-xl text-dock-burgundy font-bold">€15.00</span>
                   </div>
                   <p className="font-work text-sm text-[#554245] leading-relaxed">
-                    Fior di latte di Agerola, salsiccia fresca a punta di coltello sbriciolata, cipolla rossa di Tropea caramellata alla London Pride Bitter, Gorgonzola DOP naturale di botte.
+                    Pomodoro Frulloro, mozzarella fior di latte, melanzane, funghi, carciofi, acciughe e olive.
                   </p>
-                  <div className="mt-3 flex items-center gap-2 text-dock-burgundy font-work text-xs font-semibold">
-                    <span className="material-symbols-outlined notranslate text-[16px]">recommend</span>
-                    <span>Abbinamento consigliato: Thames Porter o Bitter inglese</span>
-                  </div>
                 </div>
 
-                {/* Pizza 2: La Portside */}
+                {/* Pizza 2: Fumo di Stiva */}
                 <div className="p-6 rounded-2xl bg-white border border-[#E5DDD0] shadow-sm hover:shadow-md transition-all">
                   <div className="flex items-start justify-between gap-4 mb-2">
                     <div className="flex items-center gap-2">
                       <span className="px-2.5 py-0.5 rounded-lg bg-[#F3EDE2] border border-[#E2D8C9] text-[#554245] font-marker text-[10px] font-bold uppercase tracking-wider">
-                        Gourmet
+                        Speciale del Porto
                       </span>
-                      <h3 className="font-chunky text-xl text-[#1D1C13]">La Portside</h3>
+                      <h3 className="font-chunky text-xl text-[#1D1C13]">Fumo di Stiva</h3>
                     </div>
-                    <span className="font-chunky text-xl text-dock-burgundy font-bold">€14.00</span>
+                    <span className="font-chunky text-xl text-dock-burgundy font-bold">€16.00</span>
                   </div>
                   <p className="font-work text-sm text-[#554245] leading-relaxed">
-                    Pomodoro San Marzano DOP, burrata fresca pugliese intera (120g) a crudo, Prosciutto Crudo di Parma stagionato 24 mesi, granella fine di pistacchio di Bronte e basilico fresco.
+                    Mozzarella fior di latte, scamorza affumicata, pasta di salame, patate al forno profumate al rosmarino e riduzione di birra IPA.
                   </p>
                 </div>
 
-                {/* Pizza 3: Cantiere Navale (Piccante) */}
+                {/* Pizza 3: Cazza la Randa */}
                 <div className="p-6 rounded-2xl bg-white border border-[#E5DDD0] shadow-sm hover:shadow-md transition-all">
                   <div className="flex items-start justify-between gap-4 mb-2">
                     <div className="flex items-center gap-2">
                       <span className="px-2.5 py-0.5 rounded-lg bg-[#FFDAD6] border border-[#FFB4AB] text-[#BA1A1A] font-marker text-[10px] font-bold uppercase tracking-wider">
-                        Piccante Forte
+                        Speciale del Porto
                       </span>
-                      <h3 className="font-chunky text-xl text-[#1D1C13]">Cantiere Navale</h3>
+                      <h3 className="font-chunky text-xl text-[#1D1C13]">Cazza la Randa</h3>
                     </div>
-                    <span className="font-chunky text-xl text-dock-burgundy font-bold">€12.50</span>
+                    <span className="font-chunky text-xl text-dock-burgundy font-bold">€14.00</span>
                   </div>
                   <p className="font-work text-sm text-[#554245] leading-relaxed">
-                    Pomodoro San Marzano DOP, fior di latte, 'Nduja calabra di Spilinga lavorata a caldo, spianata piccante artigianale, scaglie di pecorino romano DOP a crudo.
+                    Pomodoro Frulloro, mozzarella fior di latte, salame piccante, gorgonzola DOP e cipolla caramellata.
                   </p>
                 </div>
 
-                {/* Pizza 4: Quattro Formaggi d'Alpeggio */}
+                {/* Pizza 4: Fiume in Piena */}
                 <div className="p-6 rounded-2xl bg-white border border-[#E5DDD0] shadow-sm hover:shadow-md transition-all">
                   <div className="flex items-start justify-between gap-4 mb-2">
                     <div className="flex items-center gap-2">
                       <span className="px-2.5 py-0.5 rounded-lg bg-[#F3EDE2] border border-[#E2D8C9] text-[#554245] font-marker text-[10px] uppercase tracking-wider font-bold">
-                        Bianca
+                        Speciale del Porto
                       </span>
-                      <h3 className="font-chunky text-xl text-[#1D1C13]">Quattro Formaggi d'Alpeggio</h3>
+                      <h3 className="font-chunky text-xl text-[#1D1C13]">Fiume in Piena</h3>
                     </div>
-                    <span className="font-chunky text-xl text-dock-burgundy font-bold">€11.50</span>
+                    <span className="font-chunky text-xl text-dock-burgundy font-bold">€13.00</span>
                   </div>
                   <p className="font-work text-sm text-[#554245] leading-relaxed">
-                    Fior di latte, Gorgonzola dolce DOP, Taleggio a latte crudo della Valsassina, scaglie di Grana Padano Riserva 20 mesi, pepe nero macinato al mortaio.
+                    Pomodoro Frulloro, mozzarella fior di latte, melanzane, salsiccia, basilico e ricotta salata.
                   </p>
                 </div>
 
-                {/* Pizza 5: Margherita Tradizione */}
+                {/* Pizza 5: Margherita */}
                 <div className="p-6 rounded-2xl bg-white border border-[#E5DDD0] shadow-sm hover:shadow-md transition-all">
                   <div className="flex items-start justify-between gap-4 mb-2">
                     <div className="flex items-center gap-2">
                       <span className="px-2.5 py-0.5 rounded-lg bg-[#F3EDE2] border border-[#E2D8C9] text-[#554245] font-marker text-[10px] uppercase tracking-wider font-bold">
                         Classica
                       </span>
-                      <h3 className="font-chunky text-xl text-[#1D1C13]">Margherita Tradizione</h3>
+                      <h3 className="font-chunky text-xl text-[#1D1C13]">Margherita</h3>
                     </div>
-                    <span className="font-chunky text-xl text-dock-burgundy font-bold">€8.00</span>
+                    <span className="font-chunky text-xl text-dock-burgundy font-bold">€7.00</span>
                   </div>
                   <p className="font-work text-sm text-[#554245] leading-relaxed">
-                    Polpa fine San Marzano DOP, fior di latte fresco, olio extravergine d'oliva monocultivar spremuto a freddo, basilico fresco lariano.
+                    Pomodoro Frulloro, mozzarella fior di latte e basilico fresco. (Disponibili anche Diavola €9, Salsiccia e Friarielli €12 e Porchettara €13.)
                   </p>
                 </div>
               </div>
@@ -773,90 +763,90 @@ export const MenuPage: React.FC<MenuPageProps> = ({ onOpenBooking, initialCatego
 
             {/* Burger & Meat Cards */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {/* Burger 1: The Dockyard Double Smash */}
+              {/* Burger 1: Il 71 */}
               <div className="p-6 rounded-2xl bg-white border border-[#E5DDD0] flex flex-col justify-between shadow-sm hover:shadow-md transition-all">
                 <div>
                   <div className="flex items-start justify-between gap-4 mb-2">
                     <div>
                       <span className="px-2.5 py-0.5 rounded-lg bg-dock-burgundy text-white font-marker text-[10px] font-bold uppercase tracking-wider inline-block mb-1">
-                        Pub Hero Burger
+                        Panini del Docklands
                       </span>
                       <h3 className="font-chunky text-2xl text-[#1D1C13]">
-                        The Dockyard Double Smash
+                        Il 71 (Smash Burger 180g)
                       </h3>
                     </div>
-                    <span className="font-chunky text-2xl text-dock-burgundy font-bold">€15.50</span>
+                    <span className="font-chunky text-2xl text-dock-burgundy font-bold">€14.50</span>
                   </div>
                   <p className="font-work text-sm text-[#554245] mb-4 leading-relaxed">
-                    Doppio patty di manzo piemontese 180g (90g x 2) lavorato a piastra calda, doppio Cheddar inglese stagionato 9 mesi a fusione, bacon croccante cotto al forno, cetriolini agrodolci all’aneto, salsa pub segreta al pepe rosa e bun brioche artigianale dorato.
+                    Pane "potato roll", smash burger di manzo 180g, cheddar fuso, bacon croccante, cipolla caramellata, maionese e salsa BBQ.
                   </p>
                   <div className="flex items-center gap-2 font-work text-xs text-dock-burgundy font-semibold">
                     <span className="material-symbols-outlined notranslate text-[16px]">room_service</span>
-                    <span>Servito con patate rustiche con buccia e maionese alla senape</span>
+                    <span>Servito con patate del mozzo e salsa Dock</span>
                   </div>
                 </div>
               </div>
 
-              {/* Burger 2: Pulled Pork allo Spiedo */}
+              {/* Burger 2: Il Rimorchiatore & Stiva Piena */}
               <div className="p-6 rounded-2xl bg-white border border-[#E5DDD0] flex flex-col justify-between shadow-sm hover:shadow-md transition-all">
                 <div>
                   <div className="flex items-start justify-between gap-4 mb-2">
                     <div>
                       <span className="px-2.5 py-0.5 rounded-lg bg-[#F3EDE2] border border-[#E2D8C9] text-[#554245] font-marker text-[10px] font-bold uppercase tracking-wider inline-block mb-1">
-                        Cottura 10 Ore
+                        Panini del Docklands
                       </span>
                       <h3 className="font-chunky text-2xl text-[#1D1C13]">
-                        Pulled Pork allo Spiedo Molo
+                        Il Rimorchiatore / Stiva Piena
                       </h3>
                     </div>
-                    <span className="font-chunky text-2xl text-dock-burgundy font-bold">€14.00</span>
+                    <span className="font-chunky text-2xl text-dock-burgundy font-bold">€12.00</span>
                   </div>
                   <p className="font-work text-sm text-[#554245] mb-4 leading-relaxed">
-                    Spalla di maiale nostrano sfilacciata a mano marinata con Thames Porter e spezie dolci, insalata coleslaw croccante al cavolo cappuccio, cipolla fritta e salsa barbecue affumicata al legno di melo.
+                    Scegli tra Il Rimorchiatore (petto di pollo crispy, bacon, pomodoro, lattuga, maionese) o Stiva Piena (pulled pork sfilacciato e coleslaw) su pane potato roll.
                   </p>
                   <div className="flex items-center gap-2 font-work text-xs text-dock-burgundy font-semibold">
                     <span className="material-symbols-outlined notranslate text-[16px]">room_service</span>
-                    <span>Servito con patatine dippers ondulate e salsa tartara Dock</span>
+                    <span>Servito con patate del mozzo e salsa Dock</span>
                   </div>
                 </div>
               </div>
 
-              {/* Meat 1: Tagliata di Black Angus */}
+              {/* Meat 1: Tartare del Primo Ufficiale & Tagliata */}
               <div className="p-6 rounded-2xl bg-white border border-[#E5DDD0] flex flex-col justify-between shadow-sm hover:shadow-md transition-all">
                 <div>
                   <div className="flex items-start justify-between gap-4 mb-2">
                     <div>
                       <span className="px-2.5 py-0.5 rounded-lg bg-[#F3EDE2] border border-[#E2D8C9] text-[#554245] font-marker text-[10px] font-bold uppercase tracking-wider inline-block mb-1">
-                        Taglio Pregiato (ca. 300g)
+                        Tartare del Molo (120g Scottona)
                       </span>
                       <h3 className="font-chunky text-2xl text-[#1D1C13]">
-                        Tagliata di Black Angus al Rosmarino
+                        Tartare del Primo Ufficiale
                       </h3>
                     </div>
-                    <span className="font-chunky text-2xl text-dock-burgundy font-bold">€19.00</span>
+                    <span className="font-chunky text-2xl text-dock-burgundy font-bold">€12.00</span>
                   </div>
                   <p className="font-work text-sm text-[#554245] mb-4 leading-relaxed">
-                    Controfiletto di Black Angus frollato 30 giorni, scottato a fiamma viva con olio infuso al rosmarino di collina, sale grosso di Cervia Maldon e scaglie di Grana Padano 24 mesi su letto di rucola selvatica.
+                    Battuta di Scottona condita con frutto del cappero, trito di acciughe, senape in grani e tuorlo d’uovo cbt, servita con crostini di pane casereccio tostato.
                   </p>
                 </div>
               </div>
 
-              {/* Meat 2: Costine BBQ Glassate */}
+              {/* Top Seller: Fish & Chips / Ribs */}
               <div className="p-6 rounded-2xl bg-white border border-[#E5DDD0] flex flex-col justify-between shadow-sm hover:shadow-md transition-all">
                 <div>
                   <div className="flex items-start justify-between gap-4 mb-2">
                     <div>
                       <span className="px-2.5 py-0.5 rounded-lg bg-[#F3EDE2] border border-[#E2D8C9] text-[#554245] font-marker text-[10px] font-bold uppercase tracking-wider inline-block mb-1">
-                        Slow Cooked Ribs
+                        Dock&apos;s Top Seller
                       </span>
                       <h3 className="font-chunky text-2xl text-[#1D1C13]">
-                        Costine di Maiale BBQ Glassate
+                        Il Fish and Chips del Vecchio Molo
                       </h3>
                     </div>
-                    <span className="font-chunky text-2xl text-dock-burgundy font-bold">€16.50</span>
+                    <span className="font-chunky text-2xl text-dock-burgundy font-bold">€21.00</span>
                   </div>
                   <p className="font-work text-sm text-[#554245] mb-4 leading-relaxed">
-                    Costine di maiale cotte a bassa temperatura per 8 ore fino a sciogliersi dall'osso, rifinite con glassatura densa al miele di castagno lariano e birra ambrata London Pride.
+                    Filetto generoso di merluzzo bianco fresco in pastella artigianale leggera e croccante a base di birra Ale bionda ghiacciata, con patate del mozzo e salsa tartara.
                   </p>
                 </div>
               </div>
@@ -1016,11 +1006,11 @@ export const MenuPage: React.FC<MenuPageProps> = ({ onOpenBooking, initialCatego
               <div className="p-5 rounded-2xl bg-white border border-[#E5DDD0] shadow-sm flex flex-col justify-between hover:shadow-md transition-all">
                 <div>
                   <div className="flex justify-between items-start mb-1">
-                    <h3 className="font-chunky text-lg text-[#1D1C13]">Patate Rustiche Dock</h3>
-                    <span className="font-chunky text-lg text-dock-burgundy font-bold">€5.50</span>
+                    <h3 className="font-chunky text-lg text-[#1D1C13]">Patate del Mozzo</h3>
+                    <span className="font-chunky text-lg text-dock-burgundy font-bold">€4.50</span>
                   </div>
                   <p className="font-work text-xs text-[#554245]">
-                    Taglio casereccio con buccia croccante, sale speziato alla paprika affumicata e rosmarino. Con maionese all'aglio dolce.
+                    Patate fritte croccanti a buccia spessa. (Disponibili anche Crocchette di Patate €5.00.)
                   </p>
                 </div>
               </div>
@@ -1028,11 +1018,11 @@ export const MenuPage: React.FC<MenuPageProps> = ({ onOpenBooking, initialCatego
               <div className="p-5 rounded-2xl bg-white border border-[#E5DDD0] shadow-sm flex flex-col justify-between hover:shadow-md transition-all">
                 <div>
                   <div className="flex justify-between items-start mb-1">
-                    <h3 className="font-chunky text-lg text-[#1D1C13]">Alette di Pollo Speziate</h3>
-                    <span className="font-chunky text-lg text-dock-burgundy font-bold">€7.50</span>
+                    <h3 className="font-chunky text-lg text-[#1D1C13]">Polpette di Pulled Pork</h3>
+                    <span className="font-chunky text-lg text-dock-burgundy font-bold">€7.00</span>
                   </div>
                   <p className="font-work text-xs text-[#554245]">
-                    6 pz marinate in agrodolce e birra IPA, panate e dorate, servite con salsa blue cheese all'erborinato.
+                    6 pezzi cotti a bassa temperatura con cuore fondente di scamorza affumicata.
                   </p>
                 </div>
               </div>
@@ -1040,11 +1030,11 @@ export const MenuPage: React.FC<MenuPageProps> = ({ onOpenBooking, initialCatego
               <div className="p-5 rounded-2xl bg-white border border-[#E5DDD0] shadow-sm flex flex-col justify-between hover:shadow-md transition-all">
                 <div>
                   <div className="flex justify-between items-start mb-1">
-                    <h3 className="font-chunky text-lg text-[#1D1C13]">Mozzarella Sticks</h3>
-                    <span className="font-chunky text-lg text-dock-burgundy font-bold">€6.50</span>
+                    <h3 className="font-chunky text-lg text-[#1D1C13]">Tagliere del Porto</h3>
+                    <span className="font-chunky text-lg text-dock-burgundy font-bold">€15.00</span>
                   </div>
                   <p className="font-work text-xs text-[#554245]">
-                    Bastoncini di mozzarella fior di latte in doppia panatura dorata croccante con dip di pomodoro al basilico.
+                    Prosciutto crudo, salame filzetta, coppa e gnocco fritto caldo da condividere.
                   </p>
                 </div>
               </div>
@@ -1052,11 +1042,11 @@ export const MenuPage: React.FC<MenuPageProps> = ({ onOpenBooking, initialCatego
               <div className="p-5 rounded-2xl bg-white border border-[#E5DDD0] shadow-sm flex flex-col justify-between hover:shadow-md transition-all">
                 <div>
                   <div className="flex justify-between items-start mb-1">
-                    <h3 className="font-chunky text-lg text-[#1D1C13]">Anelli di Cipolla alla Birra</h3>
-                    <span className="font-chunky text-lg text-dock-burgundy font-bold">€6.00</span>
+                    <h3 className="font-chunky text-lg text-[#1D1C13]">Anelli di Cipolla IPA</h3>
+                    <span className="font-chunky text-lg text-dock-burgundy font-bold">€7.00</span>
                   </div>
                   <p className="font-work text-xs text-[#554245]">
-                    Pastellati artigianalmente alla birra bionda e fritti all'istante, serviti con salsa barbecue affumicata.
+                    In pastella croccante alla birra IPA, dorati e serviti con salsa tartara.
                   </p>
                 </div>
               </div>

@@ -70,7 +70,7 @@ export const DaNoiPuoiPage: React.FC<DaNoiPuoiPageProps> = ({
         <div className="flex items-center gap-6 text-xs font-bold uppercase tracking-widest text-[#E0A93B] whitespace-nowrap overflow-x-auto no-scrollbar">
           <span className="inline-flex items-center gap-1.5">
             <span className="w-2.5 h-2.5 rounded-full bg-[#336859] animate-pulse"></span>
-            14 SPINE ATTIVE OGGI
+            SPINE &amp; BIRRE CRAFT ATTIVE OGGI
           </span>
           <span className="text-[#554245]">/</span>
           <span className="inline-flex items-center gap-1.5">
@@ -180,7 +180,7 @@ export const DaNoiPuoiPage: React.FC<DaNoiPuoiPageProps> = ({
                 className="px-3 py-1.5 rounded-lg bg-white hover:bg-[#336859] hover:text-white text-[#1D1C13] text-xs uppercase font-extrabold tracking-wider transition-all inline-flex items-center gap-1.5 shadow-sm active:scale-95"
               >
                 <span className="material-symbols-outlined notranslate text-[16px] text-[#336859]">sports_bar</span>
-                14 Spine Artigianali
+                Birre alla Spina &amp; Craft
               </button>
               <button
                 onClick={() => scrollToAnchor('esperienza-3')}
@@ -348,7 +348,7 @@ export const DaNoiPuoiPage: React.FC<DaNoiPuoiPageProps> = ({
               <div className="absolute bottom-4 left-4 bg-[#191B1A]/90 text-white px-3.5 py-2 rounded-xl backdrop-blur-sm flex items-center gap-2 shadow-md border border-[#E0A93B]">
                 <span className="material-symbols-outlined notranslate text-[#E0A93B] text-[20px]">stars</span>
                 <span className="text-xs uppercase font-black tracking-wider">
-                  TOP SELLER: SMASH BURGER DEL MOLO
+                  TOP SELLER: PANINO IL 71 (SMASH BURGER)
                 </span>
               </div>
             </div>
@@ -364,7 +364,7 @@ export const DaNoiPuoiPage: React.FC<DaNoiPuoiPageProps> = ({
             <div className="relative w-full h-72 sm:h-84 lg:h-96 rounded-2xl overflow-hidden shadow-lg border-2 border-white">
               <img
                 src="/assets/photos/15web.jpg"
-                alt="14 Vie di Birra Artigianale al bancone Dock 71"
+                alt="Birre alla Spina e Artigianali al bancone Dock 71"
                 className="w-full h-full object-cover"
               />
               <div className="absolute top-4 left-4 bg-[#336859] text-white px-3.5 py-1.5 rounded-lg text-xs uppercase tracking-wider font-black shadow-md border border-white">
@@ -382,16 +382,16 @@ export const DaNoiPuoiPage: React.FC<DaNoiPuoiPageProps> = ({
                 TAPROOM MOLO
               </span>
               <span className="text-xs text-[#7B2039] uppercase font-black tracking-wider">
-                14 VIE ATTIVE
+                SPINA &amp; BOTTIGLIE CRAFT
               </span>
             </div>
 
             <h3 className="text-2xl sm:text-3xl text-[#1D1C13] uppercase font-black leading-tight">
-              Esplorare 14 Vie di Birra Artigianale &amp; Tradizionale
+              Esplorare le Nostre Birre alla Spina &amp; Artigianali
             </h3>
 
             <p className="text-sm sm:text-base text-[#554245] leading-relaxed">
-              Non troverai le solite bionde industriali omologate. Il nostro banco ospita autentiche pompe inglesi “hand-pull” senza spinta di anidride carbonica forzata per goderti le cask ale a temperatura di cantina, oltre a spine isobariche con birre bavaresi non filtrate, tripel belghe d'abbazia e NEIPA fresche di luppolo.
+              Dalle spine classiche come Bud, Goose IPA, Hoegaarden, Leffe Rouge e Guinness fino alle artigianali alla spina di Birrificio Rurale e Menaresta (anche Gluten Free), accompagnate da una ricca carta di birre craft in bottiglia da Lariano, Railroad, Rodenbach e Bayreuther.
             </p>
 
             <div className="flex flex-col gap-2 bg-white p-4 rounded-xl border border-[#E8E2D4] shadow-sm">

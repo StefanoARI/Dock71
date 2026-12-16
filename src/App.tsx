@@ -30,6 +30,7 @@ import { ThankYouPage } from './components/ThankYouPage';
 import { AdminDashboard } from './components/AdminDashboard';
 import { ComingSoonPage } from './components/ComingSoonPage';
 import { SeoHead } from './components/SeoHead';
+import { SocialLinks } from './components/SocialLinks';
 import { useSiteData } from './context/SiteDataContext';
 import {
   initGlobalLinkTracking,
@@ -37,8 +38,8 @@ import {
   trackSpaPageView,
 } from './utils/tracking';
 
-// Impostazione temporanea Coming Soon (impostare a false quando si vorrà pubblicare l'intero sito)
-const COMING_SOON_MODE = true;
+// Sito principale attivo (Coming Soon disattivata)
+const COMING_SOON_MODE = false;
 
 export type AppView = 'home' | 'menu' | 'locale' | 'galleria' | 'esperienze' | 'contatti' | 'prenota' | 'grazie-contatto' | 'grazie-prenotazione' | 'not-found' | 'admin';
 
@@ -368,7 +369,7 @@ export default function App() {
                     }}
                     className="w-full text-left px-3 py-2 rounded-xl text-xs font-chunky uppercase text-[#1D1C13] hover:bg-dock-burgundy hover:text-white transition-colors flex items-center justify-between"
                   >
-                    <span>Tutto il Listino (14 Spine)</span>
+                    <span>Tutto il Listino</span>
                     <span className="material-symbols-outlined notranslate text-sm">arrow_forward</span>
                   </button>
 
@@ -380,7 +381,7 @@ export default function App() {
                     className="w-full text-left px-3 py-1.5 rounded-lg text-xs font-work font-bold text-[#554245] hover:bg-[#F3EDDF] hover:text-dock-burgundy transition-colors flex items-center gap-2"
                   >
                     <span className="material-symbols-outlined notranslate text-sm text-dock-burgundy">local_pizza</span>
-                    <span>Pizze Lievitate 48h</span>
+                    <span>Pizze Classiche &amp; Speciali</span>
                   </button>
 
                   <button
@@ -391,7 +392,7 @@ export default function App() {
                     className="w-full text-left px-3 py-1.5 rounded-lg text-xs font-work font-bold text-[#554245] hover:bg-[#F3EDDF] hover:text-dock-burgundy transition-colors flex items-center gap-2"
                   >
                     <span className="material-symbols-outlined notranslate text-sm text-[#A85829]">lunch_dining</span>
-                    <span>Burger &amp; Griglia</span>
+                    <span>Panini del Docklands &amp; Griglia</span>
                   </button>
 
                   <button
@@ -402,7 +403,7 @@ export default function App() {
                     className="w-full text-left px-3 py-1.5 rounded-lg text-xs font-work font-bold text-[#554245] hover:bg-[#F3EDDF] hover:text-dock-burgundy transition-colors flex items-center gap-2"
                   >
                     <span className="material-symbols-outlined notranslate text-sm text-[#E0A93B]">sports_bar</span>
-                    <span>14 Spine Artigianali</span>
+                    <span>Birre alla Spina &amp; Craft</span>
                   </button>
 
                   <button
@@ -702,13 +703,16 @@ export default function App() {
                   // BIRRERIA &amp; PUB INDUSTRIAL A CANTÙ • VIA MILANO 71
                 </span>
               </div>
-              <button
-                onClick={() => navigateToMenuCategory('birre')}
-                className="flex items-center gap-2 font-mono-tech text-xs text-[#7B2039] bg-white px-3 py-1 rounded-full border border-[#E8E2D4] shadow-sm hover:bg-[#7B2039] hover:text-white transition-colors"
-              >
-                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
-                14 SPINE ATTIVE ALLA SPINA
-              </button>
+              <div className="flex items-center gap-2.5">
+                <SocialLinks size="sm" />
+                <button
+                  onClick={() => navigateToMenuCategory('birre')}
+                  className="flex items-center gap-2 font-mono-tech text-xs text-[#7B2039] bg-white px-3 py-1.5 rounded-full border border-[#E8E2D4] shadow-sm hover:bg-[#7B2039] hover:text-white transition-colors"
+                >
+                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+                  SPINE &amp; BIRRE ARTIGIANALI
+                </button>
+              </div>
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
@@ -882,9 +886,9 @@ export default function App() {
                     <span className="material-symbols-outlined notranslate text-[24px]">sports_bar</span>
                   </div>
                   <div className="flex flex-col">
-                    <span className="font-marker text-xs text-dock-green font-bold">PIZZA • BURGER • BIRRA</span>
+                    <span className="font-marker text-xs text-dock-green font-bold">PIZZA • PANINI • BIRRA</span>
                     <span className="font-epilogue text-xs text-[#1D1C13] font-extrabold leading-snug">
-                      14 Spine a rotazione continua! Clicca per consultarle.
+                      Birre alla spina e craft selezionate! Clicca per consultarle.
                     </span>
                   </div>
                 </div>
@@ -955,14 +959,14 @@ export default function App() {
                 </div>
               </div>
 
-              {/* Card 2: Burger & Griglia */}
+              {/* Card 2: Panini del Docklands & Griglia */}
               <div
                 onClick={() => navigateToMenuCategory('burger')}
                 className="group bg-white rounded-2xl border-3 border-dock-carbon shadow-[6px_6px_0px_#191B1A] overflow-hidden flex flex-col justify-between transition-all duration-300 hover:-translate-y-1.5 cursor-pointer"
               >
                 <div className="relative h-56 overflow-hidden border-b-2 border-dock-carbon bg-dock-carbon">
                   <img
-                    alt="Burger Gourmet Dock 71 Cantù"
+                    alt="Panino Il 71 Smash Burger Dock 71 Cantù"
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     src={PUB_IMAGES.burger}
                   />
@@ -972,21 +976,21 @@ export default function App() {
                     </span>
                   </div>
                   <div className="absolute bottom-2.5 right-2.5 bg-black/75 px-2 py-0.5 rounded text-dock-mustard font-marker text-[10px] uppercase">
-                    100% Manzo Selezionato
+                    Potato Roll &amp; Griglia
                   </div>
                 </div>
                 <div className="p-5 flex flex-col flex-1 justify-between">
                   <div>
                     <h3 className="font-chunky text-lg text-dock-carbon uppercase mb-2 group-hover:text-dock-burgundy transition-colors">
-                      Burger Gourmet &amp; Carni alla Brace
+                      Panini del Docklands &amp; Carni alla Griglia
                     </h3>
                     <p className="font-work text-xs text-[#5C5446] leading-relaxed mb-4">
-                      Patty generosi cotti alla griglia, bacon croccante, salse home-made e costine glassate da gustare con le mani.
+                      Dal celebre Smash Burger "Il 71" al Galletto dei Docks, Ribs BBQ, Tartare di Scottona, Arrosticini e Fish &amp; Chips del Vecchio Molo.
                     </p>
                   </div>
                   <div className="pt-3 border-t border-dock-carbon/15 flex items-center justify-between font-marker text-xs">
                     <span className="text-dock-burgundy hover:text-dock-green font-bold inline-flex items-center gap-1 group-hover:translate-x-1 transition-transform">
-                      I Nostri Burger <span className="material-symbols-outlined notranslate text-[16px]">arrow_forward</span>
+                      I Nostri Panini &amp; Griglia <span className="material-symbols-outlined notranslate text-[16px]">arrow_forward</span>
                     </span>
                     <span className="font-mono-tech text-[10px] text-dock-carbon/60">SPEC: GRILL-ROCK</span>
                   </div>
@@ -1006,27 +1010,27 @@ export default function App() {
                   />
                   <div className="absolute top-2.5 left-2.5">
                     <span className="burst-badge px-2.5 py-0.5 bg-dock-mustard text-dock-carbon font-marker text-[11px] uppercase border border-black">
-                      14 SPINE A ROTAZIONE
+                      SPINE &amp; BIRRE CRAFT
                     </span>
                   </div>
                   <div className="absolute bottom-2.5 right-2.5 bg-black/75 px-2 py-0.5 rounded text-white font-marker text-[10px] uppercase">
-                    CASK &amp; CRAFT
+                    SPINA &amp; BOTTIGLIA
                   </div>
                 </div>
                 <div className="p-5 flex flex-col flex-1 justify-between">
                   <div>
                     <h3 className="font-chunky text-lg text-dock-carbon uppercase mb-2 group-hover:text-dock-burgundy transition-colors">
-                      Birre Artigianali &amp; d'Abbazia
+                      Birre alla Spina &amp; Artigianali
                     </h3>
                     <p className="font-work text-xs text-[#5C5446] leading-relaxed mb-4">
-                      Dalle luppolate IPA alle tradizionali belghe ad alta gradazione, fino alle stout a pompa inglese e alle weiss fresche.
+                      Goose IPA, Hoegaarden, Leffe Rouge, Guinness e le artigianali alla spina di Rurale e Menaresta (anche Gluten Free), oltre alle bottiglie craft.
                     </p>
                   </div>
                   <div className="pt-3 border-t border-dock-carbon/15 flex items-center justify-between font-marker text-xs">
                     <span className="text-dock-burgundy hover:text-dock-green font-bold inline-flex items-center gap-1 group-hover:translate-x-1 transition-transform">
-                      Consulta Tap List <span className="material-symbols-outlined notranslate text-[16px]">arrow_forward</span>
+                      Consulta Carta Birre <span className="material-symbols-outlined notranslate text-[16px]">arrow_forward</span>
                     </span>
-                    <span className="font-mono-tech text-[10px] text-dock-carbon/60">SPEC: TAPS-14</span>
+                    <span className="font-mono-tech text-[10px] text-dock-carbon/60">SPEC: CRAFT-BEER</span>
                   </div>
                 </div>
               </div>
@@ -1156,7 +1160,7 @@ export default function App() {
                   Vivi l'Atmosfera dei Dock
                 </h2>
                 <p className="font-work text-[#554245] text-base leading-relaxed">
-                  Spazi modulati con anima industriale autentica: dalla monumentale gru navale in acciaio rivettato fino alle spine in ottone e alla brezza della terrazza esterna.
+                  Spazi modulati con anima industriale autentica: dalla monumentale gru navale in acciaio rivettato al grande bancone delle spine fino alla luminosa sala delle vetrate.
                 </p>
               </div>
 
@@ -1241,7 +1245,7 @@ export default function App() {
               <div>
                 <div className="inline-flex items-center gap-2 px-3 py-1 rounded bg-dock-burgundy text-dock-cream font-marker text-xs uppercase mb-2">
                   <span className="material-symbols-outlined notranslate text-[16px]">photo_camera</span>
-                  LOGBOOK LIVE // @DOCK71_CANTU
+                  LOGBOOK LIVE // @DOCK71BIRRERIA
                 </div>
                 <h2 className="font-chunky text-3xl sm:text-4xl text-dock-carbon uppercase tracking-tight">
                   Momenti dal Molo: Scatti &amp; Atmosfera
@@ -1282,8 +1286,8 @@ export default function App() {
                 </div>
                 <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between text-white">
                   <div>
-                    <span className="font-marker text-xs text-dock-mustard uppercase block">CUCINA &amp; CRAFT BEER</span>
-                    <h4 className="font-chunky text-lg text-white">Tartare di Manzo &amp; Birra alla Spina</h4>
+                    <span className="font-marker text-xs text-dock-mustard uppercase block">TARTARE DEL MOLO</span>
+                    <h4 className="font-chunky text-lg text-white">Tartare del Primo Ufficiale &amp; Birra</h4>
                   </div>
                   <span className="p-2 rounded-full bg-white/20 text-white backdrop-blur-sm group-hover:bg-dock-burgundy transition-colors">
                     <span className="material-symbols-outlined notranslate text-[20px]">zoom_in</span>
@@ -1291,13 +1295,13 @@ export default function App() {
                 </div>
               </div>
 
-              {/* Photo 2: Pizza Gourmet 48h */}
+              {/* Photo 2: Pizza Gourmet */}
               <div
                 onClick={() => setSelectedGalleryImg(GALLERY_ITEMS[1])}
                 className="sm:col-span-1 lg:col-span-6 group relative h-80 lg:h-96 rounded-2xl overflow-hidden border-3 border-dock-carbon shadow-[6px_6px_0px_#191B1A] bg-black cursor-pointer"
               >
                 <img
-                  alt="Pizza lievitazione naturale Dock 71"
+                  alt="Pizza artigianale Dock 71"
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
                   src={PUB_IMAGES.pizza}
                 />
@@ -1310,7 +1314,7 @@ export default function App() {
                 <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between text-white">
                   <div>
                     <span className="font-marker text-xs text-dock-mustard uppercase block">FORNO A PIETRA</span>
-                    <h4 className="font-chunky text-lg text-white">Pizza Gourmet Lievitata 48 Ore</h4>
+                    <h4 className="font-chunky text-lg text-white">Pizza Diavola &amp; Speciali del Porto</h4>
                   </div>
                   <span className="p-2 rounded-full bg-white/20 text-white backdrop-blur-sm group-hover:bg-dock-burgundy transition-colors">
                     <span className="material-symbols-outlined notranslate text-[20px]">zoom_in</span>
@@ -1318,20 +1322,20 @@ export default function App() {
                 </div>
               </div>
 
-              {/* Photo 3: Burger Gourmet */}
+              {/* Photo 3: Panino Il 71 */}
               <div
                 onClick={() => setSelectedGalleryImg(GALLERY_ITEMS[2])}
                 className="lg:col-span-4 group relative h-72 rounded-2xl overflow-hidden border-3 border-dock-carbon shadow-[6px_6px_0px_#191B1A] bg-black cursor-pointer"
               >
                 <img
-                  alt="Double Smash Burger succoso Dock 71"
+                  alt="Panino Il 71 Smash Burger Dock 71"
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
                   src={PUB_IMAGES.burger}
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-transparent to-transparent"></div>
                 <div className="absolute bottom-4 left-4 right-4 text-white">
                   <span className="font-marker text-[11px] text-dock-mustard uppercase block">NON TI BASTA MAI!</span>
-                  <h4 className="font-chunky text-base text-white">Double Smash Bacon &amp; Cheddar</h4>
+                  <h4 className="font-chunky text-base text-white">Panino Il 71 (Smash Burger)</h4>
                 </div>
               </div>
 
@@ -1778,7 +1782,7 @@ export default function App() {
                 </div>
               </div>
               <p className="font-work text-xs leading-relaxed text-[#554245]">
-                Pub autentico d'ispirazione portuale a Cantù. Lievitazioni controllate a 48 ore, tagliate su pietra lavica, 14 birre artigianali a rotazione continua e maxischermi HD dedicati allo sport.
+                Birreria e Risto-Pub d'ispirazione portuale a Cantù. Pizze classiche e speciali del porto, Panini del Docklands, griglia, tartare, birre alla spina e craft, e maxischermi HD dedicati allo sport.
               </p>
               <div className="inline-flex items-center gap-2 px-3 py-1 bg-white border border-[#E8E2D4] rounded-lg font-marker text-[11px] text-dock-burgundy shadow-sm w-fit">
                 ★ APERTI MAR – DOM • LUN CHIUSO ★
@@ -1804,7 +1808,7 @@ export default function App() {
                     onClick={() => handleNavClick('menu')}
                     className="hover:text-dock-burgundy transition-colors text-left text-dock-burgundy font-bold"
                   >
-                    // MENÙ &amp; 14 BIRRE ALLA SPINA
+                    // MENÙ &amp; BIRRE ALLA SPINA
                   </button>
                 </li>
                 <li>
@@ -1900,42 +1904,33 @@ export default function App() {
                   <span className="text-dock-burgundy font-marker text-[11px] font-bold">Lunedì: Chiuso</span>
                 </div>
               </div>
-              <div className="flex items-center gap-2 pt-2">
-                <a
-                  className="w-9 h-9 rounded-lg bg-white border border-[#E8E2D4] hover:border-dock-burgundy text-[#1D1C13] hover:text-dock-burgundy flex items-center justify-center transition-colors shadow-sm"
-                  href="https://instagram.com"
-                  target="_blank"
-                  rel="noreferrer"
-                  title="Instagram @dock71_cantu"
-                >
-                  <span className="material-symbols-outlined notranslate text-[18px]">photo_camera</span>
-                </a>
-                <a
-                  className="w-9 h-9 rounded-lg bg-white border border-[#E8E2D4] hover:border-dock-burgundy text-[#1D1C13] hover:text-dock-burgundy flex items-center justify-center transition-colors shadow-sm"
-                  href="https://facebook.com"
-                  target="_blank"
-                  rel="noreferrer"
-                  title="Facebook Dock 71"
-                >
-                  <span className="material-symbols-outlined notranslate text-[18px]">public</span>
-                </a>
-                <a
-                  className="w-9 h-9 rounded-lg bg-white border border-[#E8E2D4] hover:border-dock-burgundy text-[#1D1C13] hover:text-dock-burgundy flex items-center justify-center transition-colors shadow-sm"
-                  href="https://maps.google.com/?q=Via+Milano+71+Cantu"
-                  target="_blank"
-                  rel="noreferrer"
-                  title="Recensioni Google"
-                >
-                  <span className="material-symbols-outlined notranslate text-[18px]">reviews</span>
-                </a>
+              <div className="pt-2">
+                <span className="font-marker text-[10px] uppercase tracking-wider text-[#7A7265] block mb-2">
+                  Seguici sui Social (@dock71birreria)
+                </span>
+                <SocialLinks showGoogleReviews />
               </div>
             </div>
           </div>
 
           {/* Copyright Bottom Bar */}
-          <div className="pt-8 border-t border-[#E8E2D4] flex flex-col sm:flex-row items-center justify-between gap-4 font-mono-tech text-[11px] text-[#7A7265]">
-            <span>© 2025 DOCK 71 CANTÙ • PUB, PIZZERIA &amp; CASK BEER. P.IVA 03144871201</span>
-            <div className="flex items-center gap-4 sm:gap-5 flex-wrap">
+          <div className="pt-8 border-t border-[#E8E2D4] grid grid-cols-1 lg:grid-cols-3 items-center gap-4 font-mono-tech text-[11px] text-[#7A7265]">
+            <span className="text-center lg:text-left">
+              © {new Date().getFullYear()} DOCK 71 CANTÙ • BIRRERIA, GRIGLIA &amp; PIZZERIA.
+            </span>
+
+            <div className="text-center font-work text-xs text-[#554245]">
+              <a
+                href="https://www.arimediagroup.it/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 hover:text-dock-burgundy transition-colors font-semibold"
+              >
+                Realizzato con il ❤️da <span className="underline font-bold text-dock-burgundy">ARI Media Group</span>
+              </a>
+            </div>
+
+            <div className="flex items-center justify-center lg:justify-end gap-4 sm:gap-5 flex-wrap">
               <button onClick={() => showToast('Informativa Privacy conforme GDPR.')} className="hover:text-dock-burgundy transition-colors cursor-pointer">
                 PRIVACY POLICY
               </button>
