@@ -29,6 +29,7 @@ import { AdminDashboard } from './components/AdminDashboard';
 import { ComingSoonPage } from './components/ComingSoonPage';
 import { SeoHead } from './components/SeoHead';
 import { LegalPages } from './components/LegalPages';
+import { GoogleReviewsCarousel } from './components/GoogleReviewsCarousel';
 import { SocialLinks } from './components/SocialLinks';
 import { useSiteData } from './context/SiteDataContext';
 import {
@@ -1382,7 +1383,12 @@ export default function App() {
         </section>
 
         {/* ======================================================= */}
-        {/* 7. VIENI A TROVARCI A CANTÙ (INFO, PARKING & MAPPA) */}
+        {/* 7. RECENSIONI VERIFICATE GOOGLE (CAROSELLO 5 STELLE)    */}
+        {/* ======================================================= */}
+        <GoogleReviewsCarousel />
+
+        {/* ======================================================= */}
+        {/* 8. VIENI A TROVARCI A CANTÙ (INFO, PARKING & MAPPA) */}
         {/* ======================================================= */}
         <section id="contatti" className="w-full py-20 bg-[#F3EDDF] relative border-b-4 border-[#E8E2D4]">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12">
