@@ -2223,7 +2223,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToSite }) 
                     type="text"
                     value={galBadge}
                     onChange={(e) => setGalBadge(e.target.value)}
-                    placeholder="14 TAP ON BOARD"
+                    placeholder="SPINE & BIRRE CRAFT"
                     className="w-full px-3 py-2 rounded-xl bg-white border border-[#E8E2D4] text-xs font-work focus:border-dock-burgundy focus:outline-none"
                   />
                 </div>

@@ -236,11 +236,11 @@ export const DaNoiPuoiPage: React.FC<DaNoiPuoiPageProps> = ({
           </div>
 
           <div className="p-4 bg-white rounded-xl flex flex-col gap-1 shadow-sm border border-[#E8E2D4]">
-            <span className="text-3xl sm:text-4xl text-[#336859] font-black leading-none">14</span>
+            <span className="text-3xl sm:text-4xl text-[#336859] font-black leading-none">10+</span>
             <span className="text-xs uppercase tracking-wider text-[#1D1C13] font-black">
-              Spine in Rotazione
+              Tipologie di Birre
             </span>
-            <span className="text-xs text-[#554245]">Pompe inglesi reali &amp; isobariche</span>
+            <span className="text-xs text-[#554245]">Tra spine fresche e selezioni artigianali</span>
           </div>
 
           <div className="p-4 bg-white rounded-xl flex flex-col gap-1 shadow-sm border border-[#E8E2D4]">
@@ -355,7 +355,7 @@ export const DaNoiPuoiPage: React.FC<DaNoiPuoiPageProps> = ({
           </div>
         </article>
 
-        {/* EXPERIENCE 2: 14 Taps Craft Beer */}
+        {/* EXPERIENCE 2: Craft Beer & Taps */}
         <article
           id="esperienza-2"
           className="w-full bg-[#EEE8DA] rounded-2xl p-6 sm:p-8 lg:p-10 shadow-md flex flex-col-reverse lg:flex-row gap-8 items-center border border-[#E8E2D4] scroll-mt-24"

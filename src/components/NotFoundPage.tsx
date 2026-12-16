@@ -40,7 +40,7 @@ export const NotFoundPage: React.FC<NotFoundPageProps> = ({
           </h1>
           <p className="font-work text-sm sm:text-base text-[#554245] max-w-lg mx-auto leading-relaxed">
             Sembra che questo attracco sia andato perduto tra le nebbie o che il link sia cambiato.
-            Niente paura: la nostra cucina, le pizze a 48h di lievitazione e le 14 birre alla spina ti aspettano al Dock!
+            Niente paura: la nostra cucina, le pizze a 48h di lievitazione e oltre 10 tipologie di birre tra spine e bottiglie ti aspettano al Dock!
           </p>
         </div>
 

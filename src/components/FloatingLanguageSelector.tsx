@@ -24,39 +24,39 @@ export const SUPPORTED_LANGUAGES: Language[] = [
 const SEO_DICTIONARY: Record<string, { title: string; description: string }> = {
   it: {
     title: "Dock 71 | Risto-Pub & Birreria Portuale Cantù - Malto, Griglia, Rock'n'Roll",
-    description: "Sito ufficiale di Dock 71 a Cantù: pizze a lunga lievitazione 48h, burger artigianali, 14 birre alla spina, Sky Sport HD e la storica gru industriale del 1912."
+    description: "Sito ufficiale di Dock 71 a Cantù: pizze a lunga lievitazione 48h, burger artigianali, oltre 10 tipologie di birre tra spina e artigianali, Sky Sport HD e la storica gru industriale del 1912."
   },
   en: {
     title: "Dock 71 | Cantù Dockside Risto-Pub & Brewery - Malt, Grill, Rock'n'Roll",
-    description: "Official website of Dock 71 in Cantù: 48h slow-leavened sourdough pizzas, artisan burgers, 14 craft beers on tap, Sky Sport HD, and historic 1912 industrial crane."
+    description: "Official website of Dock 71 in Cantù: 48h slow-leavened sourdough pizzas, artisan burgers, over 10 types of draft and craft beers, Sky Sport HD, and historic 1912 industrial crane."
   },
   de: {
     title: "Dock 71 | Hafen-Risto-Pub & Brauhaus Cantù - Malz, Grill, Rock'n'Roll",
-    description: "Offizielle Website von Dock 71 in Cantù: 48h Teigführung Pizzen, handgemachte Burger, 14 Fassbiere, Sky Sport HD und historischer Hafenkran von 1912."
+    description: "Offizielle Website von Dock 71 in Cantù: 48h Teigführung Pizzen, handgemachte Burger, über 10 Fass- und Craft-Biersorten, Sky Sport HD und historischer Hafenkran von 1912."
   },
   fr: {
     title: "Dock 71 | Risto-Pub & Brasserie Portuaire Cantù - Malt, Grill, Rock'n'Roll",
-    description: "Site officiel de Dock 71 à Cantù : pizzas levées 48h, burgers artisanaux, 14 bières pression, Sky Sport HD et grue portuaire historique de 1912."
+    description: "Site officiel de Dock 71 à Cantù : pizzas levées 48h, burgers artisanaux, plus de 10 types de bières pression et artisanales, Sky Sport HD et grue portuaire historique de 1912."
   },
   nl: {
     title: "Dock 71 | Haven Risto-Pub & Brouwerij Cantù - Mout, Grill, Rock'n'Roll",
-    description: "Officiële website van Dock 71 in Cantù: 48u zuurdesem pizza's, ambachtelijke burgers, 14 bieren van de tap, Sky Sport HD en historische havenkraan uit 1912."
+    description: "Officiële website van Dock 71 in Cantù: 48u zuurdesem pizza's, ambachtelijke burgers, meer dan 10 soorten tap- en speciaalbieren, Sky Sport HD en historische havenkraan uit 1912."
   },
   zh: {
     title: "Dock 71 | 坎图码头精酿餐吧 - 麦芽，烧烤，摇滚",
-    description: "Dock 71 官方网站（坎图）：48小时慢发酵披萨、手工汉堡、14款精酿生啤、Sky Sport HD 赛事直播与1912年历史工业吊车。"
+    description: "Dock 71 官方网站（坎图）：48小时慢发酵披萨、手工汉堡、10余种生啤与精酿啤酒、Sky Sport HD 赛事直播与1912年历史工业吊车。"
   },
   ru: {
     title: "Dock 71 | Портовый гастропаб и пивоварня Канту - Солод, Гриль, Рок-н-ролл",
-    description: "Официальный сайт паба Dock 71 в Канту: пицца 48-часовой закваски, крафтовые бургеры, 14 сортов разливного пива, Sky Sport HD и старинный кран 1912 года."
+    description: "Официальный сайт паба Dock 71 в Канту: пицца 48-часовой закваски, крафтовые бургеры, более 10 видов разливного и крафтового пива, Sky Sport HD и старинный кран 1912 года."
   },
   ar: {
     title: "Dock 71 | مطعم وحانة الميناء في كانتو - المالت، الشواء، والروك آند رول",
-    description: "الموقع الرسمي لحانة Dock 71 في كانتو: بيتزا بالتخمير البطيء 48 ساعة، برغر حرفي، 14 نوع بيرة طازجة، بث مباريات سكاي سبورت HD."
+    description: "الموقع الرسمي لحانة Dock 71 في كانتو: بيتزا بالتخمير البطيء 48 ساعة، برغر حرفي، أكثر من 10 أنواع من البيرة الطازجة والحرفية، بث مباريات سكاي سبورت HD."
   },
   es: {
     title: "Dock 71 | Risto-Pub & Cervecería Portuaria Cantù - Malta, Parrilla, Rock'n'Roll",
-    description: "Sitio oficial de Dock 71 en Cantù: pizzas fermentadas 48h, hamburguesas artesanales, 14 cervezas de barril, Sky Sport HD y grúa portuaria histórica de 1912."
+    description: "Sitio oficial de Dock 71 en Cantù: pizzas fermentadas 48h, hamburguesas artesanales, más de 10 tipos de cervezas de barril y artesanales, Sky Sport HD y grúa portuaria histórica de 1912."
   }
 };
 
