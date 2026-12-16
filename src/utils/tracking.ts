@@ -10,12 +10,15 @@
 
 export const META_PIXEL_ID = '1091351930345742';
 export const GTM_ID = 'GTM-TTW2F6RB';
+export const GOOGLE_ADS_GTM_ID = 'GTM-5W3M35DB';
+export const GOOGLE_ADS_CALL_CONVERSION = 'AW-18584689338/6omXCJ6e180dELq1751F';
 const CONSENT_STORAGE_KEY = 'dock71_cookie_consent';
 
 declare global {
   interface Window {
     dataLayer?: unknown[];
     gtag?: (...args: any[]) => void;
+    gtag_report_conversion?: (url?: string) => boolean;
     fbq?: (...args: any[]) => void;
     _fbq?: any;
     ttq?: {
@@ -277,6 +280,22 @@ export const trackPhoneClick = (location: string, phoneHref: string = 'tel:03144
     phone_number: phoneNumber,
     link_url: phoneHref,
   });
+
+  if (getConsentState().marketing) {
+    try {
+      if (typeof window !== 'undefined' && typeof window.gtag_report_conversion === 'function') {
+        window.gtag_report_conversion();
+      } else if (typeof window !== 'undefined' && typeof window.gtag === 'function') {
+        window.gtag('event', 'conversion', {
+          send_to: GOOGLE_ADS_CALL_CONVERSION,
+          value: 1.0,
+          currency: 'EUR',
+        });
+      }
+    } catch {
+      // ignore
+    }
+  }
 
   emitTikTokEvent('Contact', {
     description: 'phone_call',

@@ -135,10 +135,29 @@
 
     <!-- Google tag (gtag.js / GTM) -->
     <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TTW2F6RB"></script>
+    <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-5W3M35DB"></script>
     <script>
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
       gtag('js', new Date());
+    </script>
+
+    <!-- Event snippet for Chiamate da sito web conversion page -->
+    <script>
+      function gtag_report_conversion(url) {
+        var callback = function () {
+          if (typeof(url) != 'undefined') {
+            window.location = url;
+          }
+        };
+        gtag('event', 'conversion', {
+            'send_to': 'AW-18584689338/6omXCJ6e180dELq1751F',
+            'value': 1.0,
+            'currency': 'EUR',
+            'event_callback': callback
+        });
+        return false;
+      }
     </script>
 
     <!-- Meta Pixel Code -->
@@ -159,6 +178,7 @@
   </head>
   <body>
     <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-TTW2F6RB" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+    <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-5W3M35DB" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=1091351930345742&ev=PageView&noscript=1" alt="" /></noscript>
     <!-- Google Translate Engine for 100% full-DOM real-time neural translation -->
     <div id="google_translate_element" style="display:none; position:absolute; top:-9999px; left:-9999px;"></div>

@@ -339,6 +339,12 @@ export const LegalPages: React.FC<LegalPagesProps> = ({ mode, onNavigate }) => {
                 </p>
                 <ul className="list-disc pl-5 text-xs sm:text-sm text-[#554245] space-y-1">
                   <li>
+                    <strong>Google Ads / Google Tag</strong> (Container{' '}
+                    <code>GTM-5W3M35DB</code> / ID <code>AW-18584689338</code> – Google Ireland Ltd.):
+                    misurazione delle conversioni telefoniche e delle campagne Google Ads subordinata al
+                    consenso marketing (Google Consent Mode).
+                  </li>
+                  <li>
                     <strong>Meta Pixel &amp; Meta Conversions API</strong> (ID{' '}
                     <code>1091351930345742</code> – Meta Platforms Ireland Ltd., cookie{' '}
                     <code>_fbp</code> / <code>_fbc</code>): misurazione eventi di navigazione e
