@@ -952,6 +952,7 @@ export default function App() {
                         <span className="material-symbols-outlined notranslate text-dock-mustard text-4xl mb-1">lunch_dining</span>
                         <span className="font-marker text-xs text-dock-mustard tracking-wider uppercase">MAR - VEN • 12:00 - 14:30</span>
                         <span className="font-chunky text-lg text-white mt-1">PRANZO DI LAVORO</span>
+                        <span className="font-chunky text-sm text-dock-mustard mt-1">Menù da 10€ • Pizza da 12€</span>
                         <span className="font-marker text-xs text-emerald-200 mt-1">Acqua, Caffè &amp; Coperto Inclusi</span>
                       </div>
                       <div className="absolute top-2.5 left-2.5">
@@ -966,7 +967,7 @@ export default function App() {
                           Pranzi di Lavoro Veloci &amp; Genuini
                         </h3>
                         <p className="font-work text-xs text-[#5C5446] leading-relaxed mb-4">
-                          Menù dedicati a professionisti e aziende con piatti unici, pizze a mezzogiorno e servizio rapido per la tua pausa.
+                          Menù pranzo a partire da 10€ e formula pizza a mezzogiorno da 12€, dedicati a professionisti e aziende con piatti unici e servizio rapido per la tua pausa.
                         </p>
                       </div>
                       <div className="pt-3 border-t border-dock-carbon/15 flex items-center justify-between font-marker text-xs">

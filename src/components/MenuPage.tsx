@@ -58,7 +58,7 @@ export const MenuPage: React.FC<MenuPageProps> = ({ onOpenBooking }) => {
                 <span className="text-dock-burgundy italic">Cucina, Pizze</span> &amp; Birre
               </h1>
               <p className="font-work text-sm sm:text-base lg:text-lg text-[#554245] max-w-2xl leading-relaxed">
-                Sfoglia il nostro menù interattivo completo direttamente da smartphone, tablet o PC. Tutte le proposte di cucina, pizze, panini del Docklands, griglia, tartare e birre alla spina e artigianali sempre aggiornate.
+                Sfoglia il nostro menù interattivo completo direttamente da smartphone, tablet o PC. Tutte le proposte di cucina, pizze, panini del Docklands, griglia, tartare, birre alla spina e artigianali sempre aggiornate, più il Menù Pranzo a partire da 10€ (con pizza da 12€) dal martedì al venerdì.
               </p>
             </div>
 

@@ -651,28 +651,28 @@ export const DaNoiPuoiPage: React.FC<DaNoiPuoiPageProps> = ({
               </h3>
 
               <p className="text-sm text-[#554245] leading-relaxed">
-                Lavori a Cantù, Mariano Comense o nei distretti del mobile? La tua pausa pranzo merita gusto e zero perdite di tempo. Piatti espressi preparati ogni mattina dai nostri cuochi: pasta fresca, tagliate veloci, insalatone ricche, burger leggeri e pizze al piatto con la nostra formula garantita in 35 minuti.
+                Lavori a Cantù, Mariano Comense o nei distretti del mobile? La tua pausa pranzo merita gusto e zero perdite di tempo: menù pranzo a partire da 10€ e pizze a mezzogiorno da 12€ preparati espressi ogni mattina con la nostra formula garantita in 35 minuti.
               </p>
 
               {/* Price Cards */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-1">
                 <div className="bg-white p-4 rounded-xl shadow-sm flex flex-col border border-[#E8E2D4]">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs text-[#1D1C13] uppercase font-bold">MENU PRIMO</span>
-                    <span className="text-xl text-[#7B2039] font-black">12€</span>
+                    <span className="text-xs text-[#1D1C13] uppercase font-bold">MENÙ PRANZO</span>
+                    <span className="text-xl text-[#7B2039] font-black">da 10€</span>
                   </div>
                   <span className="text-xs text-[#554245] mt-1">
-                    Primo del giorno + Acqua microfiltrata + Pane fatto in casa + Caffè espresso
+                    Piatto del giorno + Acqua microfiltrata + Pane fatto in casa + Caffè espresso + Coperto incluso
                   </span>
                 </div>
 
                 <div className="bg-white p-4 rounded-xl shadow-sm flex flex-col border border-[#E8E2D4]">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs text-[#1D1C13] uppercase font-bold">MENU SECONDO / PIZZA</span>
-                    <span className="text-xl text-[#336859] font-black">14€</span>
+                    <span className="text-xs text-[#1D1C13] uppercase font-bold">MENÙ PIZZA PRANZO</span>
+                    <span className="text-xl text-[#336859] font-black">da 12€</span>
                   </div>
                   <span className="text-xs text-[#554245] mt-1">
-                    Secondo alla griglia o Pizza classica + Contorno + Acqua + Caffè espresso
+                    Pizza artigianale 48h a mezzogiorno + Acqua microfiltrata + Caffè espresso + Coperto incluso
                   </span>
                 </div>
               </div>
