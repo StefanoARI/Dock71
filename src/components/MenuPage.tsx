@@ -71,22 +71,10 @@ const BOTTLED_BEERS: DrinkItem[] = [
     desc: 'Agrumi e vaniglia. Leggera, secca e beverina. Ideale con frutti di mare, crostacei, fritti e verdure grigliate.',
   },
   {
-    name: 'RAILROAD ZLATAN',
-    meta: 'Italia – 33 cl | IPA Artigianale Ambrata | 8,3% Vol.',
-    price: '€ 8,00',
-    desc: 'Aroma intenso di luppoli americani e del Pacifico con note tropicali di mango e maracuja. Secca, profumata e dall’amaro deciso ma privo di astringenza. Consigliata con cibi piccanti.',
-  },
-  {
     name: 'BAYREUTHER HELL',
     meta: 'Baviera – 50 cl | Lager | 4,9% Vol.',
     price: '€ 6,00',
     desc: 'Aroma fresco e floreale con note di miele, limone e cereale. Ottima per aperitivi, pizze, insalatone e pollo arrosto.',
-  },
-  {
-    name: 'RODENBACH GRAND CRU',
-    meta: 'Belgio – 33 cl | Rossa | 6,0% Vol.',
-    price: '€ 7,00',
-    desc: 'Profumi vinosi di ciliegia rossa matura, frutta secca, scorza d’agrumi, vaniglia e caramello. Al palato è dolce e aspra allo stesso tempo.',
   },
   {
     name: 'CDM BELLE GOSE',
@@ -95,34 +83,16 @@ const BOTTLED_BEERS: DrinkItem[] = [
     desc: 'Spesso chiamata "Che Bel Gose". Aroma floreale, sapidità bilanciata dal malto e tocco acidulo finale che pulisce il palato. Ideale per antipasti e insalatone.',
   },
   {
-    name: 'RURALE ORANGE BOCK',
-    meta: 'Italia – 33 cl | Bock Ambrata',
-    price: '€ 8,00',
-    desc: 'Le note complesse di caramello, pane tostato e frutta secca incontrano la freschezza della buccia d’arancia. Ideale con carni brasate, formaggi stagionati e dolci speziati.',
-  },
-  {
     name: 'CDM PIEDI NERI',
     meta: 'Italia – 33 cl | 7,8% Vol.',
     price: '€ 10,00',
     desc: 'Ispirata alle Imperial Stout/Porter, con un profilo aromatico caratterizzato da castagne e riso. Ottima con carni grigliate e brasate.',
   },
   {
-    name: 'RURALE RESET',
-    meta: 'Italia – 33 cl | American Amber Ale | 5,6% Vol.',
-    price: '€ 8,00',
-    desc: 'Ambrata dal gusto e profumo intensi con vibranti note agrumate e tropicali. Ideale con pizze, carne rossa alla brace e cucina americana.',
-  },
-  {
     name: 'CDM TEMPORIS',
     meta: 'Italia – 22 cl | Saison Artigianale | 6,4–6,8% Vol.',
     price: '€ 9,00',
-    desc: 'Note fruttate e agrumate al naso con sfumature erbacee e speziate date da luppoli, erbe e spezie selezionate. Si abbina a pizza e carni alla brace.',
-  },
-  {
-    name: 'VETRA PALE',
-    meta: 'Italia – 33 cl | Pils | 5,4% Vol. | Gluten Free',
-    price: '€ 8,00',
-    desc: 'Aroma fresco e profumi esotici. Ottima con fritture e hamburger.',
+    desc: 'Note fruttate e agrumate al naso con sfumature erbacee e speziate date da luppoli, erbe e spezie selezionate. Si abbina a pizza e carni alla brace; ideale anche da gustare con calma.',
   },
   {
     name: 'GRIGNA – BIRRIFICIO LARIANO',
@@ -131,28 +101,58 @@ const BOTTLED_BEERS: DrinkItem[] = [
     desc: 'Bassa fermentazione, ricco aroma di malto e bouquet erbaceo da luppoli cechi e tedeschi, con amaro moderato. Ottima con pizze classiche e insalate.',
   },
   {
-    name: 'FRANZISKANER WEISS',
-    meta: 'Baviera – 50 cl | Weisse | 5,0% Vol.',
-    price: '€ 6,00',
-    desc: 'Gusto piacevolmente amarognolo dall’aroma fruttato e agrumato. Ideale con le carni bianche.',
-  },
-  {
     name: 'RAILROAD ARISTOTELES',
     meta: 'Italia – 33 cl | IPA | 4,0% Vol.',
     price: '€ 8,00',
     desc: 'Note agrumate di pompelmo che evolvono in sentori esotici di litchi e uva bianca, con un delicato profumo erbaceo. Perfetta con cibi piccanti e carni bianche alla griglia.',
   },
   {
-    name: 'MAISEL URBAN IPA',
-    meta: 'Germania – 33 cl in lattina | 5,6% Vol.',
-    price: '€ 6,00',
-    desc: 'Carattere di agrumi e frutta tropicale con una leggera nota speziata e finale secco e amaro. Consigliata con pizze e insalate.',
-  },
-  {
     name: 'RAILROAD RAUCH AGAINST THE MACINE',
     meta: 'Italia – 33 cl | Rauch/Smoked | 5,0% Vol.',
     price: '€ 8,00',
     desc: 'Birra affumicata realizzata con spezie, erbe aromatiche e l’aggiunta di biscotti nella ricetta, che donano morbidezza al profilo aromatico. Consigliata con pizze affumicate.',
+  },
+  {
+    name: 'RAILROAD ZLATAN',
+    meta: 'Italia – 33 cl | IPA Artigianale Ambrata | 8,3% Vol.',
+    price: '€ 8,00',
+    desc: 'Aroma intenso di luppoli americani e del Pacifico con note tropicali di mango e maracuja. Secca, profumata e dall’amaro deciso ma privo di astringenza. Consigliata con cibi piccanti.',
+  },
+  {
+    name: 'RODENBACH GRAND CRU',
+    meta: 'Belgio – 33 cl | Rossa | 6,0% Vol.',
+    price: '€ 7,00',
+    desc: 'Profumi vinosi di ciliegia rossa matura, frutta secca, scorza d’agrumi, vaniglia e caramello. Al palato è dolce e aspra allo stesso tempo. Consigliata per aperitivi e amanti delle note acide.',
+  },
+  {
+    name: 'RURALE ORANGE BOCK',
+    meta: 'Italia – 33 cl | Bock Ambrata',
+    price: '€ 8,00',
+    desc: 'Le note complesse di caramello, pane tostato e frutta secca incontrano la freschezza della buccia d’arancia. Ideale con carni brasate, formaggi stagionati e dolci speziati.',
+  },
+  {
+    name: 'RURALE RESET',
+    meta: 'Italia – 33 cl | American Amber Ale | 5,6% Vol.',
+    price: '€ 8,00',
+    desc: 'Ambrata dal gusto e profumo intensi con vibranti note agrumate e tropicali. Ideale con pizze, carne rossa alla brace e cucina americana.',
+  },
+  {
+    name: 'VETRA PALE',
+    meta: 'Italia – 33 cl | Pils | 5,4% Vol. | Gluten Free',
+    price: '€ 8,00',
+    desc: 'Aroma fresco e profumi esotici. Ottima con fritture e hamburger.',
+  },
+  {
+    name: 'FRANZISKANER WEISS',
+    meta: 'Baviera – 50 cl | Weisse | 5,0% Vol.',
+    price: '€ 6,00',
+    desc: 'Gusto piacevolmente amarognolo dall’aroma fruttato e agrumato. Ideale con le carni bianche.',
+  },
+  {
+    name: 'MAISEL URBAN IPA',
+    meta: 'Germania – 33 cl in lattina | 5,6% Vol.',
+    price: '€ 6,00',
+    desc: 'Carattere di agrumi e frutta tropicale con una leggera nota speziata e finale secco e amaro. Consigliata con pizze e insalate.',
   },
   {
     name: 'CORONA EXTRA',
@@ -176,7 +176,7 @@ const ZERO_ALCOHOL_BEERS: DrinkItem[] = [
 const SOFT_DRINKS: DrinkItem[] = [
   { name: 'Acqua (0,70 l)', price: '€ 2,00' },
   { name: 'Soft drink alla spina (0,50 l)', meta: 'Pepsi, Pepsi Zero Zuccheri, 7Up, Schweppes Orange', price: '€ 3,50' },
-  { name: 'Lipton Ice Tea', meta: '0,33 l – Limone / Pesca', price: '€ 3,50' },
+  { name: 'Lipton Ice Tea', meta: 'Lattina 0,33 l – Limone/Pesca', price: '€ 3,50' },
   { name: 'Red Bull', meta: 'Lattina 0,25 l', price: '€ 4,00' },
 ];
 
@@ -291,11 +291,10 @@ export const MenuPage: React.FC<MenuPageProps> = ({ onOpenBooking, initialCatego
             <button
               type="button"
               onClick={() => setActiveTab('cucina')}
-              className={`inline-flex items-center gap-2 px-5 py-3 rounded-xl font-chunky text-xs uppercase tracking-wider border-2 transition-all cursor-pointer ${
-                activeTab === 'cucina'
-                  ? 'bg-dock-burgundy text-white border-dock-carbon shadow-[3px_3px_0px_#191B1A]'
-                  : 'bg-white text-[#1D1C13] border-[#E2D8C9] hover:border-dock-burgundy'
-              }`}
+              className={`inline-flex items-center gap-2 px-5 py-3 rounded-xl font-chunky text-xs uppercase tracking-wider border-2 transition-all cursor-pointer ${activeTab === 'cucina'
+                ? 'bg-dock-burgundy text-white border-dock-carbon shadow-[3px_3px_0px_#191B1A]'
+                : 'bg-white text-[#1D1C13] border-[#E2D8C9] hover:border-dock-burgundy'
+                }`}
             >
               <span className="material-symbols-outlined notranslate text-[18px]">restaurant_menu</span>
               Menù Cucina &amp; Pizze
@@ -303,11 +302,10 @@ export const MenuPage: React.FC<MenuPageProps> = ({ onOpenBooking, initialCatego
             <button
               type="button"
               onClick={() => setActiveTab('bevande')}
-              className={`inline-flex items-center gap-2 px-5 py-3 rounded-xl font-chunky text-xs uppercase tracking-wider border-2 transition-all cursor-pointer ${
-                activeTab === 'bevande'
-                  ? 'bg-dock-burgundy text-white border-dock-carbon shadow-[3px_3px_0px_#191B1A]'
-                  : 'bg-white text-[#1D1C13] border-[#E2D8C9] hover:border-dock-burgundy'
-              }`}
+              className={`inline-flex items-center gap-2 px-5 py-3 rounded-xl font-chunky text-xs uppercase tracking-wider border-2 transition-all cursor-pointer ${activeTab === 'bevande'
+                ? 'bg-dock-burgundy text-white border-dock-carbon shadow-[3px_3px_0px_#191B1A]'
+                : 'bg-white text-[#1D1C13] border-[#E2D8C9] hover:border-dock-burgundy'
+                }`}
             >
               <span className="material-symbols-outlined notranslate text-[18px]">sports_bar</span>
               Menù Bevande &amp; Birre (PDF)
