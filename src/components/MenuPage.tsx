@@ -19,12 +19,48 @@ interface DrinkItem {
 }
 
 const DRAFT_BEERS: DrinkItem[] = [
-  { name: 'BUD', meta: 'Media (0,40 l) — € 5,00 | Piccola (0,20 l) — € 3,00', price: 'da € 3,00' },
-  { name: 'LEFFE', meta: 'Formato unico (0,33 l)', price: '€ 6,00' },
-  { name: 'IPA GOOSE', meta: 'Media (0,40 l) — € 6,00 | Piccola (0,20 l) — € 4,00', price: 'da € 4,00' },
-  { name: 'MODERN BITTER', meta: 'Media (0,40 l) — € 6,50 | Piccola (0,20 l) — € 4,50', price: 'da € 4,50' },
-  { name: 'HOEGAARDEN', meta: 'Media (0,50 l) — € 7,00 | Piccola (0,25 l) — € 4,00', price: 'da € 4,00' },
-  { name: 'GUINNESS', meta: 'Formato unico (0,50 l)', price: '€ 8,50' },
+  {
+    name: 'BUD',
+    meta: 'alc. 5,0% | Media (0,40 l) — € 5,00 | Piccola (0,20 l) — € 3,00',
+    price: 'da € 3,00',
+    desc: 'Lager chiara con note floreali e fruttate molto leggere, ridotta frizzantezza, corpo leggero e aroma sfumato di luppolo.',
+  },
+  {
+    name: 'IPA GOOSE',
+    meta: 'alc. 6,6% | Media (0,40 l) — € 6,00 | Piccola (0,20 l) — € 4,00',
+    price: 'da € 4,00',
+    desc: 'IPA in stile americano di colore arancione ramato con aromi fruttati di pompelmo e pesca e schiuma cremosa.',
+  },
+  {
+    name: 'HOEGAARDEN',
+    meta: 'alc. 6,6% | Media (0,50 l) — € 7,00 | Piccola (0,25 l) — € 4,00',
+    price: 'da € 4,00',
+    desc: 'Classica Blanche belga a base di frumento non filtrata, dal gusto fragrante e speziato con coriandolo, scorze d’arancia e fondo di miele.',
+  },
+  {
+    name: 'LEFFE ROUGE',
+    meta: 'alc. 6,6% | Formato unico (0,33 l)',
+    price: '€ 6,00',
+    desc: 'Autentica birra rossa d’abbazia dall’aroma intenso di malto con note di caffè tostato, agrumi canditi e finale erbaceo persistente.',
+  },
+  {
+    name: 'MODERN BITTER',
+    meta: 'Birra artigianale Rurale – alc. 4,50% | Media (0,40 l) — € 6,50 | Piccola (0,20 l) — € 4,50',
+    price: 'da € 4,50',
+    desc: 'Ambrata in stile inglese contemporaneo con note di biscotto e caramello bilanciate dal luppolo Crystal, secca e molto beverina.',
+  },
+  {
+    name: 'GOLOSA (GLUTEN FREE)',
+    meta: 'Birra artigianale Menaresta – alc. 5,5% | Media (0,40 l) — € 6,00 | Piccola (0,20 l) — € 4,00',
+    price: 'da € 4,00',
+    desc: 'Ambrata in stile American Red Ale con luppoli americani delicatamente dosati. Note floreali, frutta esotica, frutta rossa e bianca.',
+  },
+  {
+    name: 'GUINNESS',
+    meta: 'Stout irlandese | Formato unico (0,50 l)',
+    price: '€ 8,50',
+    desc: 'Simbolo dell’Irlanda dal colore marrone scuro, schiuma beige compatta e gusto intenso tostato con note di caffè e cacao.',
+  },
 ];
 
 const BOTTLED_BEERS: DrinkItem[] = [
@@ -147,7 +183,7 @@ const SOFT_DRINKS: DrinkItem[] = [
 const COCKTAILS_AND_WINES: DrinkItem[] = [
   {
     name: 'Cocktail',
-    meta: 'Gin Tonic, Gin Lemon, Aperol Spritz, Campari Spritz, Negroni, Negroni Sbagliato, Americano',
+    meta: 'Vodka Red Bull, Gin Tonic, Gin Lemon, Aperol Spritz, Campari Spritz, Negroni, Negroni Sbagliato, Americano',
     price: '€ 8,00',
   },
   {
@@ -390,17 +426,22 @@ export const MenuPage: React.FC<MenuPageProps> = ({ onOpenBooking, initialCatego
                     {DRAFT_BEERS.map((item) => (
                       <div
                         key={item.name}
-                        className="bg-white rounded-xl p-3.5 border border-[#E8E2D4] flex items-start justify-between gap-3"
+                        className="bg-white rounded-xl p-4 border border-[#E8E2D4] flex flex-col justify-between gap-1.5"
                       >
-                        <div>
-                          <div className="font-chunky text-sm text-[#1D1C13]">{item.name}</div>
-                          {item.meta && (
-                            <div className="font-work text-xs text-[#554245] mt-0.5">{item.meta}</div>
-                          )}
+                        <div className="flex items-start justify-between gap-2">
+                          <span className="font-chunky text-sm text-[#1D1C13]">{item.name}</span>
+                          <span className="font-mono-tech text-xs font-bold text-dock-burgundy shrink-0">
+                            {item.price}
+                          </span>
                         </div>
-                        <span className="font-mono-tech text-xs font-bold text-dock-burgundy shrink-0">
-                          {item.price}
-                        </span>
+                        {item.meta && (
+                          <div className="font-mono-tech text-[11px] text-[#336859] font-semibold">
+                            {item.meta}
+                          </div>
+                        )}
+                        {item.desc && (
+                          <p className="font-work text-xs text-[#554245] leading-relaxed">{item.desc}</p>
+                        )}
                       </div>
                     ))}
                   </div>
@@ -536,7 +577,7 @@ export const MenuPage: React.FC<MenuPageProps> = ({ onOpenBooking, initialCatego
                   Intolleranze alimentari, Celiachia &amp; Allergeni
                 </h2>
                 <p className="font-work text-xs sm:text-sm text-[#554245] leading-relaxed">
-                  Il nostro staff è formato per gestire ogni tua esigenza nutrizionale. Sono disponibili opzioni senza glutine (birra certificata Gluten Free come Vetra Pale, oltre a piatti dedicati) e proposte analcoliche e vegetariane. Richiedi la tabella dettagliata degli allergeni in sala.
+                  Il nostro staff è formato per gestire ogni tua esigenza nutrizionale. Sono disponibili opzioni senza glutine (birre certificate Gluten Free come Golosa Menaresta alla spina e Vetra Pale in bottiglia, oltre a piatti dedicati) e proposte analcoliche e vegetariane. Richiedi la tabella dettagliata degli allergeni in sala.
                 </p>
               </div>
             </div>
