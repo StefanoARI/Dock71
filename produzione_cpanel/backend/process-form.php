@@ -379,7 +379,7 @@ if ($action === 'booking') {
         [
             'Codice Prenotazione' => '#' . $bookingCode,
             'Cliente'             => $name,
-            'Telefono / WhatsApp' => $phone,
+            'Telefono' => $phone,
             'Email Cliente'       => $email ?: 'Non indicata',
             'Servizio / Fascia'   => $mealPeriod ?: 'Non specificata',
             'Data e Orario'       => $date . ' • Ore ' . $timeSlot,

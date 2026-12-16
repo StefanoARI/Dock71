@@ -10,32 +10,20 @@ import {
   isDateClosed,
   isMomentAvailableOnDate,
 } from '../utils/openingHours';
-import { trackPhoneClick, trackWhatsAppClick } from '../utils/tracking';
+import { trackPhoneClick } from '../utils/tracking';
 
 // ============================================================================
 // DOCK 71 CANTÙ - CONFIGURAZIONE CONTATTI RAPIDI
-// Modifica rapidamente questi segnaposto secondo le tue necessità
 // ============================================================================
-// [INSERISCI_NUMERO_WHATSAPP]: numero WhatsApp con prefisso internazionale senza '+' o spazi
-export const WHATSAPP_NUMBER = '390314487120'; // [INSERISCI_NUMERO_WHATSAPP]
-
-// [INSERISCI_NUMERO_TELEFONO]: numero telefonico per le chiamate dirette
-export const PHONE_NUMBER = '0314487120'; // [INSERISCI_NUMERO_TELEFONO]
-
-// Messaggio precompilato per WhatsApp
-export const WHATSAPP_DEFAULT_MESSAGE = 'Ciao Dock 71 Cantù! Vorrei maggiori informazioni sul vostro locale o prenotare un tavolo.';
+export const PHONE_NUMBER = '0314487120';
 
 /**
  * Funzione centralizzata di tracciamento al clic sui canali di contatto del widget.
  */
-export function trackContactClick(channelName: 'whatsapp' | 'phone_call' | 'contact_form' | 'booking' | 'widget_open') {
+export function trackContactClick(channelName: 'phone_call' | 'contact_form' | 'booking' | 'widget_open') {
   try {
     if (channelName === 'phone_call') {
       trackPhoneClick('floating_widget', `tel:${PHONE_NUMBER}`);
-      return;
-    }
-    if (channelName === 'whatsapp') {
-      trackWhatsAppClick('floating_widget', `https://wa.me/${WHATSAPP_NUMBER}`);
       return;
     }
 
@@ -143,17 +131,7 @@ export const FloatingContactWidget: React.FC<{
     }
   };
 
-  // Azione 1: WhatsApp
-  const handleWhatsAppClick = () => {
-    trackContactClick('whatsapp');
-    setIsOpen(false);
-    // [INSERISCI_NUMERO_WHATSAPP] e [INSERISCI_MESSAGGIO_PRECOMPILATO_URL_ENCODED]
-    const encodedMessage = encodeURIComponent(WHATSAPP_DEFAULT_MESSAGE);
-    const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodedMessage}`;
-    window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
-  };
-
-  // Azione 2: Chiamata telefonica
+  // Azione 1: Chiamata telefonica
   const handlePhoneClick = () => {
     trackContactClick('phone_call');
     setIsOpen(false);
@@ -295,31 +273,7 @@ export const FloatingContactWidget: React.FC<{
               </span>
             </div>
 
-            {/* 1. WHATSAPP */}
-            <button
-              onClick={handleWhatsAppClick}
-              role="menuitem"
-              className="w-full flex items-center gap-3 p-2.5 rounded-xl bg-white hover:bg-[#F3EDDF] border border-[#E8E2D4] hover:border-emerald-500 transition-all text-left group shadow-xs cursor-pointer"
-            >
-              <div className="w-9 h-9 rounded-lg bg-emerald-600 text-white flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform shadow-xs">
-                <span className="material-symbols-outlined notranslate text-[20px]">chat</span>
-              </div>
-              <div className="flex flex-col flex-1 min-w-0">
-                <div className="flex items-center justify-between">
-                  <span className="font-epilogue font-bold text-xs text-[#1D1C13] uppercase tracking-wide group-hover:text-emerald-700">
-                    WhatsApp Diretto
-                  </span>
-                  <span className="font-mono-tech text-[9px] bg-emerald-100 text-emerald-800 px-1.5 py-0.2 rounded font-bold">
-                    ONLINE
-                  </span>
-                </div>
-                <span className="font-work text-[11px] text-[#554245] truncate">
-                  Chatta subito con il molo (031 448 7120)
-                </span>
-              </div>
-            </button>
-
-            {/* 2. CHIAMATA TELEFONICA */}
+            {/* 1. CHIAMATA TELEFONICA */}
             <button
               onClick={handlePhoneClick}
               role="menuitem"
@@ -653,11 +607,11 @@ export const FloatingContactWidget: React.FC<{
                         }}
                         className="w-full px-2.5 py-2 rounded-lg bg-white border border-[#E8E2D4] text-xs font-work focus:outline-none focus:border-dock-burgundy cursor-pointer"
                       >
-                        <option value="2">2 persone</option>
-                        <option value="4">4 persone</option>
-                        <option value="6">6 persone</option>
-                        <option value="8">8 persone</option>
-                        <option value="10">Tavolata 10–19</option>
+                        {Array.from({ length: 19 }, (_, idx) => idx + 1).map((num) => (
+                          <option key={num} value={String(num)}>
+                            {num} {num === 1 ? 'persona' : 'persone'}
+                          </option>
+                        ))}
                         <option value="20+">Comitiva 20+</option>
                       </select>
                       {bookingGuests === '20+' && (

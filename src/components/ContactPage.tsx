@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { useSiteData } from '../context/SiteDataContext';
-import { trackWhatsAppClick } from '../utils/tracking';
 import { SocialLinks } from './SocialLinks';
 
 interface ContactPageProps {
@@ -44,18 +43,6 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onOpenBooking }) => {
       setIsSubmitting(false);
       setIsSubmitted(true);
     }, 600);
-  };
-
-  const handleWhatsAppInquiry = () => {
-    const text = encodeURIComponent(
-      `Ciao Dock 71! Vorrei informazioni su un tavolo / evento:\n` +
-      `Nome: ${formData.name || 'Cliente'}\n` +
-      `Motivo: ${formData.reason}\n` +
-      (formData.message ? `Messaggio: ${formData.message}` : '')
-    );
-    const waUrl = `https://wa.me/390314487120?text=${text}`;
-    trackWhatsAppClick('contact_page_form', waUrl);
-    window.open(waUrl, '_blank');
   };
 
   return (
@@ -159,7 +146,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onOpenBooking }) => {
             </div>
           </div>
 
-          {/* Card 3: Canale Diretto Telefono & WhatsApp */}
+          {/* Card 3: Canale Diretto Telefono */}
           <div className="bg-white rounded-2xl p-6 lg:p-8 shadow-sm border border-[#E8E2D4] flex flex-col justify-between group hover:shadow-md transition-shadow">
             <div className="flex flex-col gap-4">
               <div className="w-12 h-12 rounded-xl bg-dock-burgundy flex items-center justify-center text-white shadow-sm">
@@ -167,33 +154,24 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onOpenBooking }) => {
               </div>
               <div>
                 <span className="font-marker text-[11px] uppercase tracking-widest text-[#7A7265] font-bold">
-                  Linea Diretta &amp; WhatsApp
+                  Linea Diretta
                 </span>
                 <h2 className="font-chunky text-2xl text-[#1D1C13] mt-1">031 4487120</h2>
                 <p className="font-epilogue text-xs text-dock-burgundy font-bold mt-0.5">
-                  Unico numero per chiamate &amp; chat
+                  Assistenza telefonica diretta
                 </p>
               </div>
               <p className="font-work text-sm text-[#554245] leading-relaxed">
                 Per tavoli dell'ultimo minuto, richieste speciali sui menù, catering aziendali o per riservare la postazione vicino agli schermi Sky per la partita.
               </p>
             </div>
-            <div className="mt-6 grid grid-cols-2 gap-2">
+            <div className="mt-6">
               <a
-                className="inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-dock-burgundy text-white font-chunky text-xs uppercase tracking-wider hover:bg-dock-burgundy-dark transition-colors shadow-sm"
+                className="w-full inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-dock-burgundy text-white font-chunky text-xs uppercase tracking-wider hover:bg-dock-burgundy-dark transition-colors shadow-sm"
                 href="tel:0314487120"
               >
                 <span className="material-symbols-outlined notranslate text-[16px]">call</span>
                 Chiama Subito
-              </a>
-              <a
-                className="inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-[#FAF7F2] text-[#1D1C13] border border-[#E8E2D4] font-chunky text-xs uppercase tracking-wider hover:bg-[#F3EDDF] transition-colors shadow-sm"
-                href="https://wa.me/390314487120"
-                rel="noopener noreferrer"
-                target="_blank"
-              >
-                <span className="material-symbols-outlined notranslate text-[16px] text-[#336859]">chat</span>
-                WhatsApp
               </a>
             </div>
           </div>
@@ -449,7 +427,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onOpenBooking }) => {
                     Messaggio Ricevuto con Successo!
                   </div>
                   <p className="font-work text-sm text-[#554245]">
-                    Grazie <strong>{formData.name}</strong>! Il nostro staff ti risponderà al più presto. Per urgenze immediate o conferme veloci per stasera, puoi chiamarci direttamente o usare WhatsApp.
+                    Grazie <strong>{formData.name}</strong>! Il nostro staff ti risponderà al più presto. Per urgenze immediate o conferme veloci per stasera, puoi chiamarci direttamente al numero fisso.
                   </p>
                   <div className="pt-2 flex flex-wrap gap-3">
                     <a
@@ -458,12 +436,6 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onOpenBooking }) => {
                     >
                       Chiama: 031 4487120
                     </a>
-                    <button
-                      onClick={handleWhatsAppInquiry}
-                      className="px-4 py-2 rounded-xl bg-[#FAF7F2] border border-[#E8E2D4] text-[#1D1C13] font-chunky text-xs uppercase"
-                    >
-                      Apri su WhatsApp
-                    </button>
                     <button
                       onClick={() => setIsSubmitted(false)}
                       className="px-4 py-2 rounded-xl text-[#7A7265] text-xs underline font-work"
@@ -490,7 +462,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onOpenBooking }) => {
                     </div>
                     <div className="flex flex-col gap-1.5">
                       <label className="font-marker text-[10px] uppercase tracking-wider text-[#1D1C13] font-bold">
-                        Telefono / WhatsApp *
+                        Telefono *
                       </label>
                       <input
                         className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF7F2] border border-[#E8E2D4] text-[#1D1C13] font-work text-sm focus:bg-white focus:border-dock-burgundy focus:outline-none transition-all"
@@ -572,14 +544,6 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onOpenBooking }) => {
                       <span className="material-symbols-outlined notranslate text-[18px]">send</span>
                       {isSubmitting ? 'Invio in corso...' : 'Invia Richiesta'}
                     </button>
-                    <button
-                      type="button"
-                      onClick={handleWhatsAppInquiry}
-                      className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-[#FAF7F2] border border-[#E8E2D4] text-[#1D1C13] hover:bg-[#F3EDDF] font-chunky text-xs uppercase tracking-wider transition-all"
-                    >
-                      <span className="material-symbols-outlined notranslate text-[18px] text-[#336859]">chat</span>
-                      Oppure Scrivici su WhatsApp
-                    </button>
                   </div>
                 </form>
               )}
@@ -621,28 +585,26 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onOpenBooking }) => {
               </button>
             </div>
 
-            {/* Direct Social & Instant Chat Box */}
+            {/* Direct Phone & Social Box */}
             <div className="bg-[#F3EDDF] rounded-3xl p-8 shadow-sm border border-[#E8E2D4] flex flex-col gap-4">
               <div className="flex items-center gap-3">
-                <span className="material-symbols-outlined notranslate text-dock-burgundy text-[28px]">forum</span>
+                <span className="material-symbols-outlined notranslate text-dock-burgundy text-[28px]">call</span>
                 <div>
                   <span className="font-marker text-[10px] uppercase tracking-wider text-[#7A7265] font-bold">
-                    Risposta Istantanea
+                    Contatto Telefonico
                   </span>
-                  <h3 className="font-chunky text-xl text-[#1D1C13]">Canale WhatsApp Diretto</h3>
+                  <h3 className="font-chunky text-xl text-[#1D1C13]">Linea Diretta Locale</h3>
                 </div>
               </div>
               <p className="font-work text-xs text-[#554245]">
-                Hai bisogno di una conferma rapida per un tavolo questa sera? Clicca il pulsante e scrivi direttamente allo staff di sala.
+                Hai bisogno di una conferma rapida per un tavolo questa sera? Chiama direttamente il nostro staff di sala.
               </p>
               <a
                 className="inline-flex items-center justify-center gap-2 py-3 px-5 rounded-xl bg-dock-burgundy text-white font-chunky text-xs uppercase tracking-wider hover:bg-dock-burgundy-dark transition-all shadow"
-                href="https://wa.me/390314487120"
-                rel="noopener noreferrer"
-                target="_blank"
+                href="tel:0314487120"
               >
-                <span className="material-symbols-outlined notranslate text-[20px] text-dock-mustard">chat</span>
-                Chatta con Dock 71 su WhatsApp
+                <span className="material-symbols-outlined notranslate text-[20px] text-dock-mustard">call</span>
+                Chiama: 031 4487120
               </a>
               <div className="pt-2 border-t border-[#E8E2D4]">
                 <span className="font-marker text-[10px] uppercase tracking-wider text-[#7A7265] font-bold block mb-2">

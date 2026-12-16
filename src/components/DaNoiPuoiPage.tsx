@@ -904,7 +904,7 @@ export const DaNoiPuoiPage: React.FC<DaNoiPuoiPageProps> = ({
               QUALUNQUE SIA IL TUO PIANO PER STASERA, C'È UN POSTO CHE TI ASPETTA
             </h2>
             <p className="text-base sm:text-lg text-[#F5EFE1]/90 max-w-2xl mx-auto mt-2">
-              I tavoli nei weekend e durante le serate di Champions League volano in fretta. Blocca il tuo posto in un click oppure scrivici direttamente su WhatsApp per richieste speciali o grandi compagnie.
+              I tavoli nei weekend e durante le serate di Champions League volano in fretta. Blocca il tuo posto in un click oppure chiamaci al telefono per richieste speciali o grandi compagnie.
             </p>
           </div>
 
@@ -918,13 +918,11 @@ export const DaNoiPuoiPage: React.FC<DaNoiPuoiPageProps> = ({
               <span className="material-symbols-outlined notranslate text-[20px]">calendar_month</span>
             </button>
             <a
-              href="https://wa.me/390314487120?text=Ciao%20Dock%2071!%20Vorrei%20informazioni%20per%20un%20tavolo"
-              target="_blank"
-              rel="noopener noreferrer"
+              href="tel:0314487120"
               className="w-full sm:w-auto px-8 py-4 bg-[#336859] hover:bg-[#003F32] text-white rounded-2xl text-xs sm:text-sm uppercase tracking-wider font-black shadow-lg transition-all inline-flex items-center justify-center gap-2 active:scale-95 border-2 border-white"
             >
-              SCRIVICI SU WHATSAPP
-              <span className="material-symbols-outlined notranslate text-[20px]">chat</span>
+              CHIAMA: 031 4487120
+              <span className="material-symbols-outlined notranslate text-[20px]">call</span>
             </a>
           </div>
 

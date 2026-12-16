@@ -10,7 +10,6 @@ import {
   isDateClosed,
   isMomentAvailableOnDate,
 } from '../utils/openingHours';
-import { trackWhatsAppClick } from '../utils/tracking';
 
 interface BookingModalProps {
   isOpen: boolean;
@@ -107,23 +106,6 @@ export const BookingModal: React.FC<BookingModalProps> = ({
     }, 600);
   };
 
-  const sendWhatsApp = () => {
-    const mealLabel = getBookingMomentLabel(mealPeriod);
-    const text = encodeURIComponent(
-      `Ciao Dock 71 Cantù! 🍺 Vorrei prenotare un tavolo:\n` +
-      `• Nome: ${name || 'Cliente'}\n` +
-      `• Telefono: ${phone}\n` +
-      `• Data: ${date}\n` +
-      (mealLabel ? `• Fascia: ${mealLabel}\n` : '') +
-      `• Orario: ${time}\n` +
-      `• Numero Persone: ${resolvedGuests || 20}\n` +
-      (notes ? `• Note: ${notes}` : '')
-    );
-    const waUrl = `https://wa.me/390314487120?text=${text}`;
-    trackWhatsAppClick('booking_modal', waUrl);
-    window.location.href = waUrl;
-  };
-
   const resetAndClose = () => {
     setConfirmationCode(null);
     onClose();
@@ -179,13 +161,13 @@ export const BookingModal: React.FC<BookingModalProps> = ({
             </div>
 
             <div className="flex flex-col sm:flex-row gap-3 justify-center pt-2">
-              <button
-                onClick={sendWhatsApp}
+              <a
+                href="tel:0314487120"
                 className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-dock-green hover:bg-dock-green-light text-white font-chunky text-xs uppercase border border-emerald-500 shadow-md transition-transform active:scale-95"
               >
-                <span className="material-symbols-outlined notranslate text-[18px]">chat</span>
-                INVIA RIEPILOGO SU WHATSAPP
-              </button>
+                <span className="material-symbols-outlined notranslate text-[18px]">call</span>
+                CHIAMA 031 4487120
+              </a>
               <button
                 onClick={resetAndClose}
                 className="inline-flex items-center justify-center px-5 py-3 rounded-xl bg-dock-burgundy hover:bg-dock-burgundy-dark text-white font-chunky text-xs uppercase border border-dock-burgundy-light shadow-md"
@@ -222,7 +204,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                   }}
                   className="w-full bg-white border-2 border-[#E8E2D4] focus:border-dock-burgundy rounded-xl p-2.5 text-xs text-[#1D1C13] outline-none shadow-sm"
                 >
-                  {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 15, 20].map((num) => (
+                  {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19].map((num) => (
                     <option key={num} value={num} className="bg-white text-[#1D1C13]">
                       {num} {num === 1 ? 'Persona' : 'Persone'}
                     </option>
@@ -338,7 +320,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
               </div>
               <div>
                 <label className="font-marker text-[11px] text-dock-burgundy uppercase block mb-1.5 font-bold">
-                  TELEFONO / WHATSAPP *
+                  TELEFONO *
                 </label>
                 <input
                   type="tel"
@@ -385,7 +367,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
               <button
                 type="submit"
                 disabled={isSubmitting || closedOnSelectedDate || !mealPeriod || !time}
-                className="w-full sm:flex-1 py-3.5 px-6 rounded-xl bg-dock-burgundy hover:bg-dock-burgundy-dark text-white font-chunky text-xs uppercase tracking-wider border-2 border-dock-burgundy-light shadow-md transition-all active:scale-95 flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                className="w-full py-3.5 px-6 rounded-xl bg-dock-burgundy hover:bg-dock-burgundy-dark text-white font-chunky text-xs uppercase tracking-wider border-2 border-dock-burgundy-light shadow-md transition-all active:scale-95 flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {isSubmitting ? (
                   <span className="font-work">Conferma in corso...</span>
@@ -395,15 +377,6 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                     CONFERMA PRENOTAZIONE TAVOLO
                   </>
                 )}
-              </button>
-              <button
-                type="button"
-                onClick={sendWhatsApp}
-                className="w-full sm:w-auto py-3 px-4 rounded-xl bg-dock-green hover:bg-dock-green-light text-white font-chunky text-xs uppercase border border-emerald-500 flex items-center justify-center gap-2 transition-colors shadow-sm"
-                title="Prenota via WhatsApp"
-              >
-                <span className="material-symbols-outlined notranslate text-[18px]">chat</span>
-                WhatsApp
               </button>
             </div>
             <p className="text-[11px] text-[#7A7265] text-center font-work">

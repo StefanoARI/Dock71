@@ -1,5 +1,5 @@
 import React from 'react';
-import { WHATSAPP_NUMBER, PHONE_NUMBER } from './FloatingContactWidget';
+import { PHONE_NUMBER } from './FloatingContactWidget';
 
 interface NotFoundPageProps {
   onGoHome: () => void;
@@ -12,11 +12,6 @@ export const NotFoundPage: React.FC<NotFoundPageProps> = ({
   onOpenBooking,
   onOpenContact
 }) => {
-  // WhatsApp Link con messaggio precompilato [INSERISCI_NUMERO_WHATSAPP]
-  const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
-    'Ciao Dock 71! Ho riscontrato una pagina non trovata sul sito e vorrei maggiori informazioni.'
-  )}`;
-
   return (
     <div className="w-full bg-[#FAF7F2] font-work text-[#1D1C13] min-h-[75vh] flex flex-col items-center justify-center py-16 px-4 sm:px-6 lg:px-8">
       <div className="max-w-2xl w-full text-center space-y-8 bg-[#FFF9EB] border-3 border-dock-burgundy rounded-3xl p-8 sm:p-12 shadow-2xl relative overflow-hidden">
@@ -86,28 +81,7 @@ export const NotFoundPage: React.FC<NotFoundPageProps> = ({
               </div>
             </a>
 
-            {/* 2. WhatsApp Diretto */}
-            {/* [INSERISCI_NUMERO_WHATSAPP] */}
-            <a
-              href={whatsappUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center gap-3 p-3 rounded-xl bg-white border border-[#E8E2D4] hover:border-emerald-500 transition-all group shadow-xs"
-            >
-              <div className="w-9 h-9 rounded-lg bg-emerald-600 text-white flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
-                <span className="material-symbols-outlined notranslate text-[18px]">chat</span>
-              </div>
-              <div className="flex flex-col min-w-0">
-                <span className="font-epilogue font-bold text-xs uppercase text-[#1D1C13] group-hover:text-emerald-700">
-                  Scrivici su WhatsApp
-                </span>
-                <span className="font-work text-[11px] text-[#554245]">
-                  Risposta istantanea
-                </span>
-              </div>
-            </a>
-
-            {/* 3. Modulo di Contatto */}
+            {/* 2. Modulo di Contatto */}
             <button
               onClick={onOpenContact}
               className="flex items-center gap-3 p-3 rounded-xl bg-white border border-[#E8E2D4] hover:border-[#336859] transition-all group shadow-xs text-left cursor-pointer"

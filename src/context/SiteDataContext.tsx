@@ -241,7 +241,7 @@ export function buildDock71EmailTemplate(options: {
       ${
         options.ctaText
           ? `<div style="text-align:center; margin:24px 0 10px;">
-              <a href="${safeExternalUrl(options.ctaUrl, 'https://wa.me/390314487120')}" target="_blank" rel="noreferrer" style="display:inline-block; padding:13px 26px; background-color:#7B2039; color:#FFFFFF; text-decoration:none; font-size:12px; font-weight:800; text-transform:uppercase; letter-spacing:0.06em; border-radius:12px; border:2px solid #E0A93B;">
+              <a href="${safeExternalUrl(options.ctaUrl, 'https://www.dock71birreria.it/prenota-ora')}" target="_blank" rel="noreferrer" style="display:inline-block; padding:13px 26px; background-color:#7B2039; color:#FFFFFF; text-decoration:none; font-size:12px; font-weight:800; text-transform:uppercase; letter-spacing:0.06em; border-radius:12px; border:2px solid #E0A93B;">
                 ${escapeHtmlEmail(options.ctaText)}
               </a>
             </div>`
@@ -254,7 +254,7 @@ export function buildDock71EmailTemplate(options: {
       <div style="font-weight:700; color:#1D1C13; margin-bottom:4px;">
         DOCK 71 CANTÙ • MALTO, GRIGLIA &amp; ROCK'N'ROLL
       </div>
-      <div>Via Milano 71, 22063 Cantù (CO) • Tel / WhatsApp: 031 4487120</div>
+      <div>Via Milano 71, 22063 Cantù (CO) • Tel: 031 4487120 • Email: info@dock71birreria.it</div>
       <div style="margin-top:4px; font-size:10px;">Parcheggio Riservato Gratuito (50+ posti) • Mar–Ven &amp; Dom 12–14:30 / 18:30–00 • Sab 18:30–01 • Lun Chiuso</div>
     </div>
   </div>
@@ -1278,8 +1278,8 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
           { label: 'Ospiti Indicati', value: `${target.guests} persone` },
           { label: 'Area Richiesta', value: target.area }
         ],
-        ctaText: 'SCRIVICI SU WHATSAPP PER UN ORARIO ALTERNATIVO',
-        ctaUrl: 'https://wa.me/390314487120'
+        ctaText: 'CHIAMACI AL 031 4487120 PER UN ORARIO ALTERNATIVO',
+        ctaUrl: 'tel:0314487120'
       });
 
       generatedEmail = {
@@ -1443,8 +1443,8 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         { label: 'Data Richiesta', value: target.createdAt },
         { label: 'Risposto il', value: nowStr }
       ],
-      ctaText: 'PRENOTA O CHIAMACI AL 031 4487120',
-      ctaUrl: 'https://wa.me/390314487120'
+      ctaText: 'PRENOTA ONLINE O CHIAMACI AL 031 4487120',
+      ctaUrl: 'https://www.dock71birreria.it/prenota-ora'
     });
 
     const emailLog: SentEmailLog = {

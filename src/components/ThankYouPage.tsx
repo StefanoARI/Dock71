@@ -79,7 +79,7 @@ export const ThankYouPage: React.FC<ThankYouPageProps> = ({
             <strong>Dock 71 Cantù:</strong> Via Milano 71, 22063 Cantù (CO)
           </p>
           <p>
-            <strong>Telefono &amp; WhatsApp:</strong> 031 448 7120 • <strong>Email:</strong> info@dock71birreria.it
+            <strong>Telefono:</strong> 031 448 7120 • <strong>Email:</strong> info@dock71birreria.it
           </p>
         </div>
 

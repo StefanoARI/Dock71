@@ -562,12 +562,10 @@ export const GalleryPage: React.FC<GalleryPageProps> = ({
 
             <a
               className="inline-flex items-center justify-center gap-2 px-6 py-4 bg-[#fff9eb] text-[#5d0624] font-epilogue font-extrabold text-xs uppercase tracking-wider rounded shadow-[4px_4px_0px_#1d1c13] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0px_#1d1c13] transition-all"
-              href="https://wa.me/390314487120?text=Ciao%20Dock%2071!%20Vorrei%20prenotare%20un%20tavolo"
-              target="_blank"
-              rel="noreferrer"
+              href="tel:0314487120"
             >
-              <span className="material-symbols-outlined notranslate text-[#336859] text-[20px]">chat</span>
-              WHATSAPP TAVOLI
+              <span className="material-symbols-outlined notranslate text-[#336859] text-[20px]">call</span>
+              CHIAMA: 031 4487120
             </a>
           </div>
         </div>

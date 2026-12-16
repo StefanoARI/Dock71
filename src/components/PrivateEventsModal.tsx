@@ -84,30 +84,14 @@ export const PrivateEventsModal: React.FC<PrivateEventsModalProps> = ({
       email: '',
       phone,
       guests: parseInt(guests, 10) || 25,
-      area: 'Sala Gru',
+      area: 'Tavolo Standard',
       notes: `[Evento: ${eventType.toUpperCase()} - Formula: ${menuFormula}] ${notes}`.trim(),
       source: 'Eventi Privati',
       gdprAccepted: true
     });
 
-    const text = encodeURIComponent(
-      `Ciao Dock 71 Cantù! 🎉 Vorrei informazioni per un evento privato:\n` +
-      `• Tipo Evento: ${eventType.toUpperCase()}\n` +
-      `• Ospiti stimati: ${guests} persone\n` +
-      `• Data indicativa: ${preferredDate || 'Da concordare'}\n` +
-      (mealLabel ? `• Fascia: ${mealLabel}\n` : '') +
-      `• Orario: ${preferredTime}\n` +
-      `• Formula desiderata: ${menuFormula}\n` +
-      `• Nome: ${name}\n` +
-      `• Telefono: ${phone}\n` +
-      (notes ? `• Note speciali: ${notes}` : '')
-    );
-
-    onSuccessToast('Richiesta evento registrata! Ti reindirizziamo su WhatsApp.');
-    setTimeout(() => {
-      window.location.href = `https://wa.me/390314487120?text=${text}`;
-      onClose();
-    }, 500);
+    onSuccessToast('Richiesta evento registrata! Il nostro staff ti ricontatterà al più presto.');
+    onClose();
   };
 
   return (

@@ -10,7 +10,6 @@ import {
   isDateClosed,
   isMomentAvailableOnDate,
 } from '../utils/openingHours';
-import { trackWhatsAppClick } from '../utils/tracking';
 
 interface BookingPageProps {
   onSuccessToast?: (msg: string) => void;
@@ -89,26 +88,6 @@ export const BookingPage: React.FC<BookingPageProps> = ({ onSuccessToast }) => {
     }
   };
 
-  const handleLaunchWhatsApp = () => {
-    const mealLabel = getBookingMomentLabel(mealPeriod);
-    const text = encodeURIComponent(
-      `Ciao Dock 71! Ho effettuato una richiesta di prenotazione:\n` +
-      `• Codice: ${confirmationCode || 'Nuova'}\n` +
-      `• Tipo: ${bookingType === 'event' ? `Evento (${occasion})` : 'Tavolo Standard'}\n` +
-      `• Nome: ${name}\n` +
-      `• Telefono: ${phone}\n` +
-      `• Data: ${date}\n` +
-      (mealLabel ? `• Fascia: ${mealLabel}\n` : '') +
-      `• Orario: ${slot}\n` +
-      `• Persone: ${resolvedGuests || 20}\n` +
-      (bookingType === 'event' ? `• Servizi: ${extraService}\n` : '') +
-      (notes ? `• Note: ${notes}` : '')
-    );
-    const waUrl = `https://wa.me/390314487120?text=${text}`;
-    trackWhatsAppClick('booking_page', waUrl);
-    window.open(waUrl, '_blank');
-  };
-
   const resetForm = () => {
     setIsSuccess(false);
     setCustomGuests('');
@@ -142,7 +121,7 @@ export const BookingPage: React.FC<BookingPageProps> = ({ onSuccessToast }) => {
               <span className="material-symbols-outlined notranslate text-[20px] text-dock-burgundy">verified</span>
               <span className="font-mono-tech text-xs uppercase text-[#1C1917] font-bold">Conferma Rapida Staff</span>
               <span className="text-[#DFD5C6]">•</span>
-              <span className="font-work text-xs text-[#78716C]">WhatsApp &amp; SMS entro 30 minuti</span>
+              <span className="font-work text-xs text-[#78716C]">Conferma via Email o Telefono</span>
             </div>
           </div>
 
@@ -196,8 +175,8 @@ export const BookingPage: React.FC<BookingPageProps> = ({ onSuccessToast }) => {
                       Max 170 posti (130 interni + 40 terrazza)
                     </span>
                   </div>
-                  <div className="grid grid-cols-4 sm:grid-cols-8 gap-2">
-                    {[2, 4, 6, 8, 10, 12, 15, '20+'].map((count) => (
+                  <div className="grid grid-cols-5 sm:grid-cols-7 lg:grid-cols-10 gap-2">
+                    {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, '20+'].map((count) => (
                       <button
                         key={count}
                         type="button"
@@ -205,7 +184,7 @@ export const BookingPage: React.FC<BookingPageProps> = ({ onSuccessToast }) => {
                           setGuests(count);
                           if (count !== '20+') setCustomGuests('');
                         }}
-                        className={`py-2.5 rounded-xl border font-chunky text-base transition-all text-center focus:outline-none ${
+                        className={`py-2.5 rounded-xl border font-chunky text-sm sm:text-base transition-all text-center focus:outline-none ${
                           guests === count
                             ? 'bg-dock-burgundy border-dock-burgundy text-white shadow-sm scale-[1.03]'
                             : 'bg-[#FAF7F2] border-[#DFD5C6] text-[#1C1917] hover:border-dock-burgundy hover:bg-white'
@@ -416,7 +395,7 @@ export const BookingPage: React.FC<BookingPageProps> = ({ onSuccessToast }) => {
                   </div>
                   <div className="flex flex-col gap-1.5">
                     <label className="font-epilogue text-xs uppercase tracking-wider text-[#1C1917] font-bold" htmlFor="contact-phone">
-                      Telefono (WhatsApp) *
+                      Telefono *
                     </label>
                     <input
                       className="h-11 px-4 rounded-xl bg-[#FAF7F2] border border-[#DFD5C6] text-[#1C1917] font-work text-sm placeholder:text-[#A8A29E] focus:bg-white focus:border-dock-burgundy focus:outline-none transition-colors"
@@ -469,7 +448,7 @@ export const BookingPage: React.FC<BookingPageProps> = ({ onSuccessToast }) => {
                   </button>
                   <div className="flex items-center justify-center gap-2 text-[#57534E] font-work text-xs text-center">
                     <span className="material-symbols-outlined notranslate text-[#78350F] text-[16px]">lock</span>
-                    <span>Nessun anticipo richiesto • Conferma via WhatsApp/SMS entro pochi minuti.</span>
+                    <span>Nessun anticipo richiesto • Conferma rapida via email o telefono.</span>
                   </div>
                 </div>
               </form>
@@ -490,14 +469,13 @@ export const BookingPage: React.FC<BookingPageProps> = ({ onSuccessToast }) => {
                     Grazie <strong>{name}</strong>! Il nostro mastro di sala a Cantù ha preso in carico la tua prenotazione{mealPeriod ? <> per <strong>{getBookingMomentLabel(mealPeriod)}</strong></> : ''} per <strong>{resolvedGuests || 20} persone</strong> il <strong>{date}</strong> alle <strong>{slot}</strong>.
                   </p>
                   <div className="flex flex-col sm:flex-row gap-3">
-                    <button
-                      type="button"
-                      onClick={handleLaunchWhatsApp}
+                    <a
+                      href="tel:0314487120"
                       className="px-6 py-3 rounded-xl bg-dock-burgundy text-white font-chunky text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow"
                     >
-                      <span className="material-symbols-outlined notranslate text-[18px] text-dock-mustard">chat</span>
-                      Conferma su WhatsApp
-                    </button>
+                      <span className="material-symbols-outlined notranslate text-[18px] text-dock-mustard">call</span>
+                      Chiama 031 4487120
+                    </a>
                     <button
                       type="button"
                       onClick={resetForm}
@@ -528,22 +506,13 @@ export const BookingPage: React.FC<BookingPageProps> = ({ onSuccessToast }) => {
                 <p className="font-work text-sm text-[#57534E]">
                   Hai fretta o preferisci concordare subito i dettagli della serata a voce con il nostro personale?
                 </p>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                <div className="grid grid-cols-1 gap-3 pt-1">
                   <a
                     className="flex items-center justify-center gap-2 py-3 px-4 rounded-2xl bg-[#FAF7F2] border border-[#DFD5C6] hover:bg-[#F5F2EB] hover:border-dock-burgundy text-dock-burgundy transition-all font-chunky text-xs uppercase tracking-wider shadow-sm"
                     href="tel:0314487120"
                   >
                     <span className="material-symbols-outlined notranslate text-[20px]">call</span>
                     Chiama 031 4487120
-                  </a>
-                  <a
-                    className="flex items-center justify-center gap-2 py-3 px-4 rounded-2xl bg-[#FAF7F2] border border-[#DFD5C6] hover:bg-[#F5F2EB] hover:border-dock-burgundy text-[#1C1917] hover:text-dock-burgundy transition-all font-chunky text-xs uppercase tracking-wider shadow-sm"
-                    href="https://wa.me/390314487120"
-                    rel="noopener noreferrer"
-                    target="_blank"
-                  >
-                    <span className="material-symbols-outlined notranslate text-[20px] text-[#336859]">chat</span>
-                    WhatsApp Diretto
                   </a>
                 </div>
               </div>

@@ -325,7 +325,7 @@ export const LocaleSkySportPage: React.FC<LocaleSkySportPageProps> = ({ onOpenBo
               Blocca il Tuo Tavolo per il Match
             </h3>
             <p className="font-work text-sm text-[#554245] leading-relaxed">
-              Nelle serate di Champions League, derby e grandi sfide la capienza si esaurisce in fretta. Prenota online in pochi click o mandaci un messaggio diretto su WhatsApp specificando che desideri la vista schermo.
+              Nelle serate di Champions League, derby e grandi sfide la capienza si esaurisce in fretta. Prenota online in pochi click o chiamaci al telefono specificando che desideri la vista schermo.
             </p>
             <div className="flex items-center gap-2 pt-1 font-work text-xs text-[#336859] font-bold">
               <span className="material-symbols-outlined notranslate text-[16px]">local_parking</span>
@@ -343,12 +343,10 @@ export const LocaleSkySportPage: React.FC<LocaleSkySportPageProps> = ({ onOpenBo
             </button>
             <a
               className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-white text-[#1D1C13] border border-[#E8E2D4] hover:bg-[#F3EDDF] font-chunky text-xs uppercase tracking-wider shadow-sm transition-all text-center"
-              href="https://wa.me/390314487120?text=Vorrei%20prenotare%20un%20tavolo%20per%20la%20partita%20al%20Dock%2071"
-              target="_blank"
-              rel="noreferrer"
+              href="tel:0314487120"
             >
-              <span className="material-symbols-outlined notranslate text-dock-burgundy text-[20px]">chat</span>
-              WhatsApp 031 4487120
+              <span className="material-symbols-outlined notranslate text-dock-burgundy text-[20px]">call</span>
+              Chiama 031 4487120
             </a>
           </div>
         </div>

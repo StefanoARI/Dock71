@@ -135,7 +135,7 @@ export const LegalPages: React.FC<LegalPagesProps> = ({ mode, onNavigate }) => {
                 </a>
               </p>
               <p>
-                <strong>Telefono &amp; WhatsApp:</strong>{' '}
+                <strong>Telefono:</strong>{' '}
                 <a href="tel:0314487120" className="text-dock-burgundy font-bold underline">
                   {COMPANY_DATA.phone}
                 </a>
@@ -153,9 +153,9 @@ export const LegalPages: React.FC<LegalPagesProps> = ({ mode, onNavigate }) => {
               <ul className="list-disc pl-5 space-y-2">
                 <li>
                   <strong>Dati identificativi e di contatto forniti volontariamente dall’utente:</strong>{' '}
-                  nome, cognome, indirizzo email, numero di telefono / WhatsApp e contenuto del messaggio
+                  nome, cognome, indirizzo email, numero di telefono e contenuto del messaggio
                   inseriti nei moduli di prenotazione tavoli, richiesta informazioni, eventi privati o
-                  inviati tramite email, telefono e canali WhatsApp indicati sul sito.
+                  inviati tramite email e telefono indicati sul sito.
                 </li>
                 <li>
                   <strong>Dati relativi alla prenotazione:</strong> data, fascia oraria, numero di coperti,
@@ -237,7 +237,7 @@ export const LegalPages: React.FC<LegalPagesProps> = ({ mode, onNavigate }) => {
                 <strong>{COMPANY_DATA.companyName}</strong> e da fornitori esterni nominati Responsabili
                 del trattamento ai sensi dell’art. 28 GDPR (fornitore di hosting/email, manutenzione web e
                 agenzia di comunicazione). Alcuni fornitori di terze parti attivati solo su consenso (es.
-                Google, Meta, TikTok) o su azione dell’utente (es. WhatsApp / Canva / Google Maps) possono
+                Google, Meta, TikTok) o su azione dell’utente (es. Canva / Google Maps) possono
                 operare con server situati al di fuori dello Spazio Economico Europeo sulla base di decisioni
                 di adeguatezza (es. EU-U.S. Data Privacy Framework) o Clausole Contrattuali Standard (SCC).
               </p>

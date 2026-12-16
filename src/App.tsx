@@ -672,16 +672,6 @@ export default function App() {
                         </span>
                         SCOPRI IL MENÙ
                       </button>
-
-                      <a
-                        className="inline-flex items-center gap-2 px-4 py-3.5 rounded-xl bg-white hover:bg-emerald-50 text-[#1D1C13] font-marker text-xs tracking-wider border border-[#336859] shadow-sm"
-                        href="https://wa.me/390314487120?text=Ciao%20Dock%2071!%20Vorrei%20prenotare%20un%20tavolo"
-                        target="_blank"
-                        rel="noreferrer"
-                      >
-                        <span className="material-symbols-outlined notranslate text-[#336859] text-[18px]">chat</span>
-                        WhatsApp Tavoli
-                      </a>
                     </div>
 
                     {/* Coordinate / Spec Badges */}
@@ -1478,15 +1468,14 @@ export default function App() {
                         <span className="material-symbols-outlined notranslate text-dock-burgundy text-[18px]">call</span>
                         Chiama: 031 4487120
                       </a>
-                      <a
+                      <button
+                        type="button"
+                        onClick={() => handleNavClick('contatti')}
                         className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-dock-green hover:bg-dock-green-light text-white font-chunky text-xs uppercase border border-emerald-500 shadow-sm active:scale-95 transition-all"
-                        href="https://wa.me/390314487120?text=Ciao%20Dock%2071!%20"
-                        target="_blank"
-                        rel="noreferrer"
                       >
-                        <span className="material-symbols-outlined notranslate text-[18px]">chat</span>
-                        WhatsApp Rapido
-                      </a>
+                        <span className="material-symbols-outlined notranslate text-[18px]">mail</span>
+                        Contattaci Online
+                      </button>
                     </div>
                   </div>
 
@@ -1599,7 +1588,7 @@ export default function App() {
                       </h2>
 
                       <p className="font-work text-white/90 text-base max-w-2xl leading-relaxed">
-                        Cene tra amici, visione match su maxischermo, compleanni o pranzi veloci di lavoro: prenota online in pochi istanti oppure contattaci direttamente su WhatsApp per tavolate numerose.
+                        Cene tra amici, visione match su maxischermo, compleanni o pranzi veloci di lavoro: prenota online in pochi istanti oppure chiamaci direttamente al 031 4487120 per tavolate numerose.
                       </p>
                     </div>
 
@@ -1614,12 +1603,10 @@ export default function App() {
 
                       <a
                         className="inline-flex items-center justify-center px-6 py-3.5 rounded-xl bg-dock-green hover:bg-dock-green-light text-white font-chunky text-xs uppercase tracking-wider shadow-lg transition-all text-center border border-emerald-400"
-                        href="https://wa.me/390314487120?text=Ciao%20Dock%2071!%20Vorrei%20informazioni%20per%20un%20tavolo"
-                        target="_blank"
-                        rel="noreferrer"
+                        href="tel:0314487120"
                       >
-                        <span className="material-symbols-outlined notranslate mr-2 text-[20px]">chat</span>
-                        WHATSAPP: 031 4487120
+                        <span className="material-symbols-outlined notranslate mr-2 text-[20px]">call</span>
+                        CHIAMA: 031 4487120
                       </a>
                     </div>
                   </div>
@@ -1751,11 +1738,9 @@ export default function App() {
                 </a>
                 <a
                   className="inline-flex items-center gap-2 text-[#336859] hover:text-emerald-700 font-bold"
-                  href="https://wa.me/390314487120?text=Ciao%20Dock%2071!"
-                  target="_blank"
-                  rel="noreferrer"
+                  href="mailto:info@dock71birreria.it"
                 >
-                  <span className="material-symbols-outlined notranslate text-[16px]">chat</span> WhatsApp Rapido
+                  <span className="material-symbols-outlined notranslate text-[16px]">mail</span> info@dock71birreria.it
                 </a>
               </div>
             </div>
@@ -1840,7 +1825,7 @@ export default function App() {
 
       {/* ==================================================================== */}
       {/* 1. FLOATING CONTACT WIDGET (FISSO IN BASSO A DESTRA) */}
-      {/* WhatsApp, Telefono, Modulo di Contatto e Prenotazione con tracciamento GA4, Meta, TikTok */}
+      {/* Telefono, Modulo di Contatto e Prenotazione con tracciamento GA4, Meta, TikTok */}
       {/* ==================================================================== */}
       <FloatingContactWidget
         onBookingConfirmed={(msg) => showToast(msg)}
