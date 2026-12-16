@@ -322,6 +322,8 @@ export default function App() {
             <div className="relative w-11 h-11 sm:w-12 sm:h-12 p-0.5 rounded-full bg-white border-2 border-dock-mustard shadow-md transition-transform duration-300 group-hover:scale-105 group-hover:rotate-[-3deg] shrink-0">
               <img
                 alt="Dock 71 Cantù Logo Ufficiale"
+                width={48}
+                height={48}
                 className="h-full w-full object-contain rounded-full"
                 src={PUB_IMAGES.logo}
               />
@@ -738,6 +740,10 @@ export default function App() {
                       >
                         <img
                           alt="Sala centrale del Dock 71 con la monumentale Gru"
+                          width={1200}
+                          height={900}
+                          fetchPriority="high"
+                          decoding="async"
                           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 filter brightness-95 contrast-105"
                           src={PUB_IMAGES.craneHero}
                         />
@@ -747,6 +753,8 @@ export default function App() {
                         <div className="absolute top-3 right-3 w-16 h-16 rounded-full bg-white/95 p-1 border-2 border-dock-burgundy shadow-xl pointer-events-none transform rotate-12 group-hover:rotate-0 transition-transform">
                           <img
                             alt="Dock 71 Stamp"
+                            width={64}
+                            height={64}
                             className="w-full h-full object-contain"
                             src={PUB_IMAGES.logo}
                           />

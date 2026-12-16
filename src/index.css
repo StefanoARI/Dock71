@@ -17,12 +17,40 @@
   --color-dock-carbon-panel: #232524;
   --color-dock-carbon-light: #323635;
 
-  --font-marker: 'Permanent Marker', cursive;
-  --font-chunky: 'Alfa Slab One', serif;
+  --font-marker: 'Permanent Marker', 'Permanent Marker Fallback', cursive;
+  --font-chunky: 'Alfa Slab One', 'Alfa Slab One Fallback', serif;
   --font-oleo: 'Oleo Script', cursive;
-  --font-epilogue: Epilogue, sans-serif;
-  --font-work: 'Work Sans', sans-serif;
+  --font-epilogue: Epilogue, 'Work Sans Fallback', sans-serif;
+  --font-work: 'Work Sans', 'Work Sans Fallback', sans-serif;
   --font-mono-tech: 'Share Tech Mono', monospace;
+}
+
+/* Metric-matched fallbacks to prevent layout shift (CLS) on Google Font swap */
+@font-face {
+  font-family: 'Alfa Slab One Fallback';
+  src: local('Arial Black'), local('Impact'), local('Arial');
+  size-adjust: 108%;
+  ascent-override: 96%;
+  descent-override: 24%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Permanent Marker Fallback';
+  src: local('Arial'), local('Segoe UI'), local('Helvetica Neue');
+  size-adjust: 104%;
+  ascent-override: 102%;
+  descent-override: 28%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Work Sans Fallback';
+  src: local('Arial'), local('Segoe UI'), local('Helvetica Neue');
+  size-adjust: 101%;
+  ascent-override: 93%;
+  descent-override: 24%;
+  line-gap-override: 0%;
 }
 
 /* Checkerboard ribbons styling */
@@ -188,8 +216,18 @@ a:hover,
   cursor: pointer;
 }
 
-/* Protect Material Symbols icons from selection and translation distortion */
+/* Protect Material Symbols icons from selection, translation distortion, and text-width CLS jump */
 .material-symbols-outlined {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1em;
+  height: 1em;
+  overflow: hidden;
+  line-height: 1;
+  flex-shrink: 0;
+  vertical-align: middle;
+  white-space: nowrap;
   user-select: none;
   -webkit-user-select: none;
 }

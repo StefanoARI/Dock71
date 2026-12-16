@@ -53,8 +53,8 @@ Options -Indexes +FollowSymLinks
     RewriteRule ^grazie-contatto/?$ /backend/grazie-contatto.php [L,QSA]
     RewriteRule ^grazie-prenotazione/?$ /backend/grazie-prenotazione.php [L,QSA]
 
-    # Non riscrivere mai robots.txt e sitemap.xml sulla SPA React
-    RewriteRule ^(robots\.txt|sitemap\.xml)$ - [L]
+    # Non riscrivere mai file standard SEO/Discovery sulla SPA React
+    RewriteRule ^(robots\.txt|sitemap\.xml|llms\.txt|\.well-known/ard\.json)$ - [L]
 
     # Se la richiesta corrisponde a un file reale o cartella esistente, servila direttamente
     RewriteCond %{REQUEST_FILENAME} -f [OR]
