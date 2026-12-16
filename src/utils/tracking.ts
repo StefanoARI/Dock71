@@ -19,6 +19,7 @@ declare global {
     dataLayer?: unknown[];
     gtag?: (...args: any[]) => void;
     gtag_report_conversion?: (url?: string) => boolean;
+    clarity?: (...args: any[]) => void;
     fbq?: (...args: any[]) => void;
     _fbq?: any;
     ttq?: {

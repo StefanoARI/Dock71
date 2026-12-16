@@ -325,6 +325,11 @@ export const LegalPages: React.FC<LegalPagesProps> = ({ mode, onNavigate }) => {
                     <code>GTM-TTW2F6RB</code> – Google Ireland Ltd.): raccolta di statistiche di visita
                     subordinata a Google Consent Mode (<code>analytics_storage</code>).
                   </li>
+                  <li>
+                    <strong>Microsoft Clarity</strong> (ID <code>ztxm6lj7aa</code> – Microsoft Corporation):
+                    analisi statistica aggregata dell’esperienza di navigazione (heatmap e sessioni)
+                    subordinata al consenso analitico.
+                  </li>
                 </ul>
               </div>
 

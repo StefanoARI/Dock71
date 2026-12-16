@@ -64,6 +64,14 @@ export const CookieBanner: React.FC<{
       (window as any).fbq('consent', prefs.marketing ? 'grant' : 'revoke');
     }
 
+    // 3. Microsoft Clarity Consent API v2
+    if (typeof window !== 'undefined' && typeof (window as any).clarity === 'function') {
+      (window as any).clarity('consentv2', {
+        ad_Storage: prefs.marketing ? 'granted' : 'denied',
+        analytics_Storage: prefs.analytics ? 'granted' : 'denied',
+      });
+    }
+
     // Salva il consenso localmente
     localStorage.setItem(STORAGE_KEY, JSON.stringify(prefs));
 
