@@ -8,7 +8,6 @@ import {
   PUB_IMAGES,
   PUB_ROOMS,
   GALLERY_ITEMS,
-  MATCHES_SCHEDULE,
   GalleryImage
 } from './data/pubData';
 import { BookingModal } from './components/BookingModal';
@@ -52,8 +51,6 @@ export default function App() {
   const [isBookingOpen, setIsBookingOpen] = useState(false);
   const [isEventsOpen, setIsEventsOpen] = useState(false);
   const [selectedGalleryImg, setSelectedGalleryImg] = useState<GalleryImage | null>(null);
-  const [selectedMatch, setSelectedMatch] = useState<string | undefined>(undefined);
-  const [matchFilter, setMatchFilter] = useState<'tutti' | 'calcio' | 'basket' | 'rugby'>('tutti');
   const [parkingView, setParkingView] = useState<'piazzale' | 'retro'>('piazzale');
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
@@ -170,30 +167,17 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const openBookingForMatch = (matchTitle: string) => {
-    setSelectedMatch(matchTitle);
-    setIsBookingOpen(true);
-  };
-
   const openBookingGeneral = () => {
-    setSelectedMatch(undefined);
     setIsBookingOpen(true);
   };
 
-  const { matches: dynamicMatches, galleryItems: dynamicGalleryItems } = useSiteData();
+  const { galleryItems: dynamicGalleryItems } = useSiteData();
   const [menuInitialCategory, setMenuInitialCategory] = useState<string>('all');
 
   const navigateToMenuCategory = (category: string = 'all') => {
     setMenuInitialCategory(category);
     handleNavClick('menu');
   };
-
-  const activeDynamicMatches = dynamicMatches.filter(m => m.isActive !== false);
-
-  const filteredMatches = activeDynamicMatches.filter((m) => {
-    if (matchFilter === 'tutti') return true;
-    return m.sport === matchFilter;
-  });
 
   // Combined list for Lightbox navigation
   const allGalleryItems: GalleryImage[] = [
@@ -272,7 +256,6 @@ export default function App() {
         <BookingModal
           isOpen={isBookingOpen}
           onClose={() => setIsBookingOpen(false)}
-          preselectedMatch={selectedMatch}
           onSuccessToast={showToast}
         />
 
@@ -1285,75 +1268,26 @@ export default function App() {
                   </h2>
 
                   <p className="font-work text-[#554245] text-base leading-relaxed mb-6">
-                    Serie A TIM, UEFA Champions League, Formula 1, Sei Nazioni di Rugby e Eurolega di Basket. Nessun angolo cieco: impianto audio multizona calibrato per goderti la partita con la migliore birra alla spina della Brianza.
+                    Serie A, UEFA Champions League, Formula 1, MotoGP, Sei Nazioni di Rugby ed Eurolega di Basket. Nessun angolo cieco: impianto audio multizona calibrato per goderti ogni evento dal vivo con la nostra cucina e le birre alla spina.
                   </p>
 
-                  {/* Sport Filter Controls */}
-                  <div className="flex items-center gap-2 mb-4 overflow-x-auto pb-1">
-                    <span className="font-marker text-[10px] text-[#7B2039] uppercase font-bold">FILTRA:</span>
-                    {(['tutti', 'calcio', 'basket', 'rugby'] as const).map((filter) => (
-                      <button
-                        key={filter}
-                        onClick={() => setMatchFilter(filter)}
-                        className={`px-3 py-1 rounded-lg text-xs font-chunky uppercase transition-colors ${
-                          matchFilter === filter
-                            ? 'bg-dock-burgundy text-white font-bold shadow-sm'
-                            : 'bg-[#F3EDDF] text-[#554245] hover:text-[#1D1C13] border border-[#E8E2D4]'
-                        }`}
-                      >
-                        {filter}
-                      </button>
-                    ))}
-                  </div>
-
-                  {/* Match Schedule Cards */}
-                  <div className="space-y-3 mb-8">
-                    {filteredMatches.length === 0 ? (
-                      <div className="p-6 rounded-2xl bg-[#F9F3E5] border-2 border-dashed border-[#E8E2D4] text-center space-y-2">
-                        <span className="material-symbols-outlined notranslate text-dock-burgundy text-3xl">sports</span>
-                        <h4 className="font-chunky text-sm uppercase text-[#1D1C13]">
-                          Non ci sono eventi in programma per ora
-                        </h4>
-                        <p className="font-work text-xs text-[#554245]">
-                          Il palinsesto Sky Sport HD è in aggiornamento. Puoi comunque prenotare il tuo tavolo per una birra al banco o una pizza!
-                        </p>
-                      </div>
-                    ) : (
-                      filteredMatches.map((m) => (
-                        <div
-                          key={m.id}
-                          className="flex flex-col sm:flex-row sm:items-center justify-between p-3.5 rounded-xl bg-[#F9F3E5] border border-[#E8E2D4] gap-3"
-                        >
-                          <div className="flex items-center gap-3">
-                            <span
-                              className={`font-marker text-xs px-2.5 py-1 rounded shrink-0 ${
-                                m.sport === 'calcio' ? 'bg-dock-burgundy text-white' : 'bg-dock-green text-white'
-                              }`}
-                            >
-                              {m.time} • {m.date.split(' ')[0]}
-                            </span>
-                            <div>
-                              <span className="font-epilogue text-sm font-bold text-[#1D1C13] block">
-                                {m.match}
-                              </span>
-                              <span className="text-xs text-[#7A7265] block">{m.competition}</span>
-                              {(m.description || m.screen) && (
-                                <span className="text-xs text-[#554245] mt-0.5 block">
-                                  {m.description || m.screen}
-                                </span>
-                              )}
-                            </div>
-                          </div>
-
-                          <button
-                            onClick={() => openBookingForMatch(m.match)}
-                            className="self-end sm:self-center font-marker text-xs text-dock-burgundy hover:text-white uppercase bg-white hover:bg-dock-burgundy px-3 py-1.5 rounded-lg border border-dock-burgundy transition-colors shadow-sm font-bold"
-                          >
-                            Prenota per questo Match →
-                          </button>
-                        </div>
-                      ))
-                    )}
+                  {/* Generic Sport Coverage Cards (no dated schedule) */}
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-8">
+                    <div className="p-4 rounded-xl bg-[#F9F3E5] border border-[#E8E2D4] flex flex-col gap-1">
+                      <span className="material-symbols-outlined notranslate text-dock-burgundy text-[22px]">sports_soccer</span>
+                      <span className="font-chunky text-xs text-[#1D1C13] uppercase">Calcio &amp; Coppe</span>
+                      <span className="font-work text-xs text-[#554245]">Serie A, Champions, Europa League e Nazionali</span>
+                    </div>
+                    <div className="p-4 rounded-xl bg-[#F9F3E5] border border-[#E8E2D4] flex flex-col gap-1">
+                      <span className="material-symbols-outlined notranslate text-[#336859] text-[22px]">sports_motorsports</span>
+                      <span className="font-chunky text-xs text-[#1D1C13] uppercase">Motori Live</span>
+                      <span className="font-work text-xs text-[#554245]">Tutti i Gran Premi di Formula 1 e MotoGP</span>
+                    </div>
+                    <div className="p-4 rounded-xl bg-[#F9F3E5] border border-[#E8E2D4] flex flex-col gap-1">
+                      <span className="material-symbols-outlined notranslate text-dock-burgundy text-[22px]">sports_rugby</span>
+                      <span className="font-chunky text-xs text-[#1D1C13] uppercase">Rugby &amp; Basket</span>
+                      <span className="font-work text-xs text-[#554245]">Sei Nazioni, Eurolega e grandi eventi internazionali</span>
+                    </div>
                   </div>
 
                   <div className="flex flex-wrap items-center gap-4">
@@ -1869,7 +1803,6 @@ export default function App() {
       <BookingModal
         isOpen={isBookingOpen}
         onClose={() => setIsBookingOpen(false)}
-        preselectedMatch={selectedMatch}
         onSuccessToast={showToast}
       />
 

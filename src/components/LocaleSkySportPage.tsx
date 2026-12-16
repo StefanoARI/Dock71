@@ -1,13 +1,10 @@
 import React from 'react';
-import { useSiteData } from '../context/SiteDataContext';
 
 interface LocaleSkySportPageProps {
   onOpenBooking: () => void;
 }
 
 export const LocaleSkySportPage: React.FC<LocaleSkySportPageProps> = ({ onOpenBooking }) => {
-  const { matches } = useSiteData();
-  const activeMatches = matches.filter(m => m.isActive !== false);
 
   return (
     <div className="w-full bg-[#FAF7F2] font-work text-[#1D1C13]">
@@ -223,87 +220,56 @@ export const LocaleSkySportPage: React.FC<LocaleSkySportPageProps> = ({ onOpenBo
           </div>
         </div>
 
-        {/* CALENDARIO SETTIMANALE LIVE */}
-        <div className="flex flex-col gap-8 pt-6">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        {/* SPORT DISPONIBILI IN DIRETTA (SENZA CALENDARIO/DATE) */}
+        <div className="bg-white rounded-3xl p-8 lg:p-10 shadow-sm border border-[#E8E2D4] flex flex-col gap-6">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[#E8E2D4] pb-4">
             <div>
               <span className="font-marker text-[11px] uppercase tracking-widest text-dock-burgundy font-bold block mb-1">
-                Palinsesto Ufficiale
+                Programmazione Sportiva
               </span>
               <h3 className="font-chunky text-2xl sm:text-3xl text-[#1D1C13]">
-                Questa Settimana al Dock
+                Tutte le Grandi Dirette al Dock 71
               </h3>
             </div>
-            <div className="flex items-center gap-2 font-work text-xs text-[#554245]">
-              <span className="material-symbols-outlined notranslate text-dock-burgundy text-[18px]">calendar_today</span>
-              <span>Aggiornato settimanalmente dal nostro Mastro Birraio</span>
-            </div>
+            <button
+              onClick={onOpenBooking}
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-dock-burgundy text-white font-chunky text-xs uppercase shadow-sm hover:bg-dock-burgundy-dark transition-all self-start md:self-auto"
+            >
+              <span className="material-symbols-outlined notranslate text-[16px]">table_restaurant</span>
+              Prenota Tavolo per la Partita
+            </button>
           </div>
 
-          {/* Match Cards Grid */}
-          {activeMatches.length === 0 ? (
-            <div className="p-12 text-center bg-white rounded-3xl border-2 border-dashed border-[#E8E2D4] space-y-4">
-              <div className="w-16 h-16 rounded-full bg-[#FAF5EA] text-dock-burgundy mx-auto flex items-center justify-center border border-[#E8E2D4]">
-                <span className="material-symbols-outlined notranslate text-3xl">sports</span>
-              </div>
-              <div>
-                <span className="font-marker text-xs text-dock-burgundy uppercase font-bold">AGGIORNAMENTO PALINSESTO</span>
-                <h4 className="font-chunky text-xl text-[#1D1C13] mt-1">Non ci sono eventi in programma per ora</h4>
-                <p className="font-work text-xs sm:text-sm text-[#554245] max-w-md mx-auto mt-2 leading-relaxed">
-                  Stiamo aggiornando le dirette Sky Sport per i prossimi turni di campionato e coppa. Torna a trovarci presto o chiedi direttamente al banco le prossime trasmissioni live!
-                </p>
-              </div>
-              <button
-                onClick={onOpenBooking}
-                className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-dock-burgundy text-white font-chunky text-xs uppercase shadow-md hover:bg-dock-burgundy-dark transition-all"
-              >
-                <span className="material-symbols-outlined notranslate text-[16px]">table_restaurant</span>
-                Prenota Comunque un Tavolo
-              </button>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            <div className="p-5 rounded-2xl bg-[#FAF7F2] border border-[#E8E2D4] flex flex-col gap-2">
+              <span className="material-symbols-outlined notranslate text-dock-burgundy text-[26px]">sports_soccer</span>
+              <h4 className="font-chunky text-lg text-[#1D1C13]">Calcio &amp; Coppe Europee</h4>
+              <p className="font-work text-xs text-[#554245] leading-relaxed">
+                Serie A, Champions League, Europa League, Premier League e tutte le sfide internazionali su maxischermo.
+              </p>
             </div>
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-              {activeMatches.map((m) => (
-                <div
-                  key={m.id}
-                  className="bg-white rounded-3xl p-6 shadow-sm border border-[#E8E2D4] flex flex-col justify-between hover:shadow-md transition-shadow"
-                >
-                  <div className="flex flex-col gap-3">
-                    <div className="flex items-center justify-between">
-                      <span className="px-2.5 py-0.5 rounded-lg text-xs font-mono-tech uppercase tracking-wider bg-dock-burgundy text-white font-bold">
-                        {m.date} • {m.time}
-                      </span>
-                      <span className="font-work text-[11px] text-[#7A7265] uppercase font-bold">
-                        {m.competition}
-                      </span>
-                    </div>
-                    <div className="py-2">
-                      <div className="font-chunky text-lg text-[#1D1C13]">{m.match}</div>
-                      {(m.description || m.screen) && (
-                        <div className="font-work text-xs text-dock-burgundy font-semibold mt-1">
-                          {m.description || m.screen}
-                        </div>
-                      )}
-                    </div>
-                    <p className="font-work text-xs text-[#554245]">
-                      Abbinamento consigliato: <strong className="text-dock-burgundy">{m.beerRecommendation || 'Pilsner Artigianale'}</strong>
-                    </p>
-                  </div>
-                  <div className="mt-6 pt-4 bg-[#FAF7F2] rounded-xl px-3 py-2 flex items-center justify-between text-xs text-[#1D1C13] border border-[#E8E2D4]">
-                    <span className="font-bold text-dock-burgundy">
-                      {m.availableTables ? `Tavoli: ${m.availableTables}` : 'Accesso Libero'}
-                    </span>
-                    <button
-                      onClick={onOpenBooking}
-                      className="text-dock-burgundy font-marker text-xs hover:underline flex items-center gap-1 font-bold"
-                    >
-                      Prenota →
-                    </button>
-                  </div>
-                </div>
-              ))}
+            <div className="p-5 rounded-2xl bg-[#FAF7F2] border border-[#E8E2D4] flex flex-col gap-2">
+              <span className="material-symbols-outlined notranslate text-[#336859] text-[26px]">sports_motorsports</span>
+              <h4 className="font-chunky text-lg text-[#1D1C13]">Formula 1 &amp; MotoGP</h4>
+              <p className="font-work text-xs text-[#554245] leading-relaxed">
+                Prove libere, qualifiche e Gran Premi della domenica con telecronaca live e audio dedicato in sala.
+              </p>
             </div>
-          )}
+            <div className="p-5 rounded-2xl bg-[#FAF7F2] border border-[#E8E2D4] flex flex-col gap-2">
+              <span className="material-symbols-outlined notranslate text-dock-burgundy text-[26px]">sports_basketball</span>
+              <h4 className="font-chunky text-lg text-[#1D1C13]">Basket &amp; Eurolega</h4>
+              <p className="font-work text-xs text-[#554245] leading-relaxed">
+                I big match di basket italiano, Eurolega e playoff per vivere ogni canestro insieme alla ciurma del molo.
+              </p>
+            </div>
+            <div className="p-5 rounded-2xl bg-[#FAF7F2] border border-[#E8E2D4] flex flex-col gap-2">
+              <span className="material-symbols-outlined notranslate text-[#336859] text-[26px]">sports_rugby</span>
+              <h4 className="font-chunky text-lg text-[#1D1C13]">Rugby &amp; Terzo Tempo</h4>
+              <p className="font-work text-xs text-[#554245] leading-relaxed">
+                Sei Nazioni, test match internazionali e tradizione del Terzo Tempo tra birre alla spina e cucina aperta.
+              </p>
+            </div>
+          </div>
         </div>
 
         {/* SEZIONE TERZO TEMPO AL DOCK */}

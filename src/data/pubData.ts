@@ -511,56 +511,7 @@ export const FOOD_MENU: MenuItem[] = [
   }
 ];
 
-export const MATCHES_SCHEDULE: MatchEvent[] = [
-  {
-    id: 'match-1',
-    date: 'Mercoledì 11 Novembre',
-    time: '21:00',
-    competition: 'UEFA Champions League',
-    match: 'Inter vs Arsenal',
-    teams: ['Inter', 'Arsenal'],
-    screen: 'Big Match europeo in diretta su Maxischermo con cucina e birreria attive',
-    description: 'Big Match europeo in diretta su Maxischermo con cucina e birreria attive',
-    status: 'filling_fast',
-    sport: 'calcio'
-  },
-  {
-    id: 'match-2',
-    date: 'Giovedì 12 Novembre',
-    time: '20:30',
-    competition: 'Eurolega Basket',
-    match: 'Olimpia Milano vs Real Madrid',
-    teams: ['Olimpia Milano', 'Real Madrid'],
-    screen: 'Sfida di Eurolega in diretta integrale accompagnata dalle nostre birre artigianali',
-    description: 'Sfida di Eurolega in diretta integrale accompagnata dalle nostre birre artigianali',
-    status: 'available',
-    sport: 'basket'
-  },
-  {
-    id: 'match-3',
-    date: 'Domenica 15 Novembre',
-    time: '20:45',
-    competition: 'Serie A TIM',
-    match: 'Juventus vs Milan',
-    teams: ['Juventus', 'Milan'],
-    screen: 'Posticipo di Serie A in diretta con burger gourmet e pizze a lunga lievitazione',
-    description: 'Posticipo di Serie A in diretta con burger gourmet e pizze a lunga lievitazione',
-    status: 'recommended',
-    sport: 'calcio'
-  },
-  {
-    id: 'match-4',
-    date: 'Sabato 21 Novembre',
-    time: '15:15',
-    competition: 'Autumn Nations Series Rugby',
-    match: 'Italia vs Nuova Zelanda (All Blacks)',
-    teams: ['Italia', 'All Blacks'],
-    screen: 'Grande pomeriggio di Rugby internazionale e Terzo Tempo al Dock 71',
-    description: 'Grande pomeriggio di Rugby internazionale e Terzo Tempo al Dock 71',
-    status: 'filling_fast',
-    sport: 'rugby'
-  }
-];
+export const MATCHES_SCHEDULE: MatchEvent[] = [];
 
 export const GALLERY_ITEMS: GalleryImage[] = [
   {

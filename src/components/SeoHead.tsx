@@ -50,7 +50,7 @@ const SEO_CONFIG_BY_PAGE: Record<SeoPageKey, SeoMetaConfig> = {
   locale: {
     title: 'Il Locale & Sky Sport Maxischermo | Dock 71 Pub Industrial Cantù',
     description:
-      'Esplora gli ambienti di Dock 71 a Cantù: la storica Gru industriale, il Grande Bancone Spine, la Terrazza Esterna e il palinsesto partite live su Sky Sport Maxischermo.',
+      'Esplora gli ambienti di Dock 71 a Cantù: la storica Gru industriale, il Grande Bancone Spine, la Sala Vetrate e tutte le dirette sportive su Sky Sport Maxischermo.',
     keywords:
       'Sky Sport Cantù pub, dove vedere partite Cantù, Champions League pub Cantù, Serie A maxischermo Cantù, Sala Gru Dock 71',
     robots: 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1',

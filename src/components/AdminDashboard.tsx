@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import {
   useSiteData,
-  DynamicMatchEvent,
   DynamicGalleryItem,
   BookingRecord,
   BookingStatus,
@@ -24,19 +23,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToSite }) 
   const [authLoading, setAuthLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  // Navigazione principale suddivisa in 3 macro-aree (il menù è gestito tramite Canva)
-  const [mainTab, setMainTab] = useState<'gallery' | 'sports' | 'forms'>('forms');
+  // Navigazione principale suddivisa in 2 macro-aree (Menù gestito su Canva, Sky Sport senza calendario fisso)
+  const [mainTab, setMainTab] = useState<'gallery' | 'forms'>('forms');
 
   // Sotto-navigazione per Invii Form, Analytics & Consensi
   const [formSubTab, setFormSubTab] = useState<'analytics' | 'bookings' | 'contacts' | 'consents'>('bookings');
 
   // Context dati centralizzato
   const {
-    matches,
-    addMatch,
-    updateMatch,
-    deleteMatch,
-    toggleMatchStatus,
     galleryItems,
     addGalleryItem,
     updateGalleryItem,
@@ -61,9 +55,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToSite }) 
   } = useSiteData();
 
   // Modali di creazione/modifica
-  const [editingMatch, setEditingMatch] = useState<DynamicMatchEvent | null>(null);
-  const [isMatchModalOpen, setIsMatchModalOpen] = useState(false);
-
   const [editingGallery, setEditingGallery] = useState<DynamicGalleryItem | null>(null);
   const [isGalleryModalOpen, setIsGalleryModalOpen] = useState(false);
 
@@ -78,17 +69,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToSite }) 
   const [galBadge, setGalBadge] = useState('DOCK 71 SCATTO');
   const [galCaption, setGalCaption] = useState('');
   const [galFormat, setGalFormat] = useState<'webp' | 'avif' | 'jpg' | 'png'>('webp');
-
-  // Form states per Evento Sportivo
-  const [matchTeams, setMatchTeams] = useState('Inter vs Juventus');
-  const [matchCompetition, setMatchCompetition] = useState('Serie A Enilive');
-  const [matchDate, setMatchDate] = useState('Domenica 29 Nov');
-  const [matchTime, setMatchTime] = useState('20:45');
-  const [matchSport, setMatchSport] = useState<'calcio' | 'rugby' | 'basket' | 'motori'>('calcio');
-  const [matchDescription, setMatchDescription] = useState('Diretta su Maxischermo con cucina e birreria attive');
-  const [matchBeer, setMatchBeer] = useState('Goose IPA');
-  const [matchTables, setMatchTables] = useState(4);
-  const [matchStatus, setMatchStatus] = useState<'recommended' | 'filling_fast' | 'available'>('recommended');
 
   // ==========================================================================
   // STATI CRM: FILTRI, SELEZIONE IN MASSA, RISPOSTA CONTATTI & EMAIL PRENOTAZIONI
@@ -483,65 +463,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToSite }) 
     setIsGalleryModalOpen(false);
   };
 
-  // ==========================================================================
-  // MODALE PALINSESTO SKY SPORT LIVE
-  // ==========================================================================
-  const openMatchModal = (match?: DynamicMatchEvent) => {
-    if (match) {
-      setEditingMatch(match);
-      setMatchTeams(match.match);
-      setMatchCompetition(match.competition);
-      setMatchDate(match.date);
-      setMatchTime(match.time);
-      setMatchSport(match.sport);
-      setMatchDescription(match.description || match.screen || '');
-      setMatchBeer(match.beerRecommendation || 'Goose IPA');
-      setMatchTables(match.availableTables ?? 4);
-      setMatchStatus(match.status);
-    } else {
-      setEditingMatch(null);
-      setMatchTeams('');
-      setMatchCompetition('Champions League');
-      setMatchDate('Mercoledì 26 Nov');
-      setMatchTime('21:00');
-      setMatchSport('calcio');
-      setMatchDescription('Diretta su Maxischermo con cucina e birreria attive');
-      setMatchBeer('Goose IPA');
-      setMatchTables(4);
-      setMatchStatus('recommended');
-    }
-    setIsMatchModalOpen(true);
-  };
-
-  const handleSaveMatch = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!matchTeams.trim()) return;
-
-    const splitted = matchTeams.includes(' vs ') ? matchTeams.split(' vs ') : [matchTeams, 'Avversario'];
-
-    const payload = {
-      match: matchTeams,
-      teams: [splitted[0], splitted[1] || ''] as [string, string],
-      competition: matchCompetition,
-      date: matchDate,
-      time: matchTime,
-      sport: matchSport,
-      screen: matchDescription,
-      description: matchDescription,
-      beerRecommendation: matchBeer,
-      availableTables: Number(matchTables),
-      status: matchStatus,
-      isActive: true
-    };
-
-    if (editingMatch) {
-      updateMatch(editingMatch.id, payload);
-    } else {
-      addMatch(payload);
-    }
-    setIsMatchModalOpen(false);
-  };
-
   // Esporta CSV lato client
   const exportCsv = (filename: string, rows: object[]) => {
     if (rows.length === 0) return;
@@ -722,8 +643,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToSite }) 
       </header>
 
       <main className="max-w-7xl mx-auto p-4 sm:p-8 space-y-6">
-        {/* NAVIGAZIONE PRINCIPALE A 3 MACRO-AREE (Menù gestito su Canva) */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-white p-2 rounded-2xl border border-[#E8E2D4] shadow-sm">
+        {/* NAVIGAZIONE PRINCIPALE A 2 MACRO-AREE */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-white p-2 rounded-2xl border border-[#E8E2D4] shadow-sm">
           <button
             onClick={() => setMainTab('forms')}
             className={`py-3 px-4 rounded-xl font-chunky text-xs uppercase tracking-wide transition-all cursor-pointer flex items-center justify-center gap-2 ${
@@ -746,18 +667,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToSite }) 
           >
             <span className="material-symbols-outlined notranslate text-[20px]">photo_library</span>
             <span>2. Galleria Foto</span>
-          </button>
-
-          <button
-            onClick={() => setMainTab('sports')}
-            className={`py-3 px-4 rounded-xl font-chunky text-xs uppercase tracking-wide transition-all cursor-pointer flex items-center justify-center gap-2 ${
-              mainTab === 'sports'
-                ? 'bg-dock-burgundy text-white shadow-md'
-                : 'text-[#554245] hover:bg-[#F3EDDF] hover:text-[#1D1C13]'
-            }`}
-          >
-            <span className="material-symbols-outlined notranslate text-[20px]">tv</span>
-            <span>3. Palinsesto Sky</span>
           </button>
         </div>
 
@@ -865,125 +774,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToSite }) 
                       >
                         <span className="material-symbols-outlined notranslate text-[14px]">delete</span>
                         Elimina
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* ================================================================== */}
-        {/* TAB 3: PALINSESTO SKY SPORT LIVE                                  */}
-        {/* ================================================================== */}
-        {mainTab === 'sports' && (
-          <div className="space-y-6">
-            <div className="bg-white p-5 rounded-2xl border border-[#E8E2D4] flex flex-col md:flex-row md:items-center justify-between gap-4">
-              <div>
-                <span className="font-mono-tech text-xs uppercase tracking-widest text-sky-700 font-bold">
-                  Licenza Sky Sport HD Ufficiale
-                </span>
-                <h3 className="font-chunky text-2xl text-[#1D1C13]">
-                  Palinsesto Ufficiale Eventi Live
-                </h3>
-                <p className="font-work text-xs text-[#554245] mt-1">
-                  Se non sono presenti eventi attivi in programma, compare automaticamente la notifica: <em>"Non ci sono eventi in programma per ora"</em>.
-                </p>
-              </div>
-
-              <button
-                onClick={() => openMatchModal()}
-                className="px-5 py-2.5 rounded-xl bg-dock-burgundy text-white font-chunky text-xs uppercase shadow-md hover:bg-dock-burgundy-dark transition-all cursor-pointer flex items-center gap-2 self-start md:self-auto"
-              >
-                <span className="material-symbols-outlined notranslate text-[18px]">add_circle</span>
-                Aggiungi Partita / Gara
-              </button>
-            </div>
-
-            {matches.filter(m => m.isActive !== false).length === 0 && (
-              <div className="p-8 text-center bg-[#FFF9EB] rounded-2xl border-2 border-dashed border-[#E8E2D4] space-y-2">
-                <span className="material-symbols-outlined notranslate text-dock-burgundy text-4xl">tv_off</span>
-                <h4 className="font-chunky text-lg text-[#1D1C13] uppercase">
-                  Notifica Frontend Attiva: "Non ci sono eventi in programma per ora"
-                </h4>
-                <p className="font-work text-xs text-[#554245] max-w-md mx-auto">
-                  Attualmente nessun evento è attivo. Gli utenti vedranno il messaggio informativo con il pulsante per prenotare un tavolo.
-                </p>
-              </div>
-            )}
-
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-              {matches.map((m) => (
-                <div
-                  key={m.id}
-                  className={`bg-white rounded-2xl p-5 border shadow-xs transition-all flex flex-col justify-between ${
-                    m.isActive
-                      ? 'border-[#E8E2D4]'
-                      : 'border-red-200 bg-red-50/30 opacity-75'
-                  }`}
-                >
-                  <div>
-                    <div className="flex items-center justify-between mb-2">
-                      <span className="px-2.5 py-0.5 rounded-lg text-xs font-mono-tech uppercase tracking-wider bg-dock-burgundy text-white font-bold">
-                        {m.date} • {m.time}
-                      </span>
-                      <span className="font-work text-[11px] text-[#7A7265] uppercase font-bold">
-                        {m.competition}
-                      </span>
-                    </div>
-
-                    <h4 className="font-chunky text-xl text-[#1D1C13] my-2">{m.match}</h4>
-
-                    <div className="space-y-1.5 text-xs text-[#554245] mt-3">
-                      {(m.description || m.screen) && (
-                        <div className="flex items-start gap-1.5">
-                          <span className="material-symbols-outlined notranslate text-[16px] text-sky-700 mt-0.5">description</span>
-                          <span><strong>Descrizione:</strong> {m.description || m.screen}</span>
-                        </div>
-                      )}
-                      {m.beerRecommendation && (
-                        <div className="flex items-center gap-1.5">
-                          <span className="material-symbols-outlined notranslate text-[16px] text-dock-burgundy">sports_bar</span>
-                          <span>Abbinamento: {m.beerRecommendation}</span>
-                        </div>
-                      )}
-                    </div>
-                  </div>
-
-                  <div className="flex items-center justify-between pt-4 mt-4 border-t border-[#F0EBE2]">
-                    <button
-                      onClick={() => toggleMatchStatus(m.id)}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-epilogue font-bold uppercase transition-all cursor-pointer flex items-center gap-1 ${
-                        m.isActive
-                          ? 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200'
-                          : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
-                      }`}
-                    >
-                      <span className="material-symbols-outlined notranslate text-[16px]">
-                        {m.isActive ? 'toggle_on' : 'toggle_off'}
-                      </span>
-                      {m.isActive ? 'Attivo' : 'Nascosto'}
-                    </button>
-
-                    <div className="flex items-center gap-1.5">
-                      <button
-                        onClick={() => openMatchModal(m)}
-                        className="p-1.5 rounded-lg bg-[#F3EDDF] hover:bg-dock-burgundy hover:text-white transition-colors cursor-pointer"
-                        title="Modifica evento"
-                      >
-                        <span className="material-symbols-outlined notranslate text-[16px]">edit</span>
-                      </button>
-                      <button
-                        onClick={() => {
-                          if (confirm(`Eliminare la partita "${m.match}"?`)) {
-                            deleteMatch(m.id);
-                          }
-                        }}
-                        className="p-1.5 rounded-lg bg-red-50 hover:bg-red-600 hover:text-white text-red-700 transition-colors cursor-pointer"
-                        title="Elimina evento"
-                      >
-                        <span className="material-symbols-outlined notranslate text-[16px]">delete</span>
                       </button>
                     </div>
                   </div>
@@ -2466,149 +2256,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToSite }) 
                   className="px-5 py-2 rounded-xl bg-dock-burgundy text-white font-chunky text-xs uppercase shadow-md hover:bg-dock-burgundy-dark disabled:opacity-50"
                 >
                   Pubblica Foto
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
-
-      {/* ==================================================================== */}
-      {/* MODALE: GESTIONE PALINSESTO SPORTIVO                                */}
-      {/* ==================================================================== */}
-      {isMatchModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-[#FAF7F2] w-full max-w-lg rounded-3xl p-6 sm:p-8 shadow-2xl border border-[#E8E2D4] space-y-4">
-            <div className="flex items-center justify-between border-b border-[#E8E2D4] pb-3">
-              <h3 className="font-chunky text-xl text-[#1D1C13]">
-                {editingMatch ? 'Modifica Partita' : 'Aggiungi Partita Sky Sport'}
-              </h3>
-              <button
-                onClick={() => setIsMatchModalOpen(false)}
-                className="w-8 h-8 rounded-full bg-[#F3EDDF] text-[#1D1C13] flex items-center justify-center cursor-pointer hover:bg-dock-burgundy hover:text-white"
-              >
-                ✕
-              </button>
-            </div>
-
-            <form onSubmit={handleSaveMatch} className="space-y-4">
-              <div>
-                <label className="block font-epilogue text-xs font-bold uppercase text-[#1D1C13] mb-1">
-                  Incontro / Gara *
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={matchTeams}
-                  onChange={(e) => setMatchTeams(e.target.value)}
-                  placeholder="es. Inter vs Real Madrid"
-                  className="w-full px-3 py-2 rounded-xl bg-white border border-[#E8E2D4] text-xs font-work focus:border-dock-burgundy focus:outline-none"
-                />
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block font-epilogue text-xs font-bold uppercase text-[#1D1C13] mb-1">
-                    Competizione
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={matchCompetition}
-                    onChange={(e) => setMatchCompetition(e.target.value)}
-                    placeholder="Champions League"
-                    className="w-full px-3 py-2 rounded-xl bg-white border border-[#E8E2D4] text-xs font-work focus:border-dock-burgundy focus:outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label className="block font-epilogue text-xs font-bold uppercase text-[#1D1C13] mb-1">
-                    Sport
-                  </label>
-                  <select
-                    value={matchSport}
-                    onChange={(e) => setMatchSport(e.target.value as any)}
-                    className="w-full px-3 py-2 rounded-xl bg-white border border-[#E8E2D4] text-xs font-work focus:border-dock-burgundy focus:outline-none"
-                  >
-                    <option value="calcio">Calcio</option>
-                    <option value="rugby">Rugby</option>
-                    <option value="basket">Basket</option>
-                    <option value="motori">Motori (F1 / MotoGP)</option>
-                  </select>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block font-epilogue text-xs font-bold uppercase text-[#1D1C13] mb-1">
-                    Giorno / Data
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={matchDate}
-                    onChange={(e) => setMatchDate(e.target.value)}
-                    placeholder="Mercoledì 26 Nov"
-                    className="w-full px-3 py-2 rounded-xl bg-white border border-[#E8E2D4] text-xs font-work focus:border-dock-burgundy focus:outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label className="block font-epilogue text-xs font-bold uppercase text-[#1D1C13] mb-1">
-                    Orario Inizio
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={matchTime}
-                    onChange={(e) => setMatchTime(e.target.value)}
-                    placeholder="21:00"
-                    className="w-full px-3 py-2 rounded-xl bg-white border border-[#E8E2D4] text-xs font-work focus:border-dock-burgundy focus:outline-none"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="block font-epilogue text-xs font-bold uppercase text-[#1D1C13] mb-1">
-                    Descrizione
-                  </label>
-                  <input
-                    type="text"
-                    value={matchDescription}
-                    onChange={(e) => setMatchDescription(e.target.value)}
-                    placeholder="Es. Diretta su Maxischermo con cucina e birreria attive"
-                    className="w-full px-3 py-2 rounded-xl bg-white border border-[#E8E2D4] text-xs font-work focus:border-dock-burgundy focus:outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label className="block font-epilogue text-xs font-bold uppercase text-[#1D1C13] mb-1">
-                    Birra Consigliata
-                  </label>
-                  <input
-                    type="text"
-                    value={matchBeer}
-                    onChange={(e) => setMatchBeer(e.target.value)}
-                    placeholder="Dock Crane Pilsner"
-                    className="w-full px-3 py-2 rounded-xl bg-white border border-[#E8E2D4] text-xs font-work focus:border-dock-burgundy focus:outline-none"
-                  />
-                </div>
-              </div>
-
-              <div className="flex items-center justify-end gap-2 pt-3 border-t border-[#E8E2D4]">
-                <button
-                  type="button"
-                  onClick={() => setIsMatchModalOpen(false)}
-                  className="px-4 py-2 rounded-xl bg-[#F3EDDF] text-xs font-bold font-epilogue uppercase hover:bg-[#E8E2D4]"
-                >
-                  Annulla
-                </button>
-                <button
-                  type="submit"
-                  className="px-5 py-2 rounded-xl bg-dock-burgundy text-white font-chunky text-xs uppercase shadow-md hover:bg-dock-burgundy-dark"
-                >
-                  Salva Partita
                 </button>
               </div>
             </form>
