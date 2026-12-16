@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /backend/
+Disallow: /grazie-contatto
+Disallow: /grazie-prenotazione
+
+Sitemap: https://www.dock71birreria.it/sitemap.xml
