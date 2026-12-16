@@ -9,7 +9,7 @@ const CANVA_MENU_VIEW_URL =
   'https://www.canva.com/design/DAHd4bBR75o/bpSyOVJbq3XWX9jA88VRRw/view';
 const CANVA_MENU_EMBED_URL =
   'https://www.canva.com/design/DAHd4bBR75o/bpSyOVJbq3XWX9jA88VRRw/view?embed';
-const BEVERAGE_PDF_URL = '/assets/menu/menu-bevande.pdf';
+const BEVERAGE_PDF_URL = '/assets/menu/menu-bevande-2.pdf';
 
 interface DrinkItem {
   name: string;
@@ -397,7 +397,7 @@ export const MenuPage: React.FC<MenuPageProps> = ({ onOpenBooking, initialCatego
                   </a>
                   <a
                     href={BEVERAGE_PDF_URL}
-                    download="Menu_Bevande_Dock71.pdf"
+                    download="Menu_Bevande_2_Dock71.pdf"
                     className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-dock-burgundy hover:bg-dock-burgundy-dark text-white font-chunky text-[11px] uppercase tracking-wider transition-colors shadow-sm"
                   >
                     <span className="material-symbols-outlined notranslate text-[16px] text-dock-mustard">
