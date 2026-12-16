@@ -20,6 +20,7 @@ export const BookingPage: React.FC<BookingPageProps> = ({ onSuccessToast }) => {
   const { addBooking } = useSiteData();
   const [bookingType, setBookingType] = useState<'standard' | 'event'>('standard');
   const [guests, setGuests] = useState<number | string>(4);
+  const [customGuests, setCustomGuests] = useState<string>('');
   const [date, setDate] = useState(() => getDefaultOpenDate());
   const [mealPeriod, setMealPeriod] = useState<BookingMoment | ''>('');
   const [slot, setSlot] = useState<string>('');
@@ -59,9 +60,13 @@ export const BookingPage: React.FC<BookingPageProps> = ({ onSuccessToast }) => {
     setSlot((prev) => getValidTimeSlotForDate(date, prev, newMoment));
   };
 
+  const resolvedGuests =
+    guests === '20+' ? parseInt(customGuests, 10) || 0 : typeof guests === 'number' ? guests : 4;
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!gdprAccepted || closedOnSelectedDate || !mealPeriod || !slot) return;
+    if (guests === '20+' && (resolvedGuests < 20 || resolvedGuests > 170)) return;
     const code = 'DOCK-' + Math.floor(1000 + Math.random() * 9000);
     setConfirmationCode(code);
     addBooking({
@@ -72,7 +77,7 @@ export const BookingPage: React.FC<BookingPageProps> = ({ onSuccessToast }) => {
       name,
       email: email.trim(),
       phone,
-      guests: typeof guests === 'number' ? guests : 20,
+      guests: resolvedGuests,
       area: 'Tavolo Standard',
       notes: bookingType === 'event' ? `[${occasion} - ${extraService}] ${notes}`.trim() : notes,
       source: 'Pagina Prenota',
@@ -95,7 +100,7 @@ export const BookingPage: React.FC<BookingPageProps> = ({ onSuccessToast }) => {
       `• Data: ${date}\n` +
       (mealLabel ? `• Fascia: ${mealLabel}\n` : '') +
       `• Orario: ${slot}\n` +
-      `• Persone: ${guests}\n` +
+      `• Persone: ${resolvedGuests || 20}\n` +
       (bookingType === 'event' ? `• Servizi: ${extraService}\n` : '') +
       (notes ? `• Note: ${notes}` : '')
     );
@@ -106,6 +111,7 @@ export const BookingPage: React.FC<BookingPageProps> = ({ onSuccessToast }) => {
 
   const resetForm = () => {
     setIsSuccess(false);
+    setCustomGuests('');
     setName('');
     setPhone('');
     setNotes('');
@@ -195,7 +201,10 @@ export const BookingPage: React.FC<BookingPageProps> = ({ onSuccessToast }) => {
                       <button
                         key={count}
                         type="button"
-                        onClick={() => setGuests(count)}
+                        onClick={() => {
+                          setGuests(count);
+                          if (count !== '20+') setCustomGuests('');
+                        }}
                         className={`py-2.5 rounded-xl border font-chunky text-base transition-all text-center focus:outline-none ${
                           guests === count
                             ? 'bg-dock-burgundy border-dock-burgundy text-white shadow-sm scale-[1.03]'
@@ -206,6 +215,28 @@ export const BookingPage: React.FC<BookingPageProps> = ({ onSuccessToast }) => {
                       </button>
                     ))}
                   </div>
+                  {guests === '20+' && (
+                    <div className="mt-3 p-4 rounded-2xl bg-[#FAF7F2] border-2 border-dock-burgundy/40 flex flex-col sm:flex-row sm:items-center gap-3">
+                      <label
+                        htmlFor="booking-custom-guests"
+                        className="font-epilogue text-xs font-bold uppercase text-dock-burgundy shrink-0"
+                      >
+                        Inserisci numero esatto di persone (20–170) *
+                      </label>
+                      <input
+                        id="booking-custom-guests"
+                        type="number"
+                        min={20}
+                        max={170}
+                        required
+                        autoFocus
+                        value={customGuests}
+                        onChange={(e) => setCustomGuests(e.target.value)}
+                        placeholder="Es. 25"
+                        className="w-full sm:w-40 h-11 px-4 rounded-xl bg-white border border-[#DFD5C6] text-[#1C1917] font-chunky text-base focus:border-dock-burgundy focus:outline-none"
+                      />
+                    </div>
+                  )}
                   <p className="font-work text-xs text-[#57534E] mt-2.5 flex items-center gap-1.5">
                     <span className="material-symbols-outlined notranslate text-[16px] text-dock-burgundy">info</span>
                     Per comitive superiori a 20 persone prepariamo allestimenti e menu personalizzati.
@@ -456,7 +487,7 @@ export const BookingPage: React.FC<BookingPageProps> = ({ onSuccessToast }) => {
                     Codice: {confirmationCode}
                   </div>
                   <p className="font-work text-sm text-[#57534E] max-w-md mb-6 leading-relaxed">
-                    Grazie <strong>{name}</strong>! Il nostro mastro di sala a Cantù ha preso in carico la tua prenotazione{mealPeriod ? <> per <strong>{getBookingMomentLabel(mealPeriod)}</strong></> : ''} per <strong>{guests} persone</strong> il <strong>{date}</strong> alle <strong>{slot}</strong>.
+                    Grazie <strong>{name}</strong>! Il nostro mastro di sala a Cantù ha preso in carico la tua prenotazione{mealPeriod ? <> per <strong>{getBookingMomentLabel(mealPeriod)}</strong></> : ''} per <strong>{resolvedGuests || 20} persone</strong> il <strong>{date}</strong> alle <strong>{slot}</strong>.
                   </p>
                   <div className="flex flex-col sm:flex-row gap-3">
                     <button

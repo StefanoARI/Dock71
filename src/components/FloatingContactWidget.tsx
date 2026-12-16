@@ -77,6 +77,7 @@ export const FloatingContactWidget: React.FC<{
   const [bookingMoment, setBookingMoment] = useState<BookingMoment | ''>('');
   const [bookingTimeSlot, setBookingTimeSlot] = useState('');
   const [bookingGuests, setBookingGuests] = useState('4');
+  const [bookingCustomGuests, setBookingCustomGuests] = useState('');
   const [bookingNotes, setBookingNotes] = useState('');
   const [bookingPrivacy, setBookingPrivacy] = useState(false);
 
@@ -222,6 +223,14 @@ export const FloatingContactWidget: React.FC<{
       return;
     }
 
+    const finalGuests =
+      bookingGuests === '20+'
+        ? parseInt(bookingCustomGuests, 10) || 0
+        : parseInt(bookingGuests, 10) || 4;
+    if (bookingGuests === '20+' && (finalGuests < 20 || finalGuests > 170)) {
+      return;
+    }
+
     setIsSubmitting(true);
     setTimeout(() => {
       setIsSubmitting(false);
@@ -234,8 +243,8 @@ export const FloatingContactWidget: React.FC<{
         name: bookingName,
         email: bookingContact.includes('@') ? bookingContact.trim() : '',
         phone: bookingContact.trim(),
-        guests: parseInt(bookingGuests, 10) || 4,
-        area: 'Sala Gru',
+        guests: finalGuests,
+        area: 'Tavolo Standard',
         notes: bookingNotes,
         source: 'Widget Contatti',
         gdprAccepted: bookingPrivacy
@@ -249,6 +258,7 @@ export const FloatingContactWidget: React.FC<{
         setBookingName('');
         setBookingContact('');
         setBookingNotes('');
+        setBookingCustomGuests('');
         setBookingPrivacy(false);
         setFeedbackSuccess(null);
       }, 2500);
@@ -637,15 +647,31 @@ export const FloatingContactWidget: React.FC<{
                       </label>
                       <select
                         value={bookingGuests}
-                        onChange={(e) => setBookingGuests(e.target.value)}
+                        onChange={(e) => {
+                          setBookingGuests(e.target.value);
+                          if (e.target.value !== '20+') setBookingCustomGuests('');
+                        }}
                         className="w-full px-2.5 py-2 rounded-lg bg-white border border-[#E8E2D4] text-xs font-work focus:outline-none focus:border-dock-burgundy cursor-pointer"
                       >
                         <option value="2">2 persone</option>
                         <option value="4">4 persone</option>
                         <option value="6">6 persone</option>
                         <option value="8">8 persone</option>
-                        <option value="10+">Tavolata 10+</option>
+                        <option value="10">Tavolata 10–19</option>
+                        <option value="20+">Comitiva 20+</option>
                       </select>
+                      {bookingGuests === '20+' && (
+                        <input
+                          type="number"
+                          min={20}
+                          max={170}
+                          required
+                          value={bookingCustomGuests}
+                          onChange={(e) => setBookingCustomGuests(e.target.value)}
+                          placeholder="Numero ospiti (20–170) *"
+                          className="mt-1.5 w-full px-2.5 py-2 rounded-lg bg-white border border-dock-burgundy text-xs font-bold focus:outline-none"
+                        />
+                      )}
                     </div>
                     <div>
                       <label className="block font-epilogue text-[11px] font-bold uppercase text-[#1D1C13] mb-1">

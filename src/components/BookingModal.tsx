@@ -30,6 +30,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
   const [mealPeriod, setMealPeriod] = useState<BookingMoment | ''>('');
   const [time, setTime] = useState('');
   const [guests, setGuests] = useState('4');
+  const [customGuests, setCustomGuests] = useState('');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
@@ -71,9 +72,15 @@ export const BookingModal: React.FC<BookingModalProps> = ({
     setTime((prev) => getValidTimeSlotForDate(date, prev, newMoment));
   };
 
+  const resolvedGuests =
+    guests === '20+ Comitiva' ? parseInt(customGuests, 10) || 0 : parseInt(guests, 10) || 4;
+
   const handleBooking = (e: React.FormEvent) => {
     e.preventDefault();
     if (closedOnSelectedDate || !mealPeriod || !time || !name.trim() || !phone.trim() || !gdprAccepted) {
+      return;
+    }
+    if (guests === '20+ Comitiva' && (resolvedGuests < 20 || resolvedGuests > 170)) {
       return;
     }
 
@@ -89,7 +96,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
         name,
         email: email.trim(),
         phone,
-        guests: parseInt(guests, 10) || 4,
+        guests: resolvedGuests,
         area: 'Tavolo Standard',
         notes,
         source: 'Modale Rapido',
@@ -109,7 +116,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
       `• Data: ${date}\n` +
       (mealLabel ? `• Fascia: ${mealLabel}\n` : '') +
       `• Orario: ${time}\n` +
-      `• Numero Persone: ${guests}\n` +
+      `• Numero Persone: ${resolvedGuests || 20}\n` +
       (notes ? `• Note: ${notes}` : '')
     );
     const waUrl = `https://wa.me/390314487120?text=${text}`;
@@ -162,7 +169,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
               <span className="font-marker text-xs text-dock-burgundy uppercase font-bold">CONFERMA REGISTRATA</span>
               <h4 className="font-chunky text-2xl text-[#1D1C13] uppercase mt-1">Ci Vediamo al Molo!</h4>
               <p className="font-work text-sm text-[#554245] mt-2 max-w-md mx-auto">
-                Tavolo riservato a nome di <strong className="text-[#1D1C13]">{name}</strong>{mealPeriod ? <> per <strong className="text-[#1D1C13]">{getBookingMomentLabel(mealPeriod)}</strong></> : ''} per <strong className="text-[#1D1C13]">{guests} persone</strong> in data <strong className="text-dock-burgundy">{date}</strong> alle <strong className="text-[#1D1C13]">{time}</strong>.
+                Tavolo riservato a nome di <strong className="text-[#1D1C13]">{name}</strong>{mealPeriod ? <> per <strong className="text-[#1D1C13]">{getBookingMomentLabel(mealPeriod)}</strong></> : ''} per <strong className="text-[#1D1C13]">{resolvedGuests || 20} persone</strong> in data <strong className="text-dock-burgundy">{date}</strong> alle <strong className="text-[#1D1C13]">{time}</strong>.
               </p>
             </div>
 
@@ -209,7 +216,10 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                 </label>
                 <select
                   value={guests}
-                  onChange={(e) => setGuests(e.target.value)}
+                  onChange={(e) => {
+                    setGuests(e.target.value);
+                    if (e.target.value !== '20+ Comitiva') setCustomGuests('');
+                  }}
                   className="w-full bg-white border-2 border-[#E8E2D4] focus:border-dock-burgundy rounded-xl p-2.5 text-xs text-[#1D1C13] outline-none shadow-sm"
                 >
                   {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 15, 20].map((num) => (
@@ -221,6 +231,18 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                     20+ (Grande Comitiva)
                   </option>
                 </select>
+                {guests === '20+ Comitiva' && (
+                  <input
+                    type="number"
+                    min={20}
+                    max={170}
+                    required
+                    value={customGuests}
+                    onChange={(e) => setCustomGuests(e.target.value)}
+                    placeholder="Numero esatto ospiti (20-170) *"
+                    className="mt-2 w-full bg-white border-2 border-dock-burgundy/60 focus:border-dock-burgundy rounded-xl p-2.5 text-xs font-bold text-[#1D1C13] outline-none shadow-sm"
+                  />
+                )}
               </div>
               <div>
                 <label className="font-marker text-[11px] text-dock-burgundy uppercase block mb-1.5 font-bold">
