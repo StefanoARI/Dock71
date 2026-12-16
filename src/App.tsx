@@ -12,7 +12,6 @@ import {
   GalleryImage
 } from './data/pubData';
 import { BookingModal } from './components/BookingModal';
-import { MenuModal } from './components/MenuModal';
 import { LightboxModal } from './components/LightboxModal';
 import { PrivateEventsModal } from './components/PrivateEventsModal';
 import { Toast } from './components/Toast';
@@ -51,7 +50,6 @@ export default function App() {
   const [confirmedBookingCode, setConfirmedBookingCode] = useState<string | undefined>(undefined);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isBookingOpen, setIsBookingOpen] = useState(false);
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isEventsOpen, setIsEventsOpen] = useState(false);
   const [selectedGalleryImg, setSelectedGalleryImg] = useState<GalleryImage | null>(null);
   const [selectedMatch, setSelectedMatch] = useState<string | undefined>(undefined);
@@ -182,8 +180,7 @@ export default function App() {
     setIsBookingOpen(true);
   };
 
-  const { matches: dynamicMatches, galleryItems: dynamicGalleryItems, seasonalMenus } = useSiteData();
-  const [isMenuSubmenuOpen, setIsMenuSubmenuOpen] = useState(false);
+  const { matches: dynamicMatches, galleryItems: dynamicGalleryItems } = useSiteData();
   const [menuInitialCategory, setMenuInitialCategory] = useState<string>('all');
 
   const navigateToMenuCategory = (category: string = 'all') => {
@@ -213,7 +210,7 @@ export default function App() {
       url: pol.image,
       title: pol.handle,
       category: 'locale' as const,
-      badge: '#DOCK71CANTU',
+      badge: '#DOCK71BIRRERIA',
       caption: pol.caption
     }))
   ];
@@ -341,109 +338,17 @@ export default function App() {
               Home
             </button>
 
-            {/* Menù & Birre con Sottotendina per Menù Stagionali */}
-            <div
-              className="relative"
-              onMouseEnter={() => setIsMenuSubmenuOpen(true)}
-              onMouseLeave={() => setIsMenuSubmenuOpen(false)}
+            {/* Menù & Birre (diretto al Menù Canva) */}
+            <button
+              onClick={() => handleNavClick('menu')}
+              className={`whitespace-nowrap px-2.5 xl:px-3 py-1.5 xl:py-2 font-epilogue font-bold text-[11px] xl:text-xs tracking-wider uppercase rounded-lg transition-all flex items-center gap-1 ${
+                activeNav === 'menu'
+                  ? 'bg-dock-burgundy text-white shadow-md border border-dock-burgundy-light'
+                  : 'text-[#554245] hover:text-[#7B2039] hover:bg-[#E8E2D4]'
+              }`}
             >
-              <button
-                onClick={() => handleNavClick('menu')}
-                className={`whitespace-nowrap px-2.5 xl:px-3 py-1.5 xl:py-2 font-epilogue font-bold text-[11px] xl:text-xs tracking-wider uppercase rounded-lg transition-all flex items-center gap-1 ${
-                  activeNav === 'menu'
-                    ? 'bg-dock-burgundy text-white shadow-md border border-dock-burgundy-light'
-                    : 'text-[#554245] hover:text-[#7B2039] hover:bg-[#E8E2D4]'
-                }`}
-              >
-                <span>Menù &amp; Birre</span>
-                <span className="material-symbols-outlined notranslate text-[14px]">expand_more</span>
-              </button>
-
-              {/* Sottotendina Menù con Sezioni e Menù Stagionali */}
-              {isMenuSubmenuOpen && (
-                <div className="absolute top-full left-0 mt-1 w-64 bg-[#FFF9EB] border-2 border-dock-burgundy rounded-2xl shadow-2xl p-2 z-50 animate-fadeIn space-y-1">
-                  <button
-                    onClick={() => {
-                      navigateToMenuCategory('all');
-                      setIsMenuSubmenuOpen(false);
-                    }}
-                    className="w-full text-left px-3 py-2 rounded-xl text-xs font-chunky uppercase text-[#1D1C13] hover:bg-dock-burgundy hover:text-white transition-colors flex items-center justify-between"
-                  >
-                    <span>Tutto il Listino</span>
-                    <span className="material-symbols-outlined notranslate text-sm">arrow_forward</span>
-                  </button>
-
-                  <button
-                    onClick={() => {
-                      navigateToMenuCategory('pizze');
-                      setIsMenuSubmenuOpen(false);
-                    }}
-                    className="w-full text-left px-3 py-1.5 rounded-lg text-xs font-work font-bold text-[#554245] hover:bg-[#F3EDDF] hover:text-dock-burgundy transition-colors flex items-center gap-2"
-                  >
-                    <span className="material-symbols-outlined notranslate text-sm text-dock-burgundy">local_pizza</span>
-                    <span>Pizze Classiche &amp; Speciali</span>
-                  </button>
-
-                  <button
-                    onClick={() => {
-                      navigateToMenuCategory('burger');
-                      setIsMenuSubmenuOpen(false);
-                    }}
-                    className="w-full text-left px-3 py-1.5 rounded-lg text-xs font-work font-bold text-[#554245] hover:bg-[#F3EDDF] hover:text-dock-burgundy transition-colors flex items-center gap-2"
-                  >
-                    <span className="material-symbols-outlined notranslate text-sm text-[#A85829]">lunch_dining</span>
-                    <span>Panini del Docklands &amp; Griglia</span>
-                  </button>
-
-                  <button
-                    onClick={() => {
-                      navigateToMenuCategory('birre');
-                      setIsMenuSubmenuOpen(false);
-                    }}
-                    className="w-full text-left px-3 py-1.5 rounded-lg text-xs font-work font-bold text-[#554245] hover:bg-[#F3EDDF] hover:text-dock-burgundy transition-colors flex items-center gap-2"
-                  >
-                    <span className="material-symbols-outlined notranslate text-sm text-[#E0A93B]">sports_bar</span>
-                    <span>Birre alla Spina &amp; Craft</span>
-                  </button>
-
-                  <button
-                    onClick={() => {
-                      navigateToMenuCategory('lunch');
-                      setIsMenuSubmenuOpen(false);
-                    }}
-                    className="w-full text-left px-3 py-1.5 rounded-lg text-xs font-work font-bold text-[#554245] hover:bg-[#F3EDDF] hover:text-dock-burgundy transition-colors flex items-center gap-2"
-                  >
-                    <span className="material-symbols-outlined notranslate text-sm text-[#336859]">wb_sunny</span>
-                    <span>Menù Lunch (Mezzogiorno)</span>
-                  </button>
-
-                  {/* Voci Dinamiche Menù Stagionali */}
-                  {seasonalMenus && seasonalMenus.filter(s => s.isActive).length > 0 && (
-                    <div className="pt-2 mt-1 border-t border-[#E8E2D4] space-y-1">
-                      <span className="px-3 text-[10px] font-mono-tech uppercase font-bold text-[#93541E] block">
-                        ★ Menù Speciali &amp; Stagionali
-                      </span>
-                      {seasonalMenus.filter(s => s.isActive).map(sm => (
-                        <button
-                          key={sm.id}
-                          onClick={() => {
-                            const isLunch = sm.id === 'menu-lunch' || sm.name.toLowerCase().includes('lunch');
-                            navigateToMenuCategory(isLunch ? 'lunch' : 'all');
-                            setIsMenuSubmenuOpen(false);
-                          }}
-                          className="w-full text-left px-3 py-1.5 rounded-lg text-xs font-work font-bold bg-[#FAF5EA] hover:bg-[#E0A93B]/20 text-[#1D1C13] transition-colors flex items-center justify-between"
-                        >
-                          <span className="truncate pr-1">★ {sm.name}</span>
-                          <span className="text-[9px] px-1.5 py-0.5 rounded bg-[#E0A93B] text-black font-mono-tech shrink-0 font-bold">
-                            {sm.specialBadge || 'ATTIVO'}
-                          </span>
-                        </button>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              )}
-            </div>
+              <span>Menù &amp; Birre</span>
+            </button>
 
             <button
               onClick={() => handleNavClick('locale')}
@@ -543,35 +448,13 @@ export default function App() {
               <span>Home Page</span>
               <span className="material-symbols-outlined notranslate text-sm text-dock-mustard">home</span>
             </button>
-            <div className="space-y-1">
-              <button
-                onClick={() => handleNavClick('menu')}
-                className="w-full text-left py-2.5 px-3 rounded-lg font-chunky text-xs uppercase text-[#1D1C13] hover:bg-[#F3EDDF] hover:text-dock-burgundy flex items-center justify-between"
-              >
-                <span>Menù &amp; Birre</span>
-                <span className="material-symbols-outlined notranslate text-sm text-[#336859]">restaurant_menu</span>
-              </button>
-
-              {seasonalMenus && seasonalMenus.filter(s => s.isActive).length > 0 && (
-                <div className="pl-4 space-y-1 border-l-2 border-[#E0A93B] ml-3 my-1">
-                  {seasonalMenus.filter(s => s.isActive).map(sm => (
-                    <button
-                      key={sm.id}
-                      onClick={() => {
-                        const isLunch = sm.id === 'menu-lunch' || sm.name.toLowerCase().includes('lunch');
-                        navigateToMenuCategory(isLunch ? 'lunch' : 'all');
-                      }}
-                      className="w-full text-left py-1 px-2 rounded font-work text-xs font-bold text-dock-burgundy hover:bg-[#F3EDDF] flex items-center justify-between"
-                    >
-                      <span className="truncate">★ {sm.name}</span>
-                      <span className="text-[9px] px-1.5 py-0.5 rounded bg-[#E0A93B] text-black font-mono-tech font-bold shrink-0 ml-1">
-                        {sm.specialBadge || 'STAGIONALE'}
-                      </span>
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
+            <button
+              onClick={() => handleNavClick('menu')}
+              className="w-full text-left py-2.5 px-3 rounded-lg font-chunky text-xs uppercase text-[#1D1C13] hover:bg-[#F3EDDF] hover:text-dock-burgundy flex items-center justify-between"
+            >
+              <span>Menù &amp; Birre</span>
+              <span className="material-symbols-outlined notranslate text-sm text-[#336859]">restaurant_menu</span>
+            </button>
             <button
               onClick={() => handleNavClick('locale')}
               className="w-full text-left py-2.5 px-3 rounded-lg font-chunky text-xs uppercase text-[#1D1C13] hover:bg-[#F3EDDF] hover:text-dock-burgundy flex items-center justify-between"
@@ -1988,12 +1871,6 @@ export default function App() {
         onClose={() => setIsBookingOpen(false)}
         preselectedMatch={selectedMatch}
         onSuccessToast={showToast}
-      />
-
-      <MenuModal
-        isOpen={isMenuOpen}
-        onClose={() => setIsMenuOpen(false)}
-        onOpenBooking={openBookingGeneral}
       />
 
       <LightboxModal
