@@ -419,13 +419,6 @@ export const DaNoiPuoiPage: React.FC<DaNoiPuoiPageProps> = ({
             </div>
 
             <div className="flex items-center gap-4 pt-2">
-              <button
-                onClick={onOpenMenu}
-                className="px-5 py-2.5 bg-[#336859] text-white rounded-xl text-xs uppercase tracking-wider font-black shadow-md hover:bg-[#003F32] transition-all inline-flex items-center gap-2 active:scale-95"
-              >
-                VEDI TAP LIST LIVE
-                <span className="material-symbols-outlined notranslate text-[18px]">arrow_forward</span>
-              </button>
               <span className="text-xs text-[#554245]">Lavaggio linee ogni 7 giorni certificato</span>
             </div>
           </div>

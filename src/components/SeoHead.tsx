@@ -122,6 +122,26 @@ const SEO_CONFIG_BY_PAGE: Record<SeoPageKey, SeoMetaConfig> = {
     ogType: 'website',
     pageSchemaType: 'WebPage',
   },
+  'privacy-policy': {
+    title: 'Privacy Policy | Dock 71 Cantù – Sviluppo Attività S.r.l.',
+    description:
+      'Informativa sul trattamento dei dati personali ai sensi del Regolamento (UE) 2016/679 (GDPR) per Dock 71 Cantù – Sviluppo Attività S.r.l., Via Milano 71 Cantù.',
+    keywords: 'privacy policy Dock 71 Cantù, GDPR Sviluppo Attività Srl, informativa privacy',
+    robots: 'index, follow',
+    path: '/privacy-policy',
+    ogType: 'website',
+    pageSchemaType: 'WebPage',
+  },
+  'cookie-policy': {
+    title: 'Cookie Policy | Dock 71 Cantù – Sviluppo Attività S.r.l.',
+    description:
+      'Informativa estesa sui cookie tecnici, analitici e di marketing utilizzati da Dock 71 Cantù e gestione granulare del consenso.',
+    keywords: 'cookie policy Dock 71 Cantù, gestione cookie GDPR, ePrivacy',
+    robots: 'index, follow',
+    path: '/cookie-policy',
+    ogType: 'website',
+    pageSchemaType: 'WebPage',
+  },
   'not-found': {
     title: 'Pagina Non Trovata (404) | Dock 71 Cantù',
     description: 'La pagina richiesta non è disponibile. Torna alla Home di Dock 71 Cantù.',

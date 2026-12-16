@@ -305,18 +305,20 @@ export const FloatingLanguageSelector: React.FC<{
     document.documentElement.lang = currentLang;
     document.documentElement.dir = currentLanguageObj.dir || 'ltr';
 
-    // 2. Aggiorna <title>
-    const seoData = SEO_DICTIONARY[currentLang] || SEO_DICTIONARY.it;
-    document.title = seoData.title;
+    // 2. Aggiorna <title> e <meta name="description"> solo quando è attiva una lingua diversa dall'italiano
+    // (per l'italiano i meta specifici per ciascuno slug vengono gestiti da SeoHead)
+    if (currentLang !== 'it') {
+      const seoData = SEO_DICTIONARY[currentLang] || SEO_DICTIONARY.it;
+      document.title = seoData.title;
 
-    // 3. Aggiorna <meta name="description">
-    let metaDesc = document.querySelector('meta[name="description"]');
-    if (!metaDesc) {
-      metaDesc = document.createElement('meta');
-      metaDesc.setAttribute('name', 'description');
-      document.head.appendChild(metaDesc);
+      let metaDesc = document.querySelector('meta[name="description"]');
+      if (!metaDesc) {
+        metaDesc = document.createElement('meta');
+        metaDesc.setAttribute('name', 'description');
+        document.head.appendChild(metaDesc);
+      }
+      metaDesc.setAttribute('content', seoData.description);
     }
-    metaDesc.setAttribute('content', seoData.description);
 
     // 4. Aggiorna <link rel="alternate" hreflang="..." href="..."> per motori di ricerca
     const currentOrigin = window.location.origin;

@@ -28,6 +28,7 @@ import { ThankYouPage } from './components/ThankYouPage';
 import { AdminDashboard } from './components/AdminDashboard';
 import { ComingSoonPage } from './components/ComingSoonPage';
 import { SeoHead } from './components/SeoHead';
+import { LegalPages } from './components/LegalPages';
 import { SocialLinks } from './components/SocialLinks';
 import { useSiteData } from './context/SiteDataContext';
 import {
@@ -39,13 +40,96 @@ import {
 // Sito principale attivo (Coming Soon disattivata)
 const COMING_SOON_MODE = false;
 
-export type AppView = 'home' | 'menu' | 'locale' | 'galleria' | 'esperienze' | 'contatti' | 'prenota' | 'grazie-contatto' | 'grazie-prenotazione' | 'not-found' | 'admin';
+export type AppView =
+  | 'home'
+  | 'menu'
+  | 'locale'
+  | 'galleria'
+  | 'esperienze'
+  | 'contatti'
+  | 'prenota'
+  | 'grazie-contatto'
+  | 'grazie-prenotazione'
+  | 'privacy-policy'
+  | 'cookie-policy'
+  | 'not-found'
+  | 'admin';
+
+const SUPPORTED_LANG_PREFIXES = ['en', 'de', 'fr', 'nl', 'zh', 'ru', 'ar', 'es'] as const;
+
+export const VIEW_PATHS: Record<AppView, string> = {
+  home: '/',
+  menu: '/menu',
+  locale: '/il-locale-sky-sport',
+  galleria: '/galleria',
+  esperienze: '/da-noi-puoi',
+  contatti: '/contatti',
+  prenota: '/prenota-ora',
+  'grazie-contatto': '/grazie-contatto',
+  'grazie-prenotazione': '/grazie-prenotazione',
+  'privacy-policy': '/privacy-policy',
+  'cookie-policy': '/cookie-policy',
+  'not-found': '/404',
+  admin: '/admin',
+};
+
+const PATH_TO_VIEW: Record<string, AppView> = {
+  '/': 'home',
+  '/index.html': 'home',
+  '/menu': 'menu',
+  '/il-locale-sky-sport': 'locale',
+  '/locale': 'locale',
+  '/galleria': 'galleria',
+  '/da-noi-puoi': 'esperienze',
+  '/esperienze': 'esperienze',
+  '/contatti': 'contatti',
+  '/prenota-ora': 'prenota',
+  '/prenota': 'prenota',
+  '/grazie-contatto': 'grazie-contatto',
+  '/grazie-prenotazione': 'grazie-prenotazione',
+  '/privacy-policy': 'privacy-policy',
+  '/privacy': 'privacy-policy',
+  '/cookie-policy': 'cookie-policy',
+  '/cookie': 'cookie-policy',
+  '/404': 'not-found',
+  '/admin': 'admin',
+};
+
+const resolveRouteFromLocation = (): { view: AppView; lang: string } => {
+  if (typeof window === 'undefined') return { view: 'home', lang: 'it' };
+  const rawHash = window.location.hash.toLowerCase();
+  let pathname = window.location.pathname || '/';
+  let detectedLang = 'it';
+
+  const langMatch = pathname.match(/^\/(en|de|fr|nl|zh|ru|ar|es)(?:\/(.*))?$/i);
+  if (langMatch) {
+    detectedLang = langMatch[1].toLowerCase();
+    pathname = langMatch[2] ? `/${langMatch[2]}` : '/';
+  }
+
+  const normalizedPath = pathname.length > 1 ? pathname.replace(/\/+$/, '').toLowerCase() : '/';
+
+  if (
+    normalizedPath.includes('admin') ||
+    normalizedPath.includes('login-segreto') ||
+    rawHash === '#admin'
+  ) {
+    return { view: 'admin', lang: detectedLang };
+  }
+
+  if (PATH_TO_VIEW[normalizedPath]) {
+    return { view: PATH_TO_VIEW[normalizedPath], lang: detectedLang };
+  }
+
+  return { view: 'not-found', lang: detectedLang };
+};
 
 export default function App() {
+  const initialRoute = React.useMemo(() => resolveRouteFromLocation(), []);
   // Navigation, Language & Modals State
-  const [currentView, setCurrentView] = useState<AppView>('home');
-  const [activeNav, setActiveNav] = useState<string>('home');
-  const [currentLang, setCurrentLang] = useState<string>('it');
+  const [currentView, setCurrentView] = useState<AppView>(initialRoute.view);
+  const [activeNav, setActiveNav] = useState<string>(initialRoute.view);
+  const [currentLang, setCurrentLang] = useState<string>(initialRoute.lang);
   const [confirmedBookingCode, setConfirmedBookingCode] = useState<string | undefined>(undefined);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isBookingOpen, setIsBookingOpen] = useState(false);
@@ -54,18 +138,21 @@ export default function App() {
   const [parkingView, setParkingView] = useState<'piazzale' | 'retro'>('piazzale');
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
-  // Sync iniziale URL e cambio hash (permette accesso diretto segreto a #admin o /admin)
+  // Sync URL (popstate / hashchange) per navigazione avanti-indietro e tracking per slug
   React.useEffect(() => {
-    const checkAdminRoute = () => {
-      const path = window.location.pathname.toLowerCase();
-      const hash = window.location.hash.toLowerCase();
-      if (path.includes('admin') || path.includes('login-segreto') || hash === '#admin') {
-        setCurrentView('admin');
-      }
+    const syncRoute = () => {
+      const { view, lang } = resolveRouteFromLocation();
+      setCurrentView(view);
+      setActiveNav(view);
+      setCurrentLang(lang);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     };
-    checkAdminRoute();
-    window.addEventListener('hashchange', checkAdminRoute);
-    return () => window.removeEventListener('hashchange', checkAdminRoute);
+    window.addEventListener('popstate', syncRoute);
+    window.addEventListener('hashchange', syncRoute);
+    return () => {
+      window.removeEventListener('popstate', syncRoute);
+      window.removeEventListener('hashchange', syncRoute);
+    };
   }, []);
 
   // Tracciamento globale conversioni: CAPI PageView iniziale + intercettazione clic tel: / Maps / WhatsApp
@@ -81,7 +168,7 @@ export default function App() {
       return;
     }
     if (currentView === 'admin') return;
-    const viewPath = currentView === 'home' ? '/' : `/${currentView}`;
+    const viewPath = VIEW_PATHS[currentView] || '/';
     trackSpaPageView(viewPath, document.title || `Dock 71 Cantù - ${currentView}`);
   }, [currentView]);
 
@@ -95,76 +182,25 @@ export default function App() {
   const handleNavClick = (sectionId: AppView) => {
     setActiveNav(sectionId);
     setIsMobileMenuOpen(false);
+    setCurrentView(sectionId);
 
-    if (sectionId === 'menu') {
-      setCurrentView('menu');
+    const basePath = VIEW_PATHS[sectionId] || '/';
+    const targetPath =
+      currentLang !== 'it' && (SUPPORTED_LANG_PREFIXES as readonly string[]).includes(currentLang)
+        ? `/${currentLang}${basePath === '/' ? '' : basePath}`
+        : basePath;
+
+    try {
+      if (window.location.pathname !== targetPath || window.location.hash) {
+        window.history.pushState({ view: sectionId, lang: currentLang }, '', targetPath);
+      }
+    } catch {
+      // ignore pushState error in restricted contexts
+    }
+
+    setTimeout(() => {
       window.scrollTo({ top: 0, behavior: 'smooth' });
-      return;
-    }
-
-    if (sectionId === 'locale') {
-      setCurrentView('locale');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      return;
-    }
-
-    if (sectionId === 'galleria') {
-      setCurrentView('galleria');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      return;
-    }
-
-    if (sectionId === 'esperienze') {
-      setCurrentView('esperienze');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      return;
-    }
-
-    if (sectionId === 'contatti') {
-      setCurrentView('contatti');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      return;
-    }
-
-    if (sectionId === 'prenota') {
-      setCurrentView('prenota');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      return;
-    }
-
-    if (sectionId === 'grazie-contatto') {
-      setCurrentView('grazie-contatto');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      return;
-    }
-
-    if (sectionId === 'grazie-prenotazione') {
-      setCurrentView('grazie-prenotazione');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      return;
-    }
-
-    if (sectionId === 'not-found') {
-      setCurrentView('not-found');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      return;
-    }
-
-    if (sectionId === 'admin') {
-      setCurrentView('admin');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      return;
-    }
-
-    if (currentView !== 'home') {
-      setCurrentView('home');
-      setTimeout(() => {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      }, 50);
-      return;
-    }
-
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    }, 20);
   };
 
   const openBookingGeneral = () => {
@@ -266,7 +302,7 @@ export default function App() {
 
   return (
     <div className="bg-[#FFF9EB] font-work text-[#1D1C13] antialiased selection:bg-dock-burgundy selection:text-white min-h-screen">
-      <SeoHead page={currentView} />
+      <SeoHead key={currentLang} page={currentView} />
       {/* ========================================== */}
       {/* TOP CHECKERBOARD BRAND BAND */}
       {/* ========================================== */}
@@ -533,6 +569,16 @@ export default function App() {
             type="booking"
             bookingCode={confirmedBookingCode}
             onGoHome={() => handleNavClick('home')}
+          />
+        ) : currentView === 'privacy-policy' ? (
+          <LegalPages
+            mode="privacy"
+            onNavigate={handleNavClick}
+          />
+        ) : currentView === 'cookie-policy' ? (
+          <LegalPages
+            mode="cookie"
+            onNavigate={handleNavClick}
           />
         ) : currentView === 'not-found' ? (
           <NotFoundPage
@@ -818,7 +864,7 @@ export default function App() {
                   </div>
                   <div className="pt-3 border-t border-dock-carbon/15 flex items-center justify-between font-marker text-xs">
                     <span className="text-dock-burgundy hover:text-dock-green font-bold inline-flex items-center gap-1 group-hover:translate-x-1 transition-transform">
-                      Vedi Pizze <span className="material-symbols-outlined notranslate text-[16px]">arrow_forward</span>
+                      Vedi Menù <span className="material-symbols-outlined notranslate text-[16px]">arrow_forward</span>
                     </span>
                     <span className="font-mono-tech text-[10px] text-dock-carbon/60">SPEC: PIZZA-48H</span>
                   </div>
@@ -856,7 +902,7 @@ export default function App() {
                   </div>
                   <div className="pt-3 border-t border-dock-carbon/15 flex items-center justify-between font-marker text-xs">
                     <span className="text-dock-burgundy hover:text-dock-green font-bold inline-flex items-center gap-1 group-hover:translate-x-1 transition-transform">
-                      I Nostri Panini &amp; Griglia <span className="material-symbols-outlined notranslate text-[16px]">arrow_forward</span>
+                      Vedi Menù <span className="material-symbols-outlined notranslate text-[16px]">arrow_forward</span>
                     </span>
                     <span className="font-mono-tech text-[10px] text-dock-carbon/60">SPEC: GRILL-ROCK</span>
                   </div>
@@ -894,7 +940,7 @@ export default function App() {
                   </div>
                   <div className="pt-3 border-t border-dock-carbon/15 flex items-center justify-between font-marker text-xs">
                     <span className="text-dock-burgundy hover:text-dock-green font-bold inline-flex items-center gap-1 group-hover:translate-x-1 transition-transform">
-                      Consulta Carta Birre <span className="material-symbols-outlined notranslate text-[16px]">arrow_forward</span>
+                      Vedi Menù <span className="material-symbols-outlined notranslate text-[16px]">arrow_forward</span>
                     </span>
                     <span className="font-mono-tech text-[10px] text-dock-carbon/60">SPEC: CRAFT-BEER</span>
                   </div>
@@ -930,7 +976,7 @@ export default function App() {
                   </div>
                   <div className="pt-3 border-t border-dock-carbon/15 flex items-center justify-between font-marker text-xs">
                     <span className="text-dock-burgundy hover:text-dock-green font-bold inline-flex items-center gap-1 group-hover:translate-x-1 transition-transform">
-                      Formula Lunch <span className="material-symbols-outlined notranslate text-[16px]">arrow_forward</span>
+                      Vedi Menù <span className="material-symbols-outlined notranslate text-[16px]">arrow_forward</span>
                     </span>
                     <span className="font-mono-tech text-[10px] text-dock-carbon/60">SPEC: BIZ-01</span>
                   </div>
@@ -1748,10 +1794,10 @@ export default function App() {
             </div>
 
             <div className="flex items-center justify-center lg:justify-end gap-4 sm:gap-5 flex-wrap">
-              <button onClick={() => showToast('Informativa Privacy conforme GDPR.')} className="hover:text-dock-burgundy transition-colors cursor-pointer">
+              <button onClick={() => handleNavClick('privacy-policy')} className="hover:text-dock-burgundy transition-colors cursor-pointer">
                 PRIVACY POLICY
               </button>
-              <button onClick={() => showToast('Cookie tecnici abilitati per la navigazione.')} className="hover:text-dock-burgundy transition-colors cursor-pointer">
+              <button onClick={() => handleNavClick('cookie-policy')} className="hover:text-dock-burgundy transition-colors cursor-pointer">
                 COOKIE POLICY
               </button>
               <button
@@ -1761,9 +1807,6 @@ export default function App() {
                 className="hover:text-dock-burgundy transition-colors cursor-pointer text-dock-burgundy font-bold underline"
               >
                 GESTISCI PREFERENZE COOKIE
-              </button>
-              <button onClick={() => showToast('Termini di servizio Dock 71 Cantù.')} className="hover:text-dock-burgundy transition-colors cursor-pointer">
-                TERMINI
               </button>
             </div>
           </div>
@@ -1795,8 +1838,8 @@ export default function App() {
       {/* Opt-In obbligatorio, Accetta Tutti, Rifiuta Tutti, Preferenze Granulari */}
       {/* ==================================================================== */}
       <CookieBanner
-        onOpenPrivacyPolicy={() => showToast('Informativa Privacy conforme Regolamento UE 2016/679 (GDPR).')}
-        onOpenCookiePolicy={() => showToast('Cookie tecnici e tracciamento conforme direttiva ePrivacy ed EDPB.')}
+        onOpenPrivacyPolicy={() => handleNavClick('privacy-policy')}
+        onOpenCookiePolicy={() => handleNavClick('cookie-policy')}
       />
 
       {/* Interactive Modals */}

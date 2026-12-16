@@ -72,17 +72,6 @@ export const MenuPage: React.FC<MenuPageProps> = ({ onOpenBooking }) => {
                 </span>
                 Schermo Intero
               </button>
-              <a
-                href={CANVA_MENU_VIEW_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-dock-burgundy hover:bg-dock-burgundy-dark text-white font-chunky text-xs uppercase tracking-wider shadow-md transition-all"
-              >
-                <span className="material-symbols-outlined notranslate text-[18px] text-dock-mustard">
-                  open_in_new
-                </span>
-                Apri su Canva
-              </a>
             </div>
           </div>
         </div>
@@ -100,16 +89,7 @@ export const MenuPage: React.FC<MenuPageProps> = ({ onOpenBooking }) => {
               </span>
             </div>
             <div className="flex items-center gap-2 text-xs text-[#706764] font-work">
-              <span className="hidden sm:inline">Scorri o usa le frecce del visualizzatore per sfogliare le pagine</span>
-              <a
-                href={CANVA_MENU_VIEW_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 text-dock-burgundy font-bold hover:underline"
-              >
-                Vista diretta
-                <span className="material-symbols-outlined notranslate text-[15px]">arrow_outward</span>
-              </a>
+              <span>Scorri o usa le frecce del visualizzatore per sfogliare le pagine</span>
             </div>
           </div>
 
