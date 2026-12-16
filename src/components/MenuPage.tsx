@@ -166,7 +166,6 @@ const COFFEE_AND_AFTER_DINNER: DrinkItem[] = [
 
 export const MenuPage: React.FC<MenuPageProps> = ({ onOpenBooking, initialCategory = 'all' }) => {
   const viewerRef = useRef<HTMLDivElement | null>(null);
-  const pdfViewerRef = useRef<HTMLDivElement | null>(null);
   const [isLoaded, setIsLoaded] = useState(false);
   const [activeTab, setActiveTab] = useState<'cucina' | 'bevande'>(
     initialCategory === 'birre' ? 'bevande' : 'cucina'
@@ -181,22 +180,14 @@ export const MenuPage: React.FC<MenuPageProps> = ({ onOpenBooking, initialCatego
   }, []);
 
   const handleFullscreen = () => {
-    const targetRef = activeTab === 'cucina' ? viewerRef.current : pdfViewerRef.current;
-    if (targetRef && targetRef.requestFullscreen) {
-      targetRef.requestFullscreen().catch(() => {
-        if (activeTab === 'bevande') {
-          window.open(BEVERAGE_PDF_URL, '_blank', 'noopener,noreferrer');
-        } else {
-          window.open(CANVA_MENU_VIEW_URL, '_blank', 'noopener,noreferrer');
-        }
+    const el = viewerRef.current;
+    if (el && el.requestFullscreen) {
+      el.requestFullscreen().catch(() => {
+        window.open(CANVA_MENU_VIEW_URL, '_blank', 'noopener,noreferrer');
       });
       return;
     }
-    if (activeTab === 'bevande') {
-      window.open(BEVERAGE_PDF_URL, '_blank', 'noopener,noreferrer');
-    } else {
-      window.open(CANVA_MENU_VIEW_URL, '_blank', 'noopener,noreferrer');
-    }
+    window.open(CANVA_MENU_VIEW_URL, '_blank', 'noopener,noreferrer');
   };
 
   return (
@@ -233,15 +224,29 @@ export const MenuPage: React.FC<MenuPageProps> = ({ onOpenBooking, initialCatego
             </div>
 
             <div className="lg:col-span-4 flex flex-wrap lg:justify-end gap-3">
-              <button
-                onClick={handleFullscreen}
-                className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-white hover:bg-[#F3EDDF] text-[#1D1C13] border-2 border-[#E2D8C9] hover:border-dock-burgundy font-chunky text-xs uppercase tracking-wider shadow-sm transition-all cursor-pointer"
-              >
-                <span className="material-symbols-outlined notranslate text-[18px] text-dock-burgundy">
-                  fullscreen
-                </span>
-                Schermo Intero
-              </button>
+              {activeTab === 'cucina' ? (
+                <button
+                  onClick={handleFullscreen}
+                  className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-white hover:bg-[#F3EDDF] text-[#1D1C13] border-2 border-[#E2D8C9] hover:border-dock-burgundy font-chunky text-xs uppercase tracking-wider shadow-sm transition-all cursor-pointer"
+                >
+                  <span className="material-symbols-outlined notranslate text-[18px] text-dock-burgundy">
+                    fullscreen
+                  </span>
+                  Schermo Intero
+                </button>
+              ) : (
+                <a
+                  href={BEVERAGE_PDF_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-dock-burgundy hover:bg-dock-burgundy-dark text-white font-chunky text-xs uppercase tracking-wider shadow-sm transition-all"
+                >
+                  <span className="material-symbols-outlined notranslate text-[18px] text-dock-mustard">
+                    picture_as_pdf
+                  </span>
+                  Apri Menù Bevande (PDF)
+                </a>
+              )}
             </div>
           </div>
 
@@ -369,20 +374,8 @@ export const MenuPage: React.FC<MenuPageProps> = ({ onOpenBooking, initialCatego
                 </div>
               </div>
 
-              {/* Embedded PDF frame (desktop/tablet) */}
-              <div
-                ref={pdfViewerRef}
-                className="hidden md:block w-full rounded-xl overflow-hidden border border-[#E5DDD0] bg-[#F5EFE6]"
-              >
-                <iframe
-                  title="Menù Bevande e Birre Dock 71 Cantù"
-                  src={`${BEVERAGE_PDF_URL}#view=FitH`}
-                  className="w-full h-[760px] border-0"
-                />
-              </div>
-
-              {/* Mobile / Instant Structured Carta Birre & Bevande */}
-              <div className="mt-0 md:mt-6 space-y-6">
+              {/* Instant Structured Carta Birre & Bevande */}
+              <div className="space-y-6">
                 {/* Birre alla Spina */}
                 <div className="rounded-2xl bg-[#FFF9EB] border-2 border-[#E8E2D4] p-5">
                   <div className="flex items-center justify-between gap-2 pb-3 mb-4 border-b border-[#E8E2D4]">
