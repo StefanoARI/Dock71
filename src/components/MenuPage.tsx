@@ -255,7 +255,7 @@ export const MenuPage: React.FC<MenuPageProps> = ({ onOpenBooking, initialCatego
                 <span className="text-dock-burgundy italic">Cucina, Pizze</span> &amp; Birre
               </h1>
               <p className="font-work text-sm sm:text-base lg:text-lg text-[#554245] max-w-2xl leading-relaxed">
-                Sfoglia il menù interattivo completo direttamente da smartphone, tablet o PC: cucina, pizze, panini del Docklands, griglia, oltre 10 tipologie di birre tra spine fresche e artigianali, più il Menù Pranzo a partire da 10€ (con pizza da 12€) dal martedì al venerdì.
+                Sfoglia il menù interattivo completo direttamente da smartphone, tablet o PC scorrendo da sinistra a destra: cucina, pizze, panini del Docklands, griglia, oltre 10 tipologie di birre tra spine fresche e artigianali, più il Menù Pranzo a partire da 10€ (con pizza da 12€) dal martedì al venerdì.
               </p>
             </div>
 
@@ -326,8 +326,11 @@ export const MenuPage: React.FC<MenuPageProps> = ({ onOpenBooking, initialCatego
                   Menù Cucina &amp; Pizze Interattivo Dock 71
                 </span>
               </div>
-              <div className="flex items-center gap-2 text-xs text-[#706764] font-work">
-                <span>Scorri o usa le frecce del visualizzatore per sfogliare le pagine</span>
+              <div className="flex items-center gap-1.5 text-xs text-[#554245] font-work font-medium">
+                <span className="material-symbols-outlined notranslate text-[16px] text-dock-burgundy">
+                  swap_horiz
+                </span>
+                <span>Scorri da sinistra a destra o usa le frecce del visualizzatore per sfogliare le pagine</span>
               </div>
             </div>
 
